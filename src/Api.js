@@ -100,6 +100,8 @@ const WEB_ACTIONS = {
   seatClass:   { fn: (u, p) => webSeatClass_(String(p.roundId || ''), String(p.cls || '')) },
   seatSearch:  { fn: (u, p) => webSearchSeats_(String(p.roundId || ''), String(p.q || '')) },
   board:       { fn: (u, p) => webProctorBoard_(String(p.roundId || '')) },
+  printIndex:  { fn: () => webPrintIndex_() },
+  printSummary:{ fn: (u, p) => webPrintSummary_(String(p.roundId || '')) },
 
   // งานวัดผล + แอดมิน
   rounds:        { roles: WEB_STAFF, fn: () => webRounds_() },
@@ -111,6 +113,7 @@ const WEB_ACTIONS = {
   seatViewer:    { roles: WEB_STAFF, fn: (u, p) => JSON.parse(getSeatViewerData(String(p.roundId || ''))) },
   proctorPool:   { roles: WEB_STAFF, fn: () => webMasterSheet_('ProctorPool') },
   proctorStats:  { roles: WEB_STAFF, fn: () => webMasterSheet_('ProctorStats') },
+  printData:     { roles: WEB_STAFF, fn: (u, p) => webPrintData_(String(p.roundId || '')) },
 
   // แอดมิน
   publishPreview:{ roles: WEB_ADMIN, fn: (u, p) => webPublishPreview_(String(p.roundId || ''), String(p.part || '')) },

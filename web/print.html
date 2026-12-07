@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>พิมพ์เอกสารงานวัดผล — KJST Exam</title>
+<link rel="icon" href="assets/kjst-logo.png">
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style id="pageSize">@page{size:A4 landscape;margin:0}</style>
+<style>
+/* ======================= หน้าจอ (ไม่พิมพ์) ======================= */
+:root{--navy:#1E3A8A;--blue:#2563EB;--gold:#F59E0B;--gold-l:#FEF3C7;--navy-l:#EEF2FF;--ink:#111827;--mute:#6B7280;--line:#CBD5E1;--red:#DC2626;--green:#059669}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;font-family:'Sarabun',sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:#E5E9F2}
+.ui{position:sticky;top:0;z-index:10;background:var(--navy);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.ui .in{max-width:1500px;margin:0 auto;padding:8px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ui b.t{font:600 1.05rem 'Prompt'}.ui b.t span{color:#FBBF24}
+.ui select,.ui button{font:500 .88rem 'Prompt';border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;padding:5px 10px;cursor:pointer}
+.ui select option{color:#000}
+.ui .sp{flex:1}
+.ui .go{background:var(--gold);color:#3B2A05;border:0;font-weight:600;padding:7px 16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button.on{background:#fff;color:var(--navy);border-color:#fff}
+.side{position:fixed;top:var(--uih,96px);left:0;bottom:0;width:330px;background:#fff;border-right:1px solid var(--line);overflow:auto;padding:12px 14px;font-size:.9rem;z-index:5}
+.side h4{font:600 .85rem 'Prompt';color:var(--navy);margin:12px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips button{font:500 .8rem 'Prompt';border:1px solid var(--line);background:#fff;border-radius:99px;padding:3px 10px;cursor:pointer}
+.chips button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.side select{width:100%;font:inherit;padding:6px;border:1px solid var(--line);border-radius:8px}
+.items{border:1px solid var(--line);border-radius:8px;max-height:46vh;overflow:auto}
+.items label{display:flex;gap:7px;align-items:flex-start;padding:4px 8px;border-top:1px solid #EEF0F5;cursor:pointer;font-size:.84rem;line-height:1.3}
+.items label:first-child{border-top:0}
+.items input{margin-top:3px}
+.items small{color:var(--mute);display:block}
+.cnt{font:500 .82rem 'Prompt';color:var(--mute);display:flex;justify-content:space-between;align-items:center;margin:6px 0}
+.cnt a{color:var(--blue);cursor:pointer;margin-left:8px}
+.note{font-size:.8rem;color:var(--mute);background:#F8FAFC;border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:10px}
+.note.warn{background:#FEF3C7;border-color:var(--gold);color:#78350F}
+.main{margin-left:330px;padding:18px}
+.msg{max-width:760px;margin:60px auto;text-align:center;font:500 1rem 'Prompt';color:var(--mute)}
+#pages .page{margin:0 auto 18px;background:#fff;box-shadow:0 6px 24px -8px rgba(15,23,42,.35)}
+@media (max-width:900px){.side{position:static;width:auto;border-right:0;border-bottom:1px solid var(--line)}.main{margin-left:0}#pages{overflow-x:auto}}
+@media print{
+  body{background:#fff}
+  .ui,.side,.msg{display:none!important}
+  .main{margin:0;padding:0}
+  #pages .page{margin:0;box-shadow:none}
+}
+
+/* ======================= เอกสาร (ร่วม) ======================= */
+.page{position:relative;overflow:hidden;page-break-after:always;break-after:page;font-size:10.5pt;line-height:1.35}
+.page:last-child{page-break-after:auto;break-after:auto}
+.page.L{width:297mm;height:210mm}
+.page.P{width:210mm;height:297mm}
+.page h1,.page h2{font-family:'Prompt',sans-serif;margin:0}
+.logo{height:19mm;width:auto;display:block}
+.hd{display:flex;align-items:stretch;gap:4mm;border-bottom:.8mm solid var(--navy);padding-bottom:2.5mm}
+.hd .t{flex:1;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.hd .t .s{font:600 9.5pt 'Prompt';color:var(--mute)}
+.hd .t h1{font-size:18pt;color:var(--navy);line-height:1.2}
+.hd .t .e{font-size:11pt}
+.roombox{display:flex;border:.6mm solid var(--navy);border-radius:2.5mm;overflow:hidden;flex:none}
+.roombox .n{background:var(--navy);color:#fff;padding:1mm 5mm;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.roombox .n small{font:500 9pt 'Prompt';color:#C7D2FE}
+.roombox .n b{font:700 30pt/1 'Prompt'}
+.roombox .d{padding:1.5mm 4mm;display:flex;flex-direction:column;justify-content:center;min-width:40mm}
+.roombox .d b{font:700 16pt/1.15 'Prompt';color:var(--navy)}
+.roombox .d span{font-size:10pt;color:var(--mute)}
+.ft{position:absolute;left:10mm;right:10mm;bottom:5mm;display:flex;justify-content:space-between;gap:6mm;font-size:8pt;color:var(--mute);border-top:.3mm solid var(--line);padding-top:1.2mm}
+.sw{width:6mm;height:4.2mm;border-radius:1mm;flex:none}
+.uA{background:#fff;border:.35mm solid var(--navy);border-left:1.8mm solid var(--navy)}
+.uB{background:var(--gold-l);border:.35mm dashed #B45309;border-left:1.8mm solid var(--gold)}
+.uC{background:#ECFDF5;border:.35mm dotted var(--green);border-left:1.8mm solid var(--green)}
+.kA{color:var(--navy)}.kB{color:#92400E}.kC{color:#047857}
+.bgA{background:var(--navy-l)}.bgB{background:var(--gold-l)}.bgC{background:#ECFDF5}
+
+/* ---------- 1 ผังห้องสอบ ---------- */
+.r1{padding:7mm 10mm}
+.r1 .bar{display:flex;gap:2.5mm;align-items:center;margin:2.5mm 0 2mm;font-size:10pt;flex-wrap:wrap}
+.r1 .chip{display:flex;align-items:center;gap:1.5mm;border:.3mm solid var(--line);border-radius:5mm;padding:.5mm 3mm .5mm 1mm}
+.r1 .chip b{font-family:'Prompt'}
+.r1 .bar .sp{flex:1}
+.r1 .total{font:600 10.5pt 'Prompt';background:var(--navy-l);color:var(--navy);border-radius:5mm;padding:.8mm 4mm}
+.r1 .row{display:flex;gap:2.4mm}
+.r1 .row>.c{flex:1;min-width:0}
+.r1 .row>.w{width:7mm;flex:none}
+.r1 .board{background:#334155;color:#fff;text-align:center;font:600 10pt 'Prompt';padding:1.1mm;border-radius:1mm;letter-spacing:.5mm;margin-bottom:1.8mm}
+.r1 .ch{font:600 9pt 'Prompt';text-align:center;border-radius:1mm;padding:.5mm 0;margin-bottom:1.6mm;white-space:nowrap;overflow:hidden}
+.r1 .chA{color:#fff;background:var(--navy)}.r1 .chB{color:#78350F;background:var(--gold)}.r1 .chC{color:#fff;background:var(--green)}.r1 .ch0{color:var(--mute);background:#F1F5F9}
+.r1 .col{position:relative}
+.r1 .pos{position:absolute;left:0;right:0}
+.r1 .seat{border-radius:1.4mm;padding:.8mm 1.8mm .8mm 2.2mm;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.r1 .sE{border:.35mm dashed var(--line);color:#CBD5E1;align-items:center;justify-content:center;font:500 10pt 'Prompt'}
+.r1 .seat .top{display:flex;justify-content:space-between;align-items:baseline;gap:1mm}
+.r1 .seat .q{font:700 18pt/1 'Prompt'}
+.r1 .seat .no{font:600 7.5pt 'Prompt';color:var(--mute);white-space:nowrap}
+.r1 .seat .nm{font-size:10.8pt;font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r1 .seat .ci{display:flex;justify-content:space-between;font-size:8.6pt;color:#374151;white-space:nowrap}
+.r1 .dslot{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:flex-end;font:600 9pt 'Prompt';color:var(--mute);border-top:.3mm dotted var(--line);border-bottom:.3mm dotted var(--line)}
+.r1 .wall{position:relative;display:flex;justify-content:center}
+.r1 .wseg{width:1.6mm;background:#334155}
+.r1 .door{position:absolute;left:50%;transform:translateX(-50%);width:4.2mm;border:.45mm solid #334155;background:#fff;border-radius:.6mm}
+.r1 .door::after{content:'';position:absolute;left:50%;top:15%;bottom:15%;border-left:.3mm solid #334155}
+
+/* ---------- 2 บัญชีรายชื่อ / 4 ใบลงชื่อ (แนวตั้ง) ---------- */
+.pp{padding:8mm 10mm}
+.pp .hd .logo{height:18mm}
+.pp .hd .t h1{font-size:15.5pt}
+.pp .hd .t .e{font-size:10pt}
+.pp .roombox .n b{font-size:26pt}.pp .roombox .d b{font-size:13pt}.pp .roombox .d span{font-size:8.5pt}.pp .roombox .d{min-width:30mm}
+.stats{display:flex;gap:2.5mm;margin:2mm 0}
+.st{flex:1;border:.3mm solid var(--line);border-radius:2mm;padding:1mm 3mm;display:flex;align-items:center;gap:2.5mm;min-width:0}
+.st .k{font:700 15pt/1 'Prompt'}
+.st .l{font-size:8.8pt;line-height:1.2;color:var(--mute)}
+.st .l b{font-family:'Prompt';color:var(--ink);font-size:9.5pt}
+.stA{border-left:1.6mm solid var(--navy)}.stB{border-left:1.6mm solid var(--gold);background:var(--gold-l)}.stC{border-left:1.6mm solid var(--green);background:#ECFDF5}
+.stT{background:var(--navy);border-color:var(--navy)}.stT .k,.stT .l,.stT .l b{color:#fff}
+.tb{width:100%;border-collapse:collapse;font-size:10pt}
+.tb th{font:600 8.5pt 'Prompt';background:#334155;color:#fff;padding:1mm 1.3mm;text-align:center}
+.tb td{padding:0 1.3mm;border-bottom:.25mm solid #E5E7EB;height:5.9mm;line-height:1.1;white-space:nowrap}
+.tb td.c{text-align:center}
+.tb td.q{font:700 11.5pt/1 'Prompt';text-align:center;width:11mm}
+.tb td.sn{font:600 9pt/1.1 'Prompt';color:#374151}
+.tb td.nm{font-weight:600}
+.tb td.ps{font-size:9pt;color:#374151}
+.tb tr.g td{font:600 9.5pt/1.3 'Prompt';border-bottom:.4mm solid var(--navy);color:var(--navy);background:var(--navy-l)}
+.tb tr.gB td{color:#92400E;background:var(--gold-l);border-bottom-color:var(--gold)}
+.tb tr.gC td{color:#047857;background:#ECFDF5;border-bottom-color:var(--green)}
+.r4 .tb td{border:.25mm solid #D1D5DB;height:5.6mm}
+.r4 .tb td.sc{font:600 8.8pt/1 'Prompt';text-align:center}
+.r4 .tb td.sig{width:36mm}.r4 .tb td.rm{width:15mm}
+.r4 .tb tr.none td:not(.q){color:#9CA3AF;background:repeating-linear-gradient(135deg,#fff 0 1.2mm,#F3F4F6 1.2mm 2.4mm)}
+.r4 .tb tr.none td.sig{font:500 8.3pt 'Prompt';text-align:center}
+.per{display:flex;gap:2mm;margin:2mm 0;flex-wrap:wrap}
+.pbox{background:var(--navy);color:#fff;border-radius:2mm;padding:1mm 3.5mm;display:flex;flex-direction:column;justify-content:center;min-width:44mm}
+.pbox small{font:500 8pt 'Prompt';color:#C7D2FE}.pbox b{font:700 12pt/1.2 'Prompt'}.pbox .tm{font:700 14pt/1.15 'Prompt';color:var(--gold)}
+.sj{flex:1;min-width:45mm;border:.3mm solid var(--line);border-radius:2mm;padding:1mm 3mm;display:flex;flex-direction:column;justify-content:center}
+.sj .c{font:700 11pt/1.2 'Prompt'}.sj .x{font-size:8.8pt;line-height:1.25}
+.sjA{border-left:1.6mm solid var(--navy)}.sjB{border-left:1.6mm solid var(--gold);background:var(--gold-l)}.sjC{border-left:1.6mm solid var(--green);background:#ECFDF5}.sjN{border-left:1.6mm solid var(--line);color:var(--mute)}
+.bot{display:grid;grid-template-columns:1.25fr 1fr 1fr;border:.3mm solid var(--line);border-radius:2mm;margin-top:2mm}
+.bot>div{padding:1.5mm 3mm}.bot>div+div{border-left:.3mm solid var(--line)}
+.lbl{font:600 8.5pt 'Prompt';color:var(--mute)}
+.bt{width:100%;font-size:9pt;border-collapse:collapse}.bt td{border-bottom:.25mm dotted #9CA3AF;height:5mm;padding:0 1mm}
+.sig2{text-align:center;font-size:9pt}.sig2 .u{border-bottom:.3mm dotted #6B7280;height:8mm;margin:0 2mm 1mm}
+
+/* ---------- 3 ใบปะหน้าซอง ---------- */
+.r3{padding:7mm 9mm}
+.r3 .frame{height:100%;border:.7mm solid var(--navy);border-radius:3mm;display:flex;flex-direction:column;overflow:hidden}
+.r3 .hd{padding:2.5mm 4mm;border-bottom:.5mm solid var(--navy);align-items:center}
+.r3 .hd .logo{height:15mm}.r3 .hd .t h1{font-size:15pt}
+.r3 .wrn{font:700 10.5pt 'Prompt';color:var(--red);border:.5mm solid var(--red);border-radius:1.5mm;padding:1mm 3mm;text-align:center;line-height:1.25}
+.r3 .code{font:600 8pt 'Prompt';color:var(--mute);text-align:right;margin-top:1mm}
+.r3 .hero{display:grid;grid-template-columns:82mm 1fr 60mm;border-bottom:.5mm solid var(--navy);flex:1;min-height:0}
+.r3 .hero>div,.r3 .mid>div{padding:3mm 4mm;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.r3 .when{background:var(--navy);color:#fff}
+.r3 .when .lbl{color:#C7D2FE}
+.r3 .when .day{font:600 15pt/1.3 'Prompt'}
+.r3 .when .date{font:700 27pt/1.15 'Prompt';color:var(--gold)}
+.r3 .when .time{font:700 25pt/1.15 'Prompt';margin-top:2.5mm;white-space:nowrap}
+.r3 .when .dur{font-size:11pt;color:#C7D2FE}
+.r3 .subj{border-right:.5mm solid var(--navy)}
+.r3 .subj .cd{font:700 46pt/1.05 'Prompt';color:var(--navy);letter-spacing:.5mm}
+.r3 .subj .nm{font:700 25pt/1.25 'Prompt'}
+.r3 .subj .lv{font:600 12pt 'Prompt';color:var(--mute);margin-top:1mm}
+.r3 .cnt{background:var(--gold-l);align-items:center;text-align:center}
+.r3 .cnt .big{font:700 80pt/1 'Prompt';color:#92400E}
+.r3 .cnt .u{font:700 16pt 'Prompt';color:#92400E}
+.r3 .mid{display:grid;grid-template-columns:82mm 1fr 60mm;border-bottom:.5mm solid var(--navy)}
+.r3 .mid>div{justify-content:flex-start}
+.r3 .room{border-right:.3mm solid var(--line)}
+.r3 .room b{font:700 64pt/1 'Prompt';color:var(--navy);margin-top:1mm}
+.r3 .room span.rn{font:700 19pt/1.2 'Prompt';color:var(--navy)}
+.r3 .room .loc{font-size:10.5pt;color:#374151}
+.r3 .who{border-right:.3mm solid var(--line)}
+.r3 .who table{width:100%;border-collapse:collapse;margin-top:1.5mm;font-size:11pt}
+.r3 .who th{font:600 9pt 'Prompt';background:#334155;color:#fff;padding:1mm 2mm;text-align:center}
+.r3 .who td{border-bottom:.3mm solid var(--line);padding:1.1mm 2mm;text-align:center}
+.r3 .who td.cls{font:700 14pt 'Prompt';color:var(--navy)}
+.r3 .who td.n{font:700 14pt 'Prompt'}
+.r3 .who tr.sum td{border-bottom:none;font:600 10.5pt 'Prompt';background:var(--navy-l)}
+.r3 .pk .ln{display:flex;justify-content:space-between;gap:2mm;border-bottom:.3mm dotted var(--line);padding:1.1mm 0;font-size:11pt}
+.r3 .pk .ln b{font-family:'Prompt'}
+.r3 .cb{display:flex;align-items:flex-end;gap:2mm;font-size:11pt;margin-top:2mm;white-space:nowrap}
+.r3 .cb i{width:4.5mm;height:4.5mm;border:.4mm solid var(--ink);border-radius:.6mm;flex:none;margin-bottom:.5mm}
+.r3 .cb .u{border-bottom:.3mm dotted #6B7280;width:10mm;height:4.5mm;display:inline-block}
+.r3 .rec{display:grid;grid-template-columns:1.25fr 1fr 1fr}
+.r3 .rec>div{padding:2.5mm 4mm 3mm}.r3 .rec>div+div{border-left:.3mm solid var(--line)}
+.r3 .line{display:flex;align-items:flex-end;gap:1.5mm;font-size:10.5pt;margin-top:2.2mm}
+.r3 .line .u{flex:1;border-bottom:.3mm dotted #6B7280;height:4.5mm}.r3 .line .u.s{flex:none;width:14mm}
+.r3 .sig{text-align:center;font-size:10pt}.r3 .sig .u{border-bottom:.3mm dotted #6B7280;height:9mm;margin:0 3mm 1mm}.r3 .sig .r{color:var(--mute);font-size:9pt}
+
+/* ---------- 5 ใบสรุปจำนวน ---------- */
+.r5{padding:8mm 10mm}
+.r5 .hd{align-items:center}
+.r5 .sub{display:flex;gap:2.5mm;margin:2.5mm 0}
+.r5 .sbox{flex:1;border:.5mm solid var(--navy);border-radius:2mm;padding:1.5mm 4mm;display:flex;align-items:center;gap:4mm}
+.r5 .sbox .cd{font:700 22pt/1 'Prompt';color:var(--navy)}
+.r5 .sbox .nm{font:700 14pt/1.2 'Prompt'}
+.r5 .sbox .x{font-size:9.5pt;color:#374151}
+.r5 .when{background:var(--navy);color:#fff;border-radius:2mm;padding:1.5mm 4mm;display:flex;flex-direction:column;justify-content:center}
+.r5 .when small{font:500 8pt 'Prompt';color:#C7D2FE}.r5 .when b{font:700 12pt/1.2 'Prompt'}.r5 .when .tm{font:700 14pt/1.2 'Prompt';color:var(--gold)}
+.r5 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:2.5mm;margin-bottom:2.5mm}
+.r5 .card{border:.3mm solid var(--line);border-radius:2mm;padding:1.2mm 3mm}
+.r5 .card b{display:block;font:700 18pt/1.1 'Prompt';color:var(--navy)}
+.r5 .card span{font-size:9pt;color:var(--mute)}
+.r5 .card.g{background:var(--gold-l);border-color:var(--gold)}.r5 .card.g b{color:#92400E}
+.r5 .wrap{display:grid;grid-template-columns:1fr 52mm;gap:3mm;align-items:start}
+.r5 .cap{font:600 9.5pt 'Prompt';color:var(--navy);margin-bottom:1mm}
+.r5 table{width:100%;border-collapse:collapse;font-size:9.6pt}
+.r5 th{font:600 8.3pt 'Prompt';background:#334155;color:#fff;padding:1mm 1.2mm;text-align:center}
+.r5 td{border:.25mm solid #D1D5DB;padding:0 1.4mm;height:5.3mm;line-height:1.1;text-align:center;white-space:nowrap}
+.r5 td.rn{font:700 12pt/1 'Prompt';color:var(--navy);background:var(--navy-l)}
+.r5 td.loc{text-align:left;font-size:8.6pt;color:#374151}
+.r5 td.cl{font:600 9.6pt 'Prompt'}
+.r5 td.tot{font:700 11pt 'Prompt'}
+.r5 td.cp{font:700 11pt 'Prompt';color:#92400E;background:var(--gold-l)}
+.r5 tr.sum td{background:var(--navy);color:#fff;font:600 9.8pt 'Prompt';border-color:var(--navy)}
+.r5 tr.sum td.cp{background:var(--gold);color:#78350F}
+.page.flow{height:auto;min-height:297mm;overflow:visible}
+.page.flow .ft{position:static;margin-top:3mm}
+</style>
+</head>
+<body>
+<div class="ui" id="ui"><div class="in">
+  <img src="assets/kjst-logo.png" alt="" style="height:34px;background:#fff;border-radius:6px;padding:2px">
+  <b class="t">KJST <span>Exam</span> · พิมพ์เอกสาร</b>
+  <select id="roundSel" title="รอบสอบ"></select>
+  <div class="tabs" id="tabs"></div>
+  <span class="sp"></span>
+  <span id="pcount" style="font:500 .85rem 'Prompt'"></span>
+  <button class="go" id="bPrint">🖨 พิมพ์ / บันทึก PDF</button>
+</div></div>
+<aside class="side" id="side" hidden>
+  <h4>ระดับชั้น</h4><div class="chips" id="fLevel"></div>
+  <h4>วันสอบ</h4><select id="fDay"></select>
+  <h4>ห้องสอบ</h4><select id="fRoom"></select>
+  <h4>รายการ</h4>
+  <div class="cnt"><span id="selInfo"></span><span><a id="aAll">เลือกทั้งหมด</a><a id="aNone">ไม่เลือก</a></span></div>
+  <div class="items" id="items"></div>
+  <div class="note" id="hint"></div>
+  <div class="note warn" id="warns" hidden></div>
+</aside>
+<main class="main"><div class="msg" id="msg">กำลังโหลด…</div><div id="pages"></div></main>
+
+<script>
+/* =====================================================================
+ * KJST Exam — พิมพ์เอกสารงานวัดผล (web/print.html)
+ * ข้อมูล: action printIndex / printData (งานวัดผล) / printSummary (ครู) — src/WebReports.js
+ * พารามิเตอร์: ?round=รหัสรอบ&r=1..5&demo=1
+ * ===================================================================== */
+const CFG = window.KJST_EXAM || {};
+const QS = new URLSearchParams(location.search);
+const DEMO = QS.get('demo') === '1';
+const $ = id => document.getElementById(id);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nat = (a, b) => String(a).localeCompare(String(b), 'th', { numeric: true });
+const p2 = n => String(n).padStart(2, '0');
+const TH_DL = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'], TH_DS = ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+const TH_M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const TH_MF = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const pd = s => { const m = String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? new Date(+m[1], +m[2]-1, +m[3]) : null; };
+const dShort = s => { const d = pd(s); return d ? `${TH_DS[d.getDay()]} ${d.getDate()} ${TH_M[d.getMonth()]} ${String(d.getFullYear()+543).slice(2)}` : esc(s); };
+const dDay = s => { const d = pd(s); return d ? 'วัน' + TH_DL[d.getDay()] + 'ที่' : ''; };
+const dMid = s => { const d = pd(s); return d ? `${d.getDate()} ${TH_M[d.getMonth()]} ${d.getFullYear()+543}` : esc(s); };
+const dLong = s => { const d = pd(s); return d ? `วัน${TH_DL[d.getDay()]}ที่ ${d.getDate()} ${TH_MF[d.getMonth()]} ${d.getFullYear()+543}` : esc(s); };
+const tm = s => String(s||'').replace(':', '.');
+const tRange = (a, b) => `${tm(a)} – ${tm(b)} น.`;
+const toMin = s => { const m = String(s||'').match(/(\d{1,2})[:.](\d{2})/); return m ? +m[1]*60 + +m[2] : 0; };
+const lvOf = cls => String(cls||'').split('/')[0];
+const SCHOOL = 'โรงเรียนกาญจนาภิเษกวิทยาลัย สุราษฎร์ธานี · กลุ่มบริหารงานวิชาการ งานวัดผล';
+const LOGO = '<img class="logo" src="assets/kjst-logo.png" alt="ตราโรงเรียน">';
+const UK = ['A','B','C'];
+
+const REPORTS = {
+  1: { label:'① ผังห้องสอบ', orient:'L', hint:'1 แผ่นต่อห้องสอบต่อผังที่นั่ง · ติดหน้าห้องสอบ' },
+  2: { label:'② บัญชีรายชื่อ', orient:'P', hint:'1 แผ่นต่อห้องสอบต่อผังที่นั่ง · ติดหน้าห้องสอบ · เรียงตามห้องเรียนและเลขที่' },
+  3: { label:'③ ใบปะหน้าซอง', orient:'L', hint:'1 แผ่นต่อวัน/วิชา/ห้องสอบ · ช่องกระดาษคำตอบให้ครูผู้สอนกาเอง · จำนวนชุด = จำนวนผู้เข้าสอบ (ไม่เผื่อสำรอง)' },
+  4: { label:'④ ใบลงชื่อเข้าสอบ', orient:'P', hint:'1 แผ่นต่อคาบสอบต่อห้องสอบ รวมทุกวิชาในคาบ · คาบ = วิชาที่เวลาสอบคาบเกี่ยวกันในวันเดียวกัน' },
+  5: { label:'⑤ ใบสรุปจำนวน', orient:'P', hint:'1 แผ่นต่อวิชา · แยกห้องสอบและห้องเรียน' },
+};
+
+const S = { idx:null, rid:'', rep:0, data:{}, D:null, F:{ levels:{}, day:'', room:'' }, items:[], off:{} };
+
+/* ======================= โหลดข้อมูล ======================= */
+async function api(action, body){
+  if (DEMO) return DEMO_API(action, body || {});
+  const session = (() => { try { return localStorage.getItem(CFG.SKEY); } catch (e) { return null; } })();
+  if (!session) throw new Error('กรุณาเข้าสู่ระบบที่หน้าหลักของ KJST Exam ก่อน');
+  let res;
+  try { res = await fetch(CFG.API_URL, { method:'POST', body: JSON.stringify(Object.assign({ action, session }, body || {})) }); }
+  catch (e) { throw new Error('เชื่อมต่อระบบไม่ได้ กรุณาลองใหม่'); }
+  const j = await res.json();
+  if (!j.ok) throw new Error(j.error);
+  return j.data;
+}
+function fail(m){ $('msg').hidden = false; $('msg').textContent = m; $('pages').innerHTML = ''; $('side').hidden = true; }
+
+async function boot(){
+  try {
+    S.idx = await api('printIndex');
+    if (!S.idx.rounds.length) return fail(S.idx.staff ? 'ยังไม่มีรอบสอบ' : 'ยังไม่มีรอบสอบที่เผยแพร่ที่นั่งสอบ');
+    const want = QS.get('round');
+    S.rid = (S.idx.rounds.find(r => r.roundId === want) || S.idx.rounds[0]).roundId;
+    $('roundSel').innerHTML = S.idx.rounds.map(r => `<option value="${esc(r.roundId)}" ${r.roundId===S.rid?'selected':''}>${esc(r.name)}${r.statusTh?' · '+esc(r.statusTh):''}</option>`).join('');
+    const r = Number(QS.get('r'));
+    S.rep = S.idx.reports.indexOf(r) >= 0 ? r : S.idx.reports[0];
+    $('tabs').innerHTML = S.idx.reports.map(k => `<button data-r="${k}">${REPORTS[k].label}</button>`).join('');
+    await loadRound();
+  } catch (e) { fail(e.message); }
+}
+async function loadRound(){
+  $('msg').hidden = false; $('msg').textContent = 'กำลังโหลดข้อมูลรอบสอบ…'; $('pages').innerHTML = '';
+  try {
+    if (!S.data[S.rid]) S.data[S.rid] = prepare(await api(S.idx.staff ? 'printData' : 'printSummary', { roundId:S.rid }));
+    S.D = S.data[S.rid];
+    S.F = { levels:{}, day:'', room:'' };
+    setReport(S.rep);
+  } catch (e) { fail(e.message); }
+}
+
+/* ======================= เตรียมดัชนี ======================= */
+function prepare(d){
+  const D = { raw:d, round:d.round, exam:{}, room:{}, levels:[], days:[], rooms:d.rooms.slice().sort((a,b)=>nat(a.no,b.no)) };
+  d.exams.forEach(x => { D.exam[x.id] = x; });
+  D.rooms.forEach(r => { D.room[r.no] = r; });
+  // assign: [examId, level, cls, num, roomNo, pos, sid, layout]
+  D.as = d.assign.map(a => ({ ex:a[0], lv:a[1], cls:a[2], num:a[3], room:a[4], pos:a[5], sid:a[6], L:a[7] }));
+  const lv = {}, dy = {};
+  D.as.forEach(a => { lv[a.lv] = 1; const x = D.exam[a.ex]; if (x) dy[x.date] = 1; });
+  D.levels = Object.keys(lv).sort(nat);
+  D.days = Object.keys(dy).sort();
+  if (d.seats) {
+    D.stu = d.students || {};
+    D.layouts = {};
+    (d.layouts || []).forEach(L => { D.layouts[L.key] = { key:L.key, type:L.type, examIds:L.examIds.filter(id => D.exam[id]) }; });
+    D.seats = {};   // layout|room → [{sid,col,desk,pos,seatNo,unit,grp}]
+    D.seatBy = {};  // layout|sid → seat
+    d.seats.forEach(s => {
+      const o = { L:s[0], sid:s[1], room:s[2], col:s[3], desk:s[4], pos:s[5], seatNo:s[6], unit:s[7], grp:s[8] };
+      (D.seats[o.L + '|' + o.room] = D.seats[o.L + '|' + o.room] || []).push(o);
+      D.seatBy[o.L + '|' + o.sid] = o;
+    });
+    Object.keys(D.layouts).forEach(k => {
+      const L = D.layouts[k];
+      L.days = [...new Set(L.examIds.map(id => D.exam[id].date))].sort();
+      L.exams = L.examIds.map(id => D.exam[id]).sort((a,b) => (a.date+a.start).localeCompare(b.date+b.start));
+    });
+  }
+  // คาบสอบ: วิชาในวันเดียวกันที่เวลาสอบคาบเกี่ยวกัน (นับทั้งโรงเรียน)
+  D.periods = {};
+  D.days.forEach(day => {
+    const xs = d.exams.filter(x => x.date === day).sort((a,b) => toMin(a.start)-toMin(b.start) || toMin(a.end)-toMin(b.end));
+    const out = [];
+    xs.forEach(x => {
+      const last = out[out.length-1];
+      if (last && toMin(x.start) < last.endM) { last.ids.push(x.id); last.endM = Math.max(last.endM, toMin(x.end)); last.end = toMin(x.end) > toMin(last.end) ? x.end : last.end; }
+      else out.push({ ids:[x.id], start:x.start, end:x.end, endM:toMin(x.end) });
+    });
+    out.forEach((p, i) => { p.no = i + 1; p.date = day; });
+    D.periods[day] = out;
+  });
+  D.warnings = d.warnings || [];
+  return D;
+}
+
+/* ======================= รายการให้เลือก ======================= */
+function buildItems(rep){
+  const D = S.D, out = [];
+  const roomLevels = (rows) => [...new Set(rows.map(a => a.lv))].sort(nat);
+  if (rep === 1 || rep === 2) {
+    Object.keys(D.layouts).forEach(k => {
+      const L = D.layouts[k];
+      D.rooms.forEach(rm => {
+        const seats = D.seats[k + '|' + rm.no]; if (!seats || !seats.length) return;
+        const lvs = [...new Set(seats.map(s => (D.stu[s.sid] || [])[3]).filter(Boolean))].sort(nat);
+        out.push({ key:'L|'+k+'|'+rm.no, L:k, room:rm.no, levels:lvs, days:L.days,
+          label:`ห้องสอบ ${rm.no} · ${rm.name}`, sub:`${L.type==='SLOT'?'ผังเฉพาะช่วง ':'ผังทั้งระดับ '}${L.days.map(dShort).join(', ')} · ${seats.length} คน`, sortK:k+'|'+rm.no });
+      });
+    });
+  } else if (rep === 3) {
+    const g = {};
+    D.as.forEach(a => { const k = a.ex + '|' + a.room; (g[k] = g[k] || []).push(a); });
+    Object.keys(g).forEach(k => {
+      const rows = g[k], x = D.exam[rows[0].ex], rm = D.room[rows[0].room] || { no:rows[0].room, name:'' };
+      out.push({ key:'E|'+k, ex:x.id, room:rm.no, rows, levels:roomLevels(rows), days:[x.date],
+        label:`${x.code} ${x.name} · ห้องสอบ ${rm.no}`, sub:`${dShort(x.date)} ${tRange(x.start,x.end)} · ${rows.length} คน`, sortK:x.date+x.start+x.code+'|'+rm.no });
+    });
+  } else if (rep === 4) {
+    D.days.forEach(day => D.periods[day].forEach(p => {
+      const byRoom = {};
+      D.as.forEach(a => { if (p.ids.indexOf(a.ex) >= 0) (byRoom[a.room] = byRoom[a.room] || []).push(a); });
+      Object.keys(byRoom).sort(nat).forEach(no => {
+        const rows = byRoom[no], rm = D.room[no] || { no, name:'' };
+        out.push({ key:'P|'+day+'|'+p.no+'|'+no, period:p, room:no, rows, levels:roomLevels(rows), days:[day],
+          label:`ห้องสอบ ${no} · ${rm.name} · คาบ ${p.no}`, sub:`${dShort(day)} ${tRange(p.start,p.end)} · ${[...new Set(rows.map(a=>D.exam[a.ex].code))].join(', ')}`, sortK:day+p2(p.no)+'|'+no });
+      });
+    }));
+  } else if (rep === 5) {
+    const g = {};
+    D.as.forEach(a => (g[a.ex] = g[a.ex] || []).push(a));
+    Object.keys(g).forEach(id => {
+      const rows = g[id], x = D.exam[id];
+      out.push({ key:'S|'+id, ex:id, rows, rooms:[...new Set(rows.map(a=>a.room))], levels:roomLevels(rows), days:[x.date],
+        label:`${x.code} ${x.name}`, sub:`${dShort(x.date)} ${tRange(x.start,x.end)} · ${rows.length} คน`, sortK:x.date+x.start+x.code });
+    });
+  }
+  return out.sort((a,b) => nat(a.sortK, b.sortK));
+}
+function passes(it){
+  const F = S.F, lv = Object.keys(F.levels).filter(k => F.levels[k]);
+  if (lv.length && !it.levels.some(l => lv.indexOf(l) >= 0)) return false;
+  if (F.day && it.days.indexOf(F.day) < 0) return false;
+  if (F.room && (it.rooms ? it.rooms.indexOf(F.room) < 0 : it.room !== F.room)) return false;
+  return true;
+}
+
+/* ======================= หน้าควบคุม ======================= */
+function setReport(r){
+  S.rep = r; S.off = {};
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', +b.dataset.r === r));
+  $('pageSize').textContent = `@page{size:A4 ${REPORTS[r].orient==='L'?'landscape':'portrait'};margin:0}`;
+  history.replaceState(null, '', `?round=${encodeURIComponent(S.rid)}&r=${r}${DEMO?'&demo=1':''}`);
+  if ((r <= 4) && !S.D.layouts) return fail('เอกสารนี้สำหรับงานวัดผล/แอดมิน');
+  S.items = buildItems(r);
+  const D = S.D;
+  $('side').hidden = false;
+  $('fLevel').innerHTML = `<button data-lv="">ทุกระดับ</button>` + D.levels.map(l => `<button data-lv="${esc(l)}">${esc(l)}</button>`).join('');
+  $('fDay').innerHTML = `<option value="">ทุกวัน (${D.days.length} วัน)</option>` + D.days.map(d => `<option value="${d}">${dShort(d)}</option>`).join('');
+  $('fRoom').innerHTML = `<option value="">ทุกห้องสอบ (${D.rooms.length} ห้อง)</option>` + D.rooms.map(m => `<option value="${esc(m.no)}">${esc(m.no)} · ${esc(m.name)}</option>`).join('');
+  $('fDay').value = S.F.day; $('fRoom').value = S.F.room;
+  $('hint').textContent = REPORTS[r].hint + (S.idx.staff ? ` · ข้อมูลจากไฟล์รอบสอบ (สถานะ: ${D.round.statusTh||D.round.status||'-'}) ณ ${D.raw.generated}` : ' · ข้อมูลที่เผยแพร่แล้ว');
+  $('warns').hidden = !D.warnings.length; $('warns').textContent = D.warnings.length ? '⚠ ' + D.warnings.join(' · ') : '';
+  refresh();
+}
+function chips(){ const on = Object.keys(S.F.levels).filter(k => S.F.levels[k]); document.querySelectorAll('#fLevel button').forEach(b => b.classList.toggle('on', b.dataset.lv ? !!S.F.levels[b.dataset.lv] : !on.length)); }
+function refresh(){
+  chips();
+  const vis = S.items.filter(passes);
+  $('items').innerHTML = vis.length ? vis.map(it => `<label><input type="checkbox" data-k="${esc(it.key)}" ${S.off[it.key]?'':'checked'}><span>${esc(it.label)}<small>${esc(it.sub)}</small></span></label>`).join('') : '<div style="padding:10px;color:var(--mute)">ไม่มีรายการตามตัวกรอง</div>';
+  render();
+}
+function chosen(){ return S.items.filter(it => passes(it) && !S.off[it.key]); }
+
+const MAX_AUTO = 80;
+function render(force){
+  const list = chosen();
+  $('selInfo').textContent = `เลือก ${list.length} / ${S.items.filter(passes).length} รายการ`;
+  $('pcount').textContent = list.length ? `${list.length} แผ่น` : '';
+  if (!list.length) { $('pages').innerHTML = ''; $('msg').hidden = false; $('msg').textContent = 'ยังไม่ได้เลือกรายการ'; return; }
+  if (list.length > MAX_AUTO && !force) {
+    $('pages').innerHTML = ''; $('msg').hidden = false;
+    $('msg').innerHTML = `เลือก ${list.length} แผ่น — <a href="#" onclick="render(true);return false">สร้างตัวอย่างทั้งหมด</a> หรือกด "พิมพ์ / บันทึก PDF" ได้เลย`;
+    return false;
+  }
+  $('msg').hidden = true;
+  const fn = { 1:r1, 2:r2, 3:r3, 4:r4, 5:r5 }[S.rep];
+  $('pages').innerHTML = list.map(it => { try { return fn(it); } catch (e) { console.error(e); return `<div class="page ${REPORTS[S.rep].orient}" style="padding:20mm">สร้างเอกสารไม่ได้: ${esc(it.label)} — ${esc(e.message)}</div>`; } }).join('');
+  return true;
+}
+function doPrint(){
+  if (!chosen().length) return alert('ยังไม่ได้เลือกรายการ');
+  if (render(true) !== false) setTimeout(() => window.print(), 300);
+}
+
+/* ======================= ส่วนประกอบร่วม ======================= */
+const hdr = (title, sub, room) => `<div class="hd">${LOGO}<div class="t"><div class="s">${SCHOOL}</div><h1>${title}</h1><div class="e">${sub}</div></div>${room||''}</div>`;
+const roomBox = (no) => { const rm = S.D.room[no] || { no, name:'', zone:'' }; return `<div class="roombox"><div class="n"><small>ห้องสอบที่</small><b>${esc(rm.no)}</b></div><div class="d"><b>ห้อง ${esc(rm.name)}</b><span>${esc(rm.zone)}</span></div></div>`; };
+const foot = (left) => `<div class="ft"><span>${left}</span><span>พิมพ์จากระบบจัดสอบกลาง KJST Exam${S.D.round.status && S.D.round.status!=='PUBLISHED'?' · ฉบับก่อนเผยแพร่':''}</span></div>`;
+const roundTitle = () => esc(S.D.round.name);
+const dateSpan = days => !days.length ? '' : days.length === 1 ? dLong(days[0]) : `${dMid(days[0])} – ${dMid(days[days.length-1])}`;
+const stuName = sid => { const s = S.D.stu[sid] || []; return (s[1] || '') + ' ' + (s[2] || ''); };
+const stuFull = sid => { const s = S.D.stu[sid] || []; return (s[0] || '') + (s[1] || '') + ' ' + (s[2] || ''); };
+/** ช่วงเลขที่ต่อเนื่อง: [1,2,3,5] → "1–3, 5" */
+function runs(nums, fmt){
+  fmt = fmt || (x => x);
+  const a = [...new Set(nums)].sort((x,y) => x-y), out = [];
+  for (let i = 0; i < a.length; i++) { let j = i; while (j+1 < a.length && a[j+1] === a[j]+1) j++; out.push(i===j ? fmt(a[i]) : fmt(a[i]) + '–' + fmt(a[j])); i = j; }
+  return out.join(', ');
+}
+/** หน่วยในห้อง เรียงตามแถวแรกที่นั่ง → A/B/C */
+function unitsOf(seats){
+  const first = {};
+  seats.forEach(s => { if (!(s.unit in first) || s.col < first[s.unit]) first[s.unit] = s.col; });
+  const order = Object.keys(first).sort((a,b) => first[a]-first[b] || nat(a,b));
+  const k = {}; order.forEach((u,i) => { k[u] = UK[Math.min(i,2)]; });
+  return { order, k };
+}
+
+/* ======================= ① ผังห้องสอบ ======================= */
+const R1 = { AVAIL:135, G:1.6 };
+function r1Geometry(cols){
+  const G = R1.G, nc = cols.length, last = cols[nc-1] || 0;
+  const doors = last > 0 && last <= 5;                // แถวขวาสุดมีช่องประตู
+  const leftMax = Math.max(0, ...cols.slice(0, -1));
+  const rows = Math.max(6, leftMax, doors ? 0 : last);
+  const H = Math.min(24, (R1.AVAIL - (rows-1)*G) / rows), D = (H - G) / 2;
+  const span = rows*H + (rows-1)*G;
+  // กรอบประตูมาตรฐาน: 1 ที่ · ประตูหน้า · 3 ที่ · ประตูหลัง · 1 ที่
+  const reg = [[0, H, 1]]; const yDF = H + G; const yM = yDF + D + G; reg.push([yM, 3*H + 2*G, 3]);
+  const yDB = yM + 3*H + 2*G + G; reg.push([yDB + D + G, H, 1]);
+  const spread = (y0, R, n, cap) => {
+    if (!n) return [];
+    if (cap != null && n < cap) { const g = (R - n*H)/(n+1); return Array.from({length:n}, (_, i) => y0 + g + i*(H+g)); }
+    if (n === 1) return [y0];
+    const st = (R - H)/(n-1); return Array.from({length:n}, (_, i) => y0 + i*st);
+  };
+  const ys = cols.map((n, i) => {
+    if (i === nc-1 && doors) {
+      const parts = [Math.min(1, n), Math.min(3, Math.max(0, n-1)), Math.max(0, n-4)];
+      return [].concat(...parts.map((k, j) => spread(reg[j][0], reg[j][1], k, reg[j][2])));
+    }
+    return spread(0, span, n);
+  });
+  return { H, D, ys, doors, yDF, yDB, span };
+}
+function r1(it){
+  const D = S.D, L = D.layouts[it.L], rm = D.room[it.room];
+  const seats = D.seats[it.L + '|' + it.room];
+  const U = unitsOf(seats);
+  const cols = rm.cols.slice();
+  seats.forEach(s => { while (cols.length < s.col) cols.push(0); cols[s.col-1] = Math.max(cols[s.col-1], s.desk); });
+  const g = r1Geometry(cols);
+  const at = {}; seats.forEach(s => { at[s.col + '|' + s.desk] = s; });
+  const colUnit = cols.map((_, i) => { const s = seats.find(x => x.col === i+1); return s ? s.unit : ''; });
+  const down = S.D.raw.seatPath !== 'U';
+  const heads = cols.map((_, i) => { const u = colUnit[i]; const k = u ? U.k[u] : '0';
+    const lab = u ? [...new Set(seats.filter(s => s.col === i+1).map(s => s.grp))].join(', ') : 'ว่าง';
+    return `<div class="c"><div class="ch ch${k}">แถวที่ ${i+1} · ${esc(lab)} ${down || i%2===0 ? '↓' : '↑'}</div></div>`; }).join('');
+  const body = cols.map((n, i) => {
+    const cells = g.ys[i].map((y, j) => {
+      const s = at[(i+1) + '|' + (j+1)];
+      if (!s) return `<div class="pos" style="top:${y.toFixed(2)}mm"><div class="seat sE" style="height:${g.H.toFixed(2)}mm">ว่าง</div></div>`;
+      const st = D.stu[s.sid] || [];
+      return `<div class="pos" style="top:${y.toFixed(2)}mm"><div class="seat u${U.k[s.unit]}" style="height:${g.H.toFixed(2)}mm"><div class="top"><span class="q k${U.k[s.unit]}">${p2(s.pos)}</span><span class="no">${esc(s.seatNo)}</span></div><div class="nm">${esc(stuName(s.sid))}</div><div class="ci"><span>${esc(st[4]||'')} เลขที่ ${esc(st[5]||'')}</span><span>${esc(s.sid)}</span></div></div></div>`;
+    }).join('');
+    const dl = (i === cols.length-1 && g.doors) ? `<div class="dslot" style="top:${g.yDF.toFixed(2)}mm;height:${g.D.toFixed(2)}mm">ประตูหน้า ▶</div><div class="dslot" style="top:${g.yDB.toFixed(2)}mm;height:${g.D.toFixed(2)}mm">ประตูหลัง ▶</div>` : '';
+    return `<div class="c col" style="height:${R1.AVAIL}mm">${cells}${dl}</div>`;
+  }).join('');
+  const wall = `<div class="wseg" style="height:${R1.AVAIL}mm"></div><div class="door" style="top:${g.yDF.toFixed(2)}mm;height:${g.D.toFixed(2)}mm"></div><div class="door" style="top:${g.yDB.toFixed(2)}mm;height:${g.D.toFixed(2)}mm"></div>`;
+  const chipsH = U.order.map(u => {
+    const ss = seats.filter(s => s.unit === u), byG = {};
+    ss.forEach(s => (byG[s.grp] = byG[s.grp] || []).push((D.stu[s.sid] || [])[5] || 0));
+    const colsU = [...new Set(ss.map(s => s.col))].sort((a,b)=>a-b);
+    return `<div class="chip"><span class="sw u${U.k[u]}"></span><b>${esc(u)}</b> ${Object.keys(byG).sort(nat).map(k => `${esc(k)} เลขที่ ${runs(byG[k])}`).join(' · ')} · ${ss.length} คน · แถว ${colsU.join(', ')}</div>`;
+  }).join('');
+  const when = L.type === 'SLOT' ? `${dLong(L.days[0])} ${tRange(L.exams[0].start, L.exams[0].end)} (${L.exams.map(x=>x.code).join(', ')})` : `สอบวันที่ ${dateSpan(L.days)}`;
+  return `<div class="page L r1">
+    ${hdr('ผังที่นั่งสอบ', `${roundTitle()} &nbsp;|&nbsp; ${when}`, `<div class="roombox"><div class="n"><small>ห้องสอบที่</small><b>${esc(rm.no)}</b></div><div class="d"><b>ห้อง ${esc(rm.name)}</b><span>${esc(rm.zone)}</span></div></div>`)}
+    <div class="bar">${chipsH}<span class="sp"></span><span class="total">รวม ${seats.length} คน · ${cols.reduce((a,b)=>a+b,0)} ที่นั่ง</span></div>
+    <div class="row"><div class="c"><div class="board">หน้าห้อง · กระดาน</div></div><div class="w"></div></div>
+    <div class="row">${heads}<div class="w"></div></div>
+    <div class="row">${body}<div class="w wall">${wall}</div></div>
+    ${foot(`เลขที่นั่งสอบ = ห้องสอบ-ห้อง-ลำดับ · ลำดับที่นั่ง${down?'เรียงจากหน้าไปหลังทีละแถว เริ่มแถวที่ 1 (ซ้ายสุด)':'แบบตัว U เริ่มมุมซ้ายบน'} · ${L.type==='SLOT'?'ผังเฉพาะช่วงเวลานี้':'ใช้ทุกวิชาที่สอบทั้งระดับ'} · ตรวจสอบที่นั่งได้ที่ KJST One`)}
+  </div>`;
+}
+
+/* ======================= ② บัญชีรายชื่อ ======================= */
+function r2(it){
+  const D = S.D, L = D.layouts[it.L];
+  const seats = D.seats[it.L + '|' + it.room], U = unitsOf(seats);
+  let body = '';
+  const groups = [];
+  U.order.forEach(u => {
+    const byG = {};
+    seats.filter(s => s.unit === u).forEach(s => (byG[s.grp] = byG[s.grp] || []).push(s));
+    Object.keys(byG).sort(nat).forEach(gk => groups.push({ u, gk, list: byG[gk].sort((a,b) => ((D.stu[a.sid]||[])[5]||0)-((D.stu[b.sid]||[])[5]||0) || a.pos-b.pos) }));
+  });
+  groups.forEach(G => {
+    const k = U.k[G.u], nums = G.list.map(s => (D.stu[s.sid]||[])[5]||0);
+    body += `<tr class="g${k==='A'?'':' g'+k}"><td colspan="7">${esc(G.gk)}${G.gk!==G.u&&!/^ม\.\d/.test(G.gk)?' ('+esc(G.u)+')':''} · เลขที่ ${runs(nums)} · ${G.list.length} คน · นั่งแถวที่ ${[...new Set(G.list.map(s=>s.col))].sort((a,b)=>a-b).join(', ')}</td></tr>`;
+    G.list.forEach(s => { const st = D.stu[s.sid] || [];
+      body += `<tr><td class="q k${k} bg${k}">${p2(s.pos)}</td><td class="sn">${esc(s.seatNo)}</td><td class="c">${esc(s.sid)}</td><td class="nm">${esc(stuFull(s.sid))}</td><td class="c">${esc(st[4]||'')}</td><td class="c">${esc(st[5]||'')}</td><td class="ps">แถว ${s.col} · ที่ ${s.desk} จากหน้า</td></tr>`; });
+  });
+  const stats = U.order.map(u => { const ss = seats.filter(s => s.unit === u); const gs = [...new Set(ss.map(s=>s.grp))].sort(nat);
+    return `<div class="st st${U.k[u]}"><span class="k k${U.k[u]}">${ss.length}</span><span class="l"><b>${esc(u)}</b><br>${esc(gs.join(', '))}</span></div>`; }).join('');
+  const when = L.type === 'SLOT' ? `${dLong(L.days[0])} ${tRange(L.exams[0].start, L.exams[0].end)}` : `สอบวันที่ ${dateSpan(L.days)}`;
+  const rows = groups.length + seats.length;
+  return `<div class="page P pp r2${rows > 40 ? ' flow' : ''}">
+    ${hdr('บัญชีรายชื่อผู้เข้าสอบและเลขที่นั่งสอบ', `${roundTitle()}<br>${when}`, roomBox(it.room))}
+    <div class="stats">${stats}<div class="st stT"><span class="k">${seats.length}</span><span class="l"><b>รวมผู้เข้าสอบ</b><br>${L.type==='SLOT'?'ผังเฉพาะช่วง':'ผังทั้งระดับ'}</span></div></div>
+    <table class="tb"><thead><tr><th>ที่นั่ง</th><th>เลขที่นั่งสอบ</th><th>เลขประจำตัว</th><th>ชื่อ – สกุล</th><th>ชั้น</th><th>เลขที่</th><th>ตำแหน่งที่นั่ง</th></tr></thead><tbody>${body}</tbody></table>
+    ${foot('เรียงตามห้องเรียนและเลขที่ · ตำแหน่งที่นั่งดูประกอบกับผังที่นั่งสอบ · ตรวจสอบได้ที่ KJST One')}
+  </div>`;
+}
+
+/* ======================= ③ ใบปะหน้าซอง ======================= */
+function r3(it){
+  const D = S.D, x = D.exam[it.ex], rm = D.room[it.room] || { no:it.room, name:'', zone:'' }, rows = it.rows, n = rows.length;
+  const byC = {}; rows.forEach(a => (byC[a.cls] = byC[a.cls] || []).push(a));
+  const trs = Object.keys(byC).sort(nat).map(c => { const l = byC[c], sp = c.split('/');
+    return `<tr><td class="cls">${esc(sp[0])}</td><td class="cls">${esc(sp[1]||'')}</td><td>${runs(l.map(a=>a.num))}</td><td class="n">${l.length}</td><td>${l.some(a=>a.pos)?runs(l.map(a=>a.pos), p2):'–'}</td></tr>`; }).join('');
+  const envId = `${S.D.round.roundId}-${x.code}-${rm.no}`;
+  return `<div class="page L r3"><div class="frame">
+    <div class="hd">${LOGO}<div class="t"><div class="s">${SCHOOL}</div><h1>ใบปะหน้าซองบรรจุข้อสอบ</h1><div class="e">${roundTitle()}</div></div>
+      <div><div class="wrn">ห้ามเปิดซองก่อนเวลาสอบ<br>เปิดต่อหน้าผู้เข้าสอบเท่านั้น</div><div class="code">รหัสซอง ${esc(envId)}</div></div></div>
+    <div class="hero">
+      <div class="when"><span class="lbl">วันที่สอบ</span><span class="day">${dDay(x.date)}</span><span class="date">${dMid(x.date)}</span><span class="time">${tRange(x.start, x.end)}</span><span class="dur">${x.min?'เวลาสอบ '+esc(x.min)+' นาที':''}</span></div>
+      <div class="subj"><span class="lbl">รหัสวิชา / ชื่อวิชา</span><span class="cd">${esc(x.code)}</span><span class="nm">${esc(x.name)}</span><span class="lv">ระดับชั้น ${esc(x.level || [...new Set(rows.map(a=>a.lv))].join(', '))}</span></div>
+      <div class="cnt"><span class="lbl">จำนวนข้อสอบในซอง</span><span class="big">${n}</span><span class="u">ชุด</span></div>
+    </div>
+    <div class="mid">
+      <div class="room"><span class="lbl">ห้องสอบ</span><b>${esc(rm.no)}</b><span class="rn">ห้อง ${esc(rm.name)}</span><span class="loc">${esc(rm.zone)}</span></div>
+      <div class="who"><span class="lbl">ผู้เข้าสอบ</span><table><thead><tr><th>ชั้น</th><th>ห้อง</th><th>เลขที่</th><th>จำนวน (คน)</th><th>ลำดับที่นั่ง</th></tr></thead>
+        <tbody>${trs}<tr class="sum"><td colspan="3">รวมผู้เข้าสอบวิชานี้ในห้องสอบ</td><td>${n}</td><td></td></tr></tbody></table></div>
+      <div class="pk"><span class="lbl">สิ่งที่บรรจุในซอง</span><div class="ln"><span>จำนวนชุดข้อสอบ</span><b>${n} ชุด</b></div>
+        <span class="lbl" style="display:block;margin-top:2.5mm">กระดาษคำตอบ</span>
+        <label class="cb"><i></i>รวมอยู่ในข้อสอบ</label><label class="cb"><i></i>ใช้กระดาษ OMR &nbsp;<span class="u"></span> แผ่น</label></div>
+    </div>
+    <div class="rec">
+      <div><span class="lbl">บันทึกของกรรมการคุมสอบ</span><div class="line">เข้าสอบ <span class="u s"></span> คน &nbsp; ขาดสอบ <span class="u s"></span> คน</div><div class="line">เลขที่ผู้ขาดสอบ <span class="u"></span></div><div class="line">เหตุการณ์ผิดปกติ <span class="u"></span></div></div>
+      <div class="sig"><span class="lbl">กรรมการคุมสอบคนที่ 1</span><div class="u"></div>(.....................................................)<div class="r">รับซอง เวลา ........ น.</div></div>
+      <div class="sig"><span class="lbl">กรรมการคุมสอบคนที่ 2</span><div class="u"></div>(.....................................................)<div class="r">ส่งคืนงานวัดผล เวลา ........ น.</div></div>
+    </div>
+  </div></div>`;
+}
+
+/* ======================= ④ ใบลงชื่อเข้าสอบ ======================= */
+function r4(it){
+  const D = S.D, p = it.period, rows = it.rows;
+  // ผู้สอบในห้องนี้ในคาบนี้ + ผู้ที่นั่งห้องนี้ในผังทั้งระดับเดียวกันแต่ไม่มีสอบในคาบนี้
+  const L = [...new Set(rows.map(a => a.L))];
+  const ppl = {};
+  rows.forEach(a => { const s = D.seatBy[a.L + '|' + a.sid]; const o = ppl[a.sid] = ppl[a.sid] || { sid:a.sid, L:a.L, pos:a.pos, col:s?s.col:0, unit:s?s.unit:'', codes:[] }; o.codes.push(D.exam[a.ex].code); });
+  L.forEach(k => { if ((D.layouts[k]||{}).type !== 'BASE') return; (D.seats[k + '|' + it.room] || []).forEach(s => { if (!ppl[s.sid]) ppl[s.sid] = { sid:s.sid, L:k, pos:s.pos, col:s.col, unit:s.unit, codes:[] }; }); });
+  const list = Object.keys(ppl).map(k => ppl[k]).sort((a,b) => nat(a.L,b.L) || a.pos-b.pos);
+  const U = unitsOf(list.map(o => ({ unit:o.unit, col:o.col })));
+  const exIn = [...new Set(rows.map(a => a.ex))].map(id => D.exam[id]).sort((a,b) => nat(a.level,b.level) || nat(a.code,b.code));
+  const unitOfEx = id => { const r = rows.find(a => a.ex === id); const s = r && D.seatBy[r.L + '|' + r.sid]; return s ? U.k[s.unit] || 'A' : 'A'; };
+  const boxes = exIn.map(x => { const rs = rows.filter(a => a.ex === x.id); const byC = {}; rs.forEach(a => (byC[a.cls] = byC[a.cls] || []).push(a.num));
+    return `<div class="sj sj${unitOfEx(x.id)}"><span class="c k${unitOfEx(x.id)}">${esc(x.code)} ${esc(x.name)}</span><span class="x">${Object.keys(byC).sort(nat).map(c => `${esc(c)} เลขที่ ${runs(byC[c])}`).join(' · ')} · ${rs.length} คน<br>เวลาสอบ ${tRange(x.start, x.end)}</span></div>`; }).join('');
+  const idle = list.filter(o => !o.codes.length);
+  const idleBox = idle.length ? `<div class="sj sjN"><span class="c">ไม่มีสอบในคาบนี้</span><span class="x">${[...new Set(idle.map(o => (D.stu[o.sid]||[])[4]))].sort(nat).join(', ')} · ${idle.length} คน</span></div>` : '';
+  const trs = list.map(o => { const st = D.stu[o.sid] || [], k = U.k[o.unit] || 'A';
+    return `<tr class="${o.codes.length?'':'none'}"><td class="q k${k} bg${k}">${p2(o.pos)}</td><td class="c">${esc(o.sid)}</td><td>${esc(stuFull(o.sid))}</td><td class="c">${esc(st[4]||'')}</td><td class="c">${esc(st[5]||'')}</td>
+      <td class="sc k${k}">${o.codes.length?esc(o.codes.join(', ')):'–'}</td><td class="sig">${o.codes.length?'':'ไม่มีสอบในคาบนี้'}</td><td class="rm"></td></tr>`; }).join('');
+  const sum = exIn.map(x => `<tr><td>${esc(x.code)}</td><td>ทั้งหมด <b>${rows.filter(a=>a.ex===x.id).length}</b></td><td>มา ........</td><td>ขาด ........</td></tr>`).join('');
+  return `<div class="page P pp r4${list.length > 40 ? ' flow' : ''}">
+    ${hdr('ใบลงชื่อเข้าสอบ', roundTitle(), roomBox(it.room))}
+    <div class="per"><div class="pbox"><small>คาบสอบที่ ${p.no}</small><b>${dDay(p.date)} ${dMid(p.date)}</b><span class="tm">${tRange(p.start, p.end)}</span></div>${boxes}${idleBox}</div>
+    <table class="tb"><thead><tr><th>ที่นั่ง</th><th>เลขประจำตัว</th><th>ชื่อ – สกุล</th><th>ชั้น</th><th>เลขที่</th><th>รหัสวิชา</th><th>ลายมือชื่อผู้เข้าสอบ</th><th>หมายเหตุ</th></tr></thead><tbody>${trs}</tbody></table>
+    <div class="bot"><div><span class="lbl">สรุปผู้เข้าสอบ (กรรมการกรอก)</span><table class="bt">${sum}</table></div>
+      <div class="sig2"><span class="lbl">กรรมการคุมสอบคนที่ 1</span><div class="u"></div>(..................................................)</div>
+      <div class="sig2"><span class="lbl">กรรมการคุมสอบคนที่ 2</span><div class="u"></div>(..................................................)</div></div>
+    ${foot('เรียงตามลำดับที่นั่ง · ผู้ขาดสอบให้กรรมการเขียน "ขาดสอบ" ในช่องลายมือชื่อ · ส่งคืนพร้อมซองข้อสอบ')}
+  </div>`;
+}
+
+/* ======================= ⑤ ใบสรุปจำนวน ======================= */
+function r5(it){
+  const D = S.D, x = D.exam[it.ex], rows = it.rows;
+  const byR = {}; rows.forEach(a => (byR[a.room] = byR[a.room] || []).push(a));
+  const rooms = Object.keys(byR).sort(nat);
+  let body = '';
+  rooms.forEach(no => {
+    const rm = D.room[no] || { no, name:'', zone:'' }, l = byR[no], byC = {};
+    l.forEach(a => (byC[a.cls] = byC[a.cls] || []).push(a.num));
+    const cs = Object.keys(byC).sort(nat);
+    cs.forEach((c, i) => {
+      body += '<tr>' + (i ? '' : `<td class="rn" rowspan="${cs.length}">${esc(no)}</td><td class="loc" rowspan="${cs.length}">ห้อง ${esc(rm.name)}${rm.zone?' · '+esc(rm.zone):''}</td>`) +
+        `<td class="cl">${esc(c)}</td><td>${runs(byC[c])}</td><td>${byC[c].length}</td>` + (i ? '' : `<td class="tot" rowspan="${cs.length}">${l.length}</td><td class="cp" rowspan="${cs.length}">${l.length}</td>`) + '</tr>';
+    });
+  });
+  body += `<tr class="sum"><td colspan="4">รวมทั้งสิ้น ${rooms.length} ห้องสอบ</td><td>${rows.length}</td><td>${rows.length}</td><td class="cp">${rows.length}</td></tr>`;
+  const byCls = {}; rows.forEach(a => { const c = byCls[a.cls] = byCls[a.cls] || { n:0, rooms:{} }; c.n++; c.rooms[a.room] = 1; });
+  const clsKeys = Object.keys(byCls).sort(nat);
+  const side = clsKeys.map(c => `<tr><td class="cl">${esc(c)}</td><td>${byCls[c].n}</td><td>${Object.keys(byCls[c].rooms).sort(nat).join(', ')}</td></tr>`).join('') + `<tr class="sum"><td>รวม</td><td>${rows.length}</td><td></td></tr>`;
+  const flow = rooms.reduce((s, no) => s + new Set(byR[no].map(a=>a.cls)).size, 0) > 40;
+  return `<div class="page P r5${flow ? ' flow' : ''}">
+    ${hdr('ใบสรุปจำนวนผู้เข้าสอบรายวิชา', roundTitle(), '')}
+    <div class="sub"><div class="sbox"><span class="cd">${esc(x.code)}</span><div><div class="nm">${esc(x.name)}</div><div class="x">ระดับชั้น ${esc(x.level || [...new Set(rows.map(a=>a.lv))].join(', '))}</div></div></div>
+      <div class="when"><small>วันเวลาสอบ</small><b>${dDay(x.date)} ${dMid(x.date)}</b><span class="tm">${tRange(x.start, x.end)}</span></div></div>
+    <div class="cards"><div class="card"><b>${rows.length}</b><span>ผู้เข้าสอบทั้งหมด (คน)</span></div><div class="card"><b>${rooms.length}</b><span>ห้องสอบ</span></div>
+      <div class="card"><b>${clsKeys.length}</b><span>ห้องเรียน</span></div><div class="card g"><b>${rows.length}</b><span>ข้อสอบที่ต้องเตรียม (ชุด)</span></div></div>
+    <div class="wrap"><div><div class="cap">จำนวนผู้เข้าสอบแยกตามห้องสอบ และห้องเรียนในแต่ละห้องสอบ</div>
+      <table><thead><tr><th>ห้องสอบ</th><th>สถานที่</th><th>ห้องเรียน</th><th>เลขที่</th><th>จำนวน</th><th>รวมห้องสอบ</th><th>ข้อสอบ (ชุด)</th></tr></thead><tbody>${body}</tbody></table></div>
+      <div><div class="cap">สรุปตามห้องเรียน</div><table><thead><tr><th>ห้อง</th><th>คน</th><th>อยู่ห้องสอบ</th></tr></thead><tbody>${side}</tbody></table></div></div>
+    ${foot('จำนวนข้อสอบ = จำนวนผู้เข้าสอบในห้องสอบ · ใช้ประกอบการบรรจุซองข้อสอบ')}
+  </div>`;
+}
+
+/* ======================= เหตุการณ์ ======================= */
+$('tabs').onclick = e => { const b = e.target.closest('button[data-r]'); if (b) setReport(+b.dataset.r); };
+$('roundSel').onchange = e => { S.rid = e.target.value; loadRound(); };
+$('fLevel').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (!b.dataset.lv) S.F.levels = {}; else S.F.levels[b.dataset.lv] = !S.F.levels[b.dataset.lv]; S.off = {}; refresh(); };
+$('fDay').onchange = e => { S.F.day = e.target.value; S.off = {}; refresh(); };
+$('fRoom').onchange = e => { S.F.room = e.target.value; S.off = {}; refresh(); };
+$('items').onchange = e => { const c = e.target.closest('input[data-k]'); if (!c) return; S.off[c.dataset.k] = !c.checked; render(); };
+$('aAll').onclick = () => { S.items.filter(passes).forEach(it => { delete S.off[it.key]; }); refresh(); };
+$('aNone').onclick = () => { S.items.filter(passes).forEach(it => { S.off[it.key] = true; }); refresh(); };
+$('bPrint').onclick = doPrint;
+const setUiH = () => document.documentElement.style.setProperty('--uih', $('ui').offsetHeight + 'px');
+window.addEventListener('resize', setUiH); setUiH();
+
+/* ======================= โหมดตัวอย่าง (?demo=1) — ข้อมูลสมมติ ======================= */
+function DEMO_API(action){
+  if (action === 'printIndex') return { staff:true, reports:[1,2,3,4,5], rounds:[{ roundId:'2569-T2-MID', name:'สอบกลางภาค 2/2569', status:'DRAFT', statusTh:'ร่าง' }] };
+  const FM = ['ณัฐวุฒิ','ธนกร','ภูริภัทร','กิตติพัฒน์','ศุภกร','วรเมธ','ปัณณวิชญ์','ธีรภัทร','พีรพัฒน์','ชยพล'];
+  const FF = ['ณัฐธิดา','พิมพ์ชนก','ชนิดาภา','กัญญาณัฐ','ศิริกาญจน์','ปภาวรินท์','ธัญชนก','อริสา','สุพิชญา','วรินทร'];
+  const LN = ['ทองคำ','ศรีสุข','แก้วประเสริฐ','บุญมา','จันทร์เพ็ญ','รักษ์ไทย','สุวรรณรัตน์','ปานทอง','เพชรรัตน์','ชูช่วย','นาคสุข','พรหมแก้ว'];
+  let seed = 7; const rnd = a => a[(seed = (seed * 9301 + 49297) % 233280) % a.length];
+  const rooms = [
+    { no:'01', name:'ม.3/2', zone:'อาคาร 3 ชั้น 2', cap:35, cols:[6,6,6,6,6,5] },
+    { no:'02', name:'ม.4/1', zone:'อาคาร 4 ชั้น 1', cap:33, cols:[6,6,6,6,6,3] },
+    { no:'03', name:'ม.6/3', zone:'อาคาร 2 ชั้น 3', cap:30, cols:[5,5,5,5,5,5] },
+  ];
+  const students = {}, seats = [], assign = [];
+  const L = 'ทั้งระดับ ม.2,ม.5';
+  const exams = [
+    { id:'X1', code:'ค22102', name:'คณิตศาสตร์พื้นฐาน 4', date:'2026-12-15', start:'08:30', end:'10:00', min:90, level:'ม.2' },
+    { id:'X2', code:'ส32104', name:'ประวัติศาสตร์ 4', date:'2026-12-15', start:'08:30', end:'09:30', min:60, level:'ม.5' },
+    { id:'X3', code:'ว22102', name:'วิทยาศาสตร์ 4', date:'2026-12-15', start:'10:30', end:'11:30', min:60, level:'ม.2' },
+    { id:'X4', code:'ว32202', name:'ฟิสิกส์ 4', date:'2026-12-15', start:'10:30', end:'12:00', min:90, level:'ม.5' },
+    { id:'X5', code:'ท22102', name:'ภาษาไทย 4', date:'2026-12-16', start:'13:00', end:'14:00', min:60, level:'ม.2' },
+  ];
+  let sid = 41000;
+  rooms.forEach((rm, ri) => {
+    const units = [['ม.2', 'ม.2/' + (ri + 1)], ['ม.5', 'ม.5/' + (ri + 1)]];
+    const cnt = [0, 0]; let pos = 0;
+    rm.cols.forEach((n, ci) => {
+      const u = ci % 2, [lv, cls] = units[u];
+      for (let d = 1; d <= n; d++) {
+        pos++; cnt[u]++; sid++;
+        const id = String(sid), male = cnt[u] <= 9, jr = lv === 'ม.2';
+        students[id] = [male ? (jr ? 'เด็กชาย' : 'นาย') : (jr ? 'เด็กหญิง' : 'นางสาว'), rnd(male ? FM : FF), rnd(LN), lv, cls, cnt[u]];
+        seats.push([L, id, rm.no, ci + 1, d, pos, `${rm.no}-${rm.name}-${p2(pos)}`, lv, cls]);
+        exams.filter(x => x.level === lv).forEach(x => assign.push([x.id, lv, cls, cnt[u], rm.no, pos, id, L]));
+      }
+    });
+  });
+  return { round:{ roundId:'2569-T2-MID', name:'สอบกลางภาค 2/2569', status:'DRAFT', statusTh:'ร่าง' }, generated:'ข้อมูลตัวอย่าง', seatPath:'TB',
+    exams, rooms, assign, layouts:[{ key:L, type:'BASE', examIds:exams.map(x => x.id) }], seats, students, warnings:[] };
+}
+
+boot();
+</script>
+</body>
+</html>

@@ -36,7 +36,7 @@
   const API = {
     loginGoogle: () => ({ session: 'a'.repeat(48), user: users[role] }),
     loginPassword: p => { role = users[String(p.username).toUpperCase()] ? String(p.username).toUpperCase() : 'TEACHER'; return { session: 'a'.repeat(48), user: users[role] }; },
-    init: () => ({ user: users[role], app: { name: 'KJST Exam', version: '0.3.0' }, links: role === 'TEACHER' ? {} : { master: '#', rounds: '#', reports: '#' },
+    init: () => ({ user: users[role], app: { name: 'KJST Exam', version: '0.4.0' }, links: role === 'TEACHER' ? {} : { master: '#', rounds: '#', reports: '#' },
       myClasses: ['ม.4/1'],
       pub: [{ roundId: round.roundId, name: round.name, type: 'INT', test: true, days: [plus(5), plus(6), plus(9)],
         parts: { SCHEDULE: { version: 1, at: plus(-2) + ' 11:59', count: 36 }, SEATS: { version: 2, at: plus(-1) + ' 12:00', count: 7104 }, PROCTORS: { version: 1, at: plus(-1) + ' 13:19', count: 148 } } }] }),

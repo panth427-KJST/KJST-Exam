@@ -19,7 +19,10 @@
  *       (เหลือเศษ 1 คน → ดึงคนก่อนหน้าไปห้องถัดไปด้วย ที่นั่งนั้นว่าง)
  *     - ห้องสุดท้ายมีน้อยกว่า SEAT_MIN_LAST_ROOM คน → ยกแถวจากห้องก่อนหน้ามาเฉลี่ยให้ใกล้เคียงกัน
  *  3) เลขที่นั่ง = ห้องสอบที่-ชื่อห้อง-ลำดับที่นั่ง เช่น 01-ม.4/1-07
- *     ลำดับที่นั่งนับตามตำแหน่งโต๊ะ (แถว 1 โต๊ะ 1 = 01 ไล่ลงไปหลังห้อง แล้วแถวถัดไป)
+ *     ลำดับที่นั่งนับตามตำแหน่งโต๊ะ ตามกติกา SEAT_PATH ใน Rules
+ *       TB (ค่าเริ่มต้น สอบภายใน): ทุกแถวนับจากหน้าห้องไปหลังห้อง เริ่มแถวซ้ายสุด (แถว 1 โต๊ะ 1 = 01)
+ *       U : แบบตัว U — แถวคี่หน้า→หลัง แถวคู่หลัง→หน้า
+ *     "ลำดับในแถว" (โต๊ะ) นับจากหน้าห้องเสมอ ใช้วาดผัง
  * ============================================================
  */
 
@@ -59,6 +62,7 @@ function buildSeats_(roundId, ss) {
     maxUnits: Number(getRule('LEVELS_PER_ROOM_MAX')) || 3,
     minGroup: Number(getRule('SEAT_MIN_GROUP')) || 2,
     minLast: Number(getRule('SEAT_MIN_LAST_ROOM')) || 14,
+    path: String(getRule('SEAT_PATH') || 'TB').toUpperCase() === 'U' ? 'U' : 'TB',
   };
   const checks = [];
   const add = (level, item, detail) => checks.push([nowText_(), SEAT_STEP, level, item, detail]);
@@ -314,7 +318,9 @@ function seatAllocate_(units, rooms, opt, limit) {
     cols.forEach((n, i) => {
       const x = used[i];
       if (x) {
-        x.list.forEach((e, j) => seats.push({ entry: e, unit: x.unit.name, col: i + 1, desk: j + 1, pos: pos + j + 1 }));
+        // ลำดับที่นั่ง: TB = โต๊ะ 1 → n ทุกแถว · U = แถวคู่นับย้อนจากโต๊ะหลังสุดของแถว
+        x.list.forEach((e, j) => seats.push({ entry: e, unit: x.unit.name, col: i + 1, desk: j + 1,
+          pos: pos + (opt.path === 'U' && i % 2 === 1 ? n - j : j + 1) }));
         let ui = unitsIn.find(v => v.name === x.unit.name);
         if (!ui) { ui = { name: x.unit.name, n: 0 }; unitsIn.push(ui); }
         ui.n += x.list.length;
