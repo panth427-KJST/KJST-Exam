@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1E3A8A; --blue:#2563EB; --gold:#F59E0B; --red:#DC2626; --green:#059669;
+    --ink:#0F172A; --muted:#64748B; --line:#E2E8F0; --bg:#F1F5F9; --card:#FFFFFF;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font-family:'Sarabun',sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+  button{font-family:inherit;cursor:pointer}
+  .app{display:grid;grid-template-rows:auto auto 1fr;height:100vh}
+
+  /* ---------- header ---------- */
+  header{background:var(--navy);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:16px}
+  header h1{font-family:'Prompt',sans-serif;font-weight:600;font-size:18px;margin:0;white-space:nowrap}
+  header .sub{color:#C7D2FE;font-size:13px;white-space:nowrap}
+  .search{position:relative;margin-left:auto;width:380px}
+  .search input{width:100%;padding:8px 12px 8px 34px;border-radius:8px;border:0;font:inherit;font-size:14px;outline:none}
+  .search input:focus{box-shadow:0 0 0 3px rgba(245,158,11,.6)}
+  .search .ico{position:absolute;left:11px;top:7px;color:var(--muted)}
+  .results{position:absolute;top:40px;right:0;width:520px;max-height:560px;overflow:auto;background:#fff;color:var(--ink);
+    border-radius:10px;box-shadow:0 12px 40px rgba(15,23,42,.25);z-index:20;display:none}
+  .results.show{display:block}
+  .res-h{padding:8px 14px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}
+  .res{padding:9px 14px;border-bottom:1px solid var(--line)}
+  .res .who{font-weight:600}
+  .res .who small{font-weight:400;color:var(--muted);margin-left:6px}
+  .res .seats{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+  .chip-seat{border:1px solid var(--line);background:#F8FAFC;border-radius:6px;padding:3px 8px;font-size:12.5px}
+  .chip-seat:hover{border-color:var(--blue);background:#EFF6FF}
+  .chip-seat b{color:var(--navy)}
+  .hbtn{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:7px 12px;font-size:13px}
+  .hbtn:hover{background:rgba(255,255,255,.22)}
+
+  /* ---------- day + layout bar ---------- */
+  .bar{background:#fff;border-bottom:1px solid var(--line);padding:10px 18px 0}
+  .days{display:flex;gap:6px;flex-wrap:wrap}
+  .day{border:1px solid var(--line);background:#fff;border-radius:8px 8px 0 0;border-bottom:none;padding:7px 14px;font-weight:600;color:var(--muted)}
+  .day small{display:block;font-weight:400;font-size:11.5px}
+  .day.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .lays{display:flex;gap:8px;flex-wrap:wrap;padding:10px 0;border-top:3px solid var(--navy)}
+  .lay{border:1px solid var(--line);background:#F8FAFC;border-radius:999px;padding:6px 14px;font-size:13px;color:var(--ink);display:flex;gap:8px;align-items:center}
+  .lay .t{font-weight:700;color:var(--navy)}
+  .lay .tag{font-size:11px;padding:1px 7px;border-radius:999px;background:#E0E7FF;color:var(--navy)}
+  .lay .tag.slot{background:#FEF3C7;color:#92400E}
+  .lay.on{background:var(--gold);border-color:var(--gold);color:#1F2937}
+  .lay.on .t{color:#1F2937}
+
+  /* ---------- body ---------- */
+  .body{display:grid;grid-template-columns:270px 1fr;min-height:0}
+  aside{background:#fff;border-right:1px solid var(--line);overflow:auto;padding:10px}
+  .side-h{font-size:12px;color:var(--muted);margin:6px 6px 8px;display:flex;justify-content:space-between}
+  .room-btn{width:100%;text-align:left;background:#fff;border:1px solid transparent;border-radius:8px;padding:7px 9px;margin-bottom:3px;display:block}
+  .room-btn:hover{background:#F8FAFC;border-color:var(--line)}
+  .room-btn.on{background:#EFF6FF;border-color:var(--blue)}
+  .room-btn .r1{display:flex;justify-content:space-between;align-items:baseline}
+  .room-btn .no{font-family:'Prompt',sans-serif;font-weight:600;color:var(--navy);margin-right:6px}
+  .room-btn .nm{font-weight:600}
+  .room-btn .ct{font-size:12px;color:var(--muted)}
+  .room-btn .ct.low{color:var(--red);font-weight:600}
+  .mix{display:flex;height:6px;border-radius:3px;overflow:hidden;margin-top:5px;background:var(--line)}
+  .room-btn.all{background:var(--navy);color:#fff;font-weight:600;margin-bottom:10px;text-align:center}
+  .room-btn.all.on{outline:3px solid var(--gold)}
+
+  main{overflow:auto;padding:16px 22px 30px;min-width:0}
+  .room-head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+  .room-head h2{font-family:'Prompt',sans-serif;margin:0;font-size:22px;color:var(--navy)}
+  .room-head .meta{color:var(--muted)}
+  .room-head .nav{margin-left:auto;display:flex;gap:6px}
+  .nbtn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px}
+  .nbtn:hover{border-color:var(--blue)}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .lg{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 12px}
+  .lg .sym{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:#fff;font-size:15px}
+  .lg b{display:block;line-height:1.2}
+  .lg small{color:var(--muted)}
+  .detail{font-size:12.5px;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:8px;padding:7px 10px;margin-bottom:14px}
+
+  .front{background:linear-gradient(90deg,#334155,#475569);color:#fff;text-align:center;border-radius:8px;padding:6px;font-size:13px;margin-bottom:12px;letter-spacing:.5px}
+  .grid{display:flex;gap:14px;align-items:flex-start}
+  .col{flex:1;min-width:132px;max-width:190px}
+  .col-h{text-align:center;font-weight:700;font-size:13px;padding:5px;border-radius:7px 7px 0 0;color:#fff;margin-bottom:6px}
+  .col-h.empty{background:#CBD5E1}
+  .seat{position:relative;border-radius:9px;padding:6px 8px 6px 10px;margin-bottom:7px;background:#fff;border:1px solid var(--line);border-left-width:5px;min-height:70px}
+  .seat .top{display:flex;justify-content:space-between;align-items:center}
+  .seat .pos{font-family:'Prompt',sans-serif;font-weight:600;font-size:13px}
+  .seat .sy{font-size:14px}
+  .seat .cl{font-weight:700;font-size:13px}
+  .seat .nm{font-size:11.5px;line-height:1.3;word-break:break-word}
+  .seat .id{font-size:11px;color:var(--muted)}
+  .seat.blank{background:repeating-linear-gradient(45deg,#F8FAFC,#F8FAFC 6px,#F1F5F9 6px,#F1F5F9 12px);border:1px dashed #CBD5E1;border-left-width:1px;color:#94A3B8;display:grid;place-items:center;font-size:12px}
+  .seat.hit{outline:3px solid var(--gold);box-shadow:0 0 0 6px rgba(245,158,11,.25);animation:pulse 1.2s ease-in-out 3}
+  @keyframes pulse{50%{box-shadow:0 0 0 12px rgba(245,158,11,.08)}}
+
+  /* overview */
+  .ov{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .ov-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+  .ov-card:hover{border-color:var(--blue);box-shadow:0 4px 14px rgba(37,99,235,.12)}
+  .ov-card .h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .ov-card .h b{font-family:'Prompt',sans-serif;color:var(--navy)}
+  .ov-card .h span{font-size:12px;color:var(--muted)}
+  .mini{display:flex;gap:4px}
+  .mini .mc{display:flex;flex-direction:column;gap:3px}
+  .mini .ms{width:26px;height:18px;border-radius:4px;display:grid;place-items:center;font-size:10px;color:#fff}
+  .mini .ms.e{background:#E2E8F0}
+  .ov-card .u{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.4}
+  .stats{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+  .stat b{font-family:'Prompt',sans-serif;font-size:20px;color:var(--navy);display:block}
+  .stat small{color:var(--muted)}
+
+  .msg{display:grid;place-items:center;height:100%;color:var(--muted);font-size:15px;text-align:center;padding:30px}
+  .err{color:var(--red)}
+
+
+  /* ---------- มือถือ / จอแคบ ---------- */
+  @media (max-width: 820px){
+    html,body{font-size:13px}
+    .app{display:block;height:auto}
+    header{flex-wrap:wrap;gap:8px;padding:10px 12px}
+    header h1{font-size:16px}
+    header .sub{white-space:normal;font-size:11.5px;flex:1 1 60%}
+    .search{order:5;width:100%;margin-left:0}
+    .results{width:100%;left:0;right:auto;max-height:70vh}
+    .hbtn{display:none}
+    .bar{padding:8px 10px 0;position:sticky;top:0;z-index:10}
+    .days{flex-wrap:nowrap;overflow-x:auto}
+    .day{flex:0 0 auto;padding:6px 10px}
+    .lays{flex-wrap:nowrap;overflow-x:auto}
+    .lay{flex:0 0 auto}
+    .body{display:block}
+    aside{display:flex;gap:6px;overflow-x:auto;border-right:none;border-bottom:1px solid var(--line);padding:8px 10px}
+    aside .side-h{display:none}
+    .room-btn{flex:0 0 auto;width:auto;min-width:118px;margin:0;border-color:var(--line)}
+    .room-btn.all{min-width:auto;margin:0}
+    main{padding:12px 10px 30px;overflow:visible}
+    .room-head h2{font-size:18px}
+    .room-head .nav{margin-left:0;width:100%}
+    .room-head .nav .nbtn{flex:1}
+    .grid{overflow-x:auto;gap:8px;padding-bottom:6px}
+    .col{min-width:112px}
+    .seat{padding:5px 6px 5px 8px}
+    .ov{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+    .mini .ms{width:20px;height:15px;font-size:9px}
+    .stats .stat{flex:1 1 40%}
+  }
+  @media print{
+    header,.bar,aside,.nav,.search{display:none!important}
+    .app{display:block;height:auto}.body{display:block}main{overflow:visible;padding:0}
+    .seat{break-inside:avoid}
+    body{background:#fff}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>ผังที่นั่งสอบ</h1>
+    <div class="sub" id="sub">กำลังโหลด…</div>
+    <div class="search">
+      <span class="ico">🔍</span>
+      <input id="q" placeholder="ค้นหา ชื่อ · รหัสนักเรียน · ห้องเรียน (ม.4/1) · เลขที่นั่ง" autocomplete="off">
+      <div class="results" id="results"></div>
+    </div>
+    <button class="hbtn" onclick="window.print()">🖨 พิมพ์หน้านี้</button>
+  </header>
+  <div class="bar">
+    <div class="days" id="days"></div>
+    <div class="lays" id="lays"></div>
+  </div>
+  <div class="body">
+    <aside id="side"></aside>
+    <main id="main"><div class="msg">กำลังโหลดข้อมูลผังที่นั่ง…</div></main>
+  </div>
+</div>
+
+<script>
+const ROUND_ID = '<?= roundId ?>';
+
+/* ระดับชั้น → สี + สัญลักษณ์ (ทึบ = วิชาแรกของระดับ, โปร่ง = วิชาที่สองของระดับในผังเดียวกัน) */
+const LEVEL_STYLE = {
+  'ม.1': { c: '#2563EB', s: ['●', '○'] }, 'ม.2': { c: '#059669', s: ['▲', '△'] },
+  'ม.3': { c: '#D97706', s: ['■', '□'] }, 'ม.4': { c: '#7C3AED', s: ['◆', '◇'] },
+  'ม.5': { c: '#0891B2', s: ['★', '☆'] }, 'ม.6': { c: '#DC2626', s: ['⬢', '⬡'] },
+};
+const FALLBACK = ['#475569', '#BE185D', '#4D7C0F', '#9333EA'];
+const TH_DAY = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+const TH_MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+let D = null;                  // ข้อมูลทั้งหมด
+const S = { day: null, lay: null, room: null, hit: null }; // สถานะหน้าจอ
+let IDX = {};                  // ดัชนี
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function thDate(iso, short) {
+  const [y, m, d] = iso.split('-').map(Number); const dt = new Date(y, m - 1, d);
+  return short ? TH_DAY[dt.getDay()] + ' ' + d + ' ' + TH_MON[m - 1]
+               : TH_DAY[dt.getDay()] + ' ' + d + ' ' + TH_MON[m - 1] + ' ' + String(y + 543).slice(-2);
+}
+function rgba(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
+
+/* ---------------- โหลด ---------------- */
+function load() {
+  if (window.google && google.script && google.script.run) {
+    google.script.run.withSuccessHandler(s => init(JSON.parse(s)))
+      .withFailureHandler(e => fail(e && e.message ? e.message : e)).getSeatViewerData(ROUND_ID);
+  } else if (window.MOCK) init(window.MOCK);
+  else fail('ไม่พบข้อมูล');
+}
+function fail(m) { $('main').innerHTML = '<div class="msg err">โหลดข้อมูลไม่สำเร็จ<br>' + esc(m) + '</div>'; $('sub').textContent = ''; }
+
+function init(data) {
+  D = data;
+  // วันที่ใช้แต่ละผัง
+  D.days = {};
+  D.layouts.forEach((L, i) => {
+    L.i = i; L.slots = [];
+    L.usedBy.forEach(u => {
+      const m = u.match(/^(\d{4}-\d{2}-\d{2}) (\d{1,2}:\d{2}) \((.*)\)$/);
+      if (!m) return;
+      L.slots.push({ date: m[1], time: m[2], codes: m[3].split(', ') });
+      (D.days[m[1]] = D.days[m[1]] || new Set()).add(i);
+    });
+  });
+  // หน่วยจัด → สไตล์ ต่อผัง
+  D.unitStyle = D.layouts.map(() => ({}));
+  const unitsByLay = D.layouts.map(() => ({}));
+  D.seats.forEach(s => { const u = unitsByLay[s[0]]; (u[s[6]] = u[s[6]] || { level: s[3], n: 0 }).n++; });
+  unitsByLay.forEach((units, li) => {
+    const perLevel = {};
+    Object.keys(units).sort().forEach((name, k) => {
+      const lv = units[name].level; const st = LEVEL_STYLE[lv];
+      const j = perLevel[lv] = (perLevel[lv] == null ? 0 : perLevel[lv] + 1);
+      D.unitStyle[li][name] = {
+        c: st ? st.c : FALLBACK[k % FALLBACK.length], s: st ? st.s[j % 2] : '●', hollow: j % 2 === 1,
+        level: lv, n: units[name].n,
+        label: name + (D.subjects[name] ? ' ' + D.subjects[name] : '') + (name === lv ? '' : ' (' + lv + ')'),
+      };
+    });
+  });
+  // ดัชนีที่นั่ง: ผัง|ห้อง → [seat]
+  IDX.room = {};
+  D.seats.forEach(s => { const k = s[0] + '|' + s[8]; (IDX.room[k] = IDX.room[k] || []).push(s); });
+  IDX.plan = {};
+  D.plan.forEach(p => { IDX.plan[p[0] + '|' + p[1]] = p; });
+  IDX.geo = {};
+  D.rooms.forEach(r => { IDX.geo[r.no] = r; });
+
+  const total = new Set(D.seats.map(s => s[1])).size;
+  $('sub').textContent = D.roundName + ' · ' + total + ' คน · ' + D.layouts.length + ' ผัง · ข้อมูล ณ ' + D.generated;
+  S.day = Object.keys(D.days).sort()[0];
+  pickDay(S.day);
+}
+
+/* ---------------- วัน / ผัง ---------------- */
+function pickDay(day) {
+  S.day = day;
+  const lays = [...D.days[day]].sort((a, b) => firstTime(a, day).localeCompare(firstTime(b, day)));
+  if (!lays.includes(S.lay)) S.lay = lays[0];
+  renderDays(); renderLays(lays); pickLay(S.lay, S.room);
+}
+function firstTime(li, day) { const t = D.layouts[li].slots.filter(s => s.date === day).map(s => s.time).sort(); return (t[0] || '').padStart(5, '0'); }
+
+function renderDays() {
+  $('days').innerHTML = Object.keys(D.days).sort().map(d => {
+    const lvs = new Set(); [...D.days[d]].forEach(li => (D.layouts[li].key.match(/ม\.\d/g) || []).forEach(x => lvs.add(x)));
+    D.seats.length;
+    return `<button class="day ${d === S.day ? 'on' : ''}" onclick="pickDay('${d}')">${thDate(d)}<small>${dayLevels(d)}</small></button>`;
+  }).join('');
+}
+function dayLevels(d) {
+  const lv = new Set();
+  [...D.days[d]].forEach(li => Object.values(D.unitStyle[li]).forEach(u => lv.add(u.level)));
+  const a = [...lv].sort(); return a.length > 1 ? a[0] + '–' + a[a.length - 1].replace('ม.', '') : (a[0] || '');
+}
+function renderLays(lays) {
+  $('lays').innerHTML = lays.map(li => {
+    const L = D.layouts[li]; const sl = L.slots.filter(s => s.date === S.day);
+    const times = sl.map(s => s.time).join(', ');
+    const what = L.type === 'BASE' ? L.key : sl.map(s => s.codes.map(c => D.subjects[c] || c).join(' · ')).join(' / ');
+    return `<button class="lay ${li === S.lay ? 'on' : ''}" onclick="pickLay(${li})" title="${esc(L.note || '')}">
+      <span class="t">${times} น.</span><span>${esc(what)}</span>
+      <span class="tag ${L.type === 'SLOT' ? 'slot' : ''}">${L.type === 'BASE' ? 'ผังทั้งระดับ' : 'ผังเฉพาะช่วง'} · ${L.count} คน</span></button>`;
+  }).join('');
+}
+
+function pickLay(li, room) {
+  S.lay = li;
+  document.querySelectorAll('.lay').forEach(b => b.classList.toggle('on', b.getAttribute('onclick') === `pickLay(${li})`));
+  const rooms = layRooms(li);
+  S.room = room && rooms.includes(room) ? room : (room === 'ALL' ? 'ALL' : (rooms.includes(S.room) ? S.room : 'ALL'));
+  renderSide(); renderMain();
+}
+function layRooms(li) { return D.plan.filter(p => p[0] === li).map(p => p[1]).sort(); }
+
+/* ---------------- รายการห้อง ---------------- */
+function renderSide() {
+  const li = S.lay; const rooms = layRooms(li);
+  let h = `<button class="room-btn all ${S.room === 'ALL' ? 'on' : ''}" onclick="pickRoom('ALL')">▦ ภาพรวมทุกห้อง (${rooms.length} ห้อง)</button>`;
+  h += `<div class="side-h"><span>ห้องสอบ</span><span>คน/ความจุ</span></div>`;
+  rooms.forEach(no => {
+    const p = IDX.plan[li + '|' + no]; const g = IDX.geo[no] || { name: '?' };
+    const cnt = mixCount(li, no);
+    h += `<button class="room-btn ${S.room === no ? 'on' : ''}" onclick="pickRoom('${no}')">
+      <div class="r1"><span><span class="no">${no}</span><span class="nm">${esc(g.name)}</span></span>
+      <span class="ct ${p[2] < 14 ? 'low' : ''}">${p[2]}/${p[3]}</span></div>
+      <div class="mix">${cnt.map(([u, n]) => `<span style="flex:${n};background:${D.unitStyle[li][u].c}"></span>`).join('')}
+      ${p[3] - p[2] > 0 ? `<span style="flex:${p[3] - p[2]}"></span>` : ''}</div></button>`;
+  });
+  $('side').innerHTML = h;
+}
+function mixCount(li, no) {
+  const m = {}; (IDX.room[li + '|' + no] || []).forEach(s => { m[s[6]] = (m[s[6]] || 0) + 1; });
+  return Object.entries(m);
+}
+function pickRoom(no) { S.room = no; renderSide(); renderMain(); $('main').scrollTop = 0; }
+
+/* ---------------- เนื้อหา ---------------- */
+function renderMain() { S.room === 'ALL' ? renderOverview() : renderRoom(S.room); }
+
+function legendHtml(li, units) {
+  return '<div class="legend">' + units.map(([u, n]) => {
+    const st = D.unitStyle[li][u];
+    return `<div class="lg"><span class="sym" style="background:${st.c}">${st.s}</span>
+      <div><b>${esc(st.label)}</b><small>${n} คน</small></div></div>`;
+  }).join('') + '</div>';
+}
+
+function renderRoom(no) {
+  const li = S.lay; const L = D.layouts[li]; const g = IDX.geo[no]; const p = IDX.plan[li + '|' + no];
+  const seats = IDX.room[li + '|' + no] || [];
+  const at = {}; seats.forEach(s => { at[s[9] + '-' + s[10]] = s; });
+  const colUnit = c => { const x = seats.find(s => s[9] === c); return x ? x[6] : ''; };
+  const rooms = layRooms(li); const k = rooms.indexOf(no);
+  const sl = L.slots.filter(s => s.date === S.day).map(s => s.time).join(', ');
+
+  let h = `<div class="room-head"><h2>ห้องสอบที่ ${no} · ${esc(g.name)}</h2>
+    <span class="meta">${esc(g.zone)} · ${p[2]}/${p[3]} คน · ${esc(L.key)} · ${thDate(S.day)} ${sl} น.</span>
+    <div class="nav"><button class="nbtn" ${k <= 0 ? 'disabled' : ''} onclick="pickRoom('${rooms[k - 1]}')">‹ ห้องก่อน</button>
+    <button class="nbtn" ${k >= rooms.length - 1 ? 'disabled' : ''} onclick="pickRoom('${rooms[k + 1]}')">ห้องถัดไป ›</button></div></div>`;
+  h += legendHtml(li, mixCount(li, no));
+  h += `<div class="detail">${esc(p[5])}</div>`;
+  h += `<div class="front">หน้าห้อง · กระดาน / โต๊ะกรรมการกำกับห้องสอบ</div><div class="grid">`;
+  g.cols.forEach((n, ci) => {
+    const c = ci + 1; const u = colUnit(c); const st = u ? D.unitStyle[li][u] : null;
+    h += `<div class="col"><div class="col-h ${st ? '' : 'empty'}" style="${st ? 'background:' + st.c : ''}">แถว ${c}${st ? ' · ' + st.s + ' ' + esc(u) : ' · ว่าง'}</div>`;
+    let pos = g.cols.slice(0, ci).reduce((a, b) => a + b, 0);
+    for (let d = 1; d <= n; d++) {
+      pos++;
+      const s = at[c + '-' + d];
+      if (!s) { h += `<div class="seat blank">โต๊ะ ${String(pos).padStart(2, '0')} · ว่าง</div>`; continue; }
+      const st2 = D.unitStyle[li][s[6]];
+      const bg = st2.hollow ? `repeating-linear-gradient(135deg,${rgba(st2.c, .10)},${rgba(st2.c, .10)} 5px,#fff 5px,#fff 10px)` : rgba(st2.c, .10);
+      const isGroup = s[7] && s[7] !== s[4];
+      h += `<div class="seat ${S.hit === s[1] ? 'hit' : ''}" id="seat-${s[1]}" style="border-left-color:${st2.c};background:${bg}" title="${esc(s[12])}">
+        <div class="top"><span class="pos" style="color:${st2.c}">${String(s[11]).padStart(2, '0')}</span><span class="sy" style="color:${st2.c}">${st2.s}</span></div>
+        <div class="cl">${esc(s[4])} · ${s[5]}${isGroup ? ' <small style="font-weight:500;color:#64748B">' + esc(s[7]) + '</small>' : ''}</div>
+        <div class="nm">${esc(s[2])}</div><div class="id">${esc(s[1])} · ${esc(s[12])}</div></div>`;
+    }
+    h += `</div>`;
+  });
+  h += `</div>`;
+  $('main').innerHTML = h;
+  if (S.hit) { const el = $('seat-' + S.hit); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+}
+
+function renderOverview() {
+  const li = S.lay; const L = D.layouts[li]; const rooms = layRooms(li);
+  const seatsN = D.seats.filter(s => s[0] === li).length;
+  const cap = rooms.reduce((a, no) => a + IDX.plan[li + '|' + no][3], 0);
+  const units = {}; D.seats.forEach(s => { if (s[0] === li) units[s[6]] = (units[s[6]] || 0) + 1; });
+  const sl = L.slots.map(s => thDate(s.date, true) + ' ' + s.time).join(' · ');
+
+  let h = `<div class="room-head"><h2>${esc(L.key)}</h2><span class="meta">ใช้กับ ${sl} น.</span></div>`;
+  h += `<div class="stats"><div class="stat"><b>${seatsN}</b><small>ผู้สอบ</small></div>
+    <div class="stat"><b>${rooms.length}</b><small>ห้องสอบ</small></div>
+    <div class="stat"><b>${cap - seatsN}</b><small>ที่ว่าง (ความจุ ${cap})</small></div>
+    <div class="stat"><b>${rooms.length * 2}</b><small>กรรมการ (ห้องละ 2)</small></div></div>`;
+  if (L.note) h += `<div class="detail">${esc(L.note)}</div>`;
+  h += legendHtml(li, Object.entries(units).sort());
+  h += '<div class="ov">';
+  rooms.forEach(no => {
+    const g = IDX.geo[no]; const p = IDX.plan[li + '|' + no];
+    const at = {}; (IDX.room[li + '|' + no] || []).forEach(s => { at[s[9] + '-' + s[10]] = s; });
+    h += `<div class="ov-card" onclick="pickRoom('${no}')"><div class="h"><b>${no} · ${esc(g.name)}</b><span>${p[2]}/${p[3]}</span></div><div class="mini">`;
+    g.cols.forEach((n, ci) => {
+      h += '<div class="mc">';
+      for (let d = 1; d <= n; d++) {
+        const s = at[(ci + 1) + '-' + d];
+        if (!s) { h += '<div class="ms e"></div>'; continue; }
+        const st = D.unitStyle[li][s[6]];
+        h += `<div class="ms" style="background:${st.hollow ? '#fff' : st.c};${st.hollow ? 'border:2px solid ' + st.c + ';color:' + st.c : ''}" title="${esc(s[4] + ' ' + s[5] + ' ' + s[2])}">${st.s}</div>`;
+      }
+      h += '</div>';
+    });
+    h += `</div><div class="u">${mixCount(li, no).map(([u, n]) => D.unitStyle[li][u].s + ' ' + esc(u) + ' ' + n).join(' · ')}</div></div>`;
+  });
+  h += '</div>';
+  $('main').innerHTML = h;
+}
+
+/* ---------------- ค้นหา ---------------- */
+let qTimer = null;
+$('q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(search, 180); });
+$('q').addEventListener('focus', () => { if ($('q').value.trim()) search(); });
+document.addEventListener('click', e => { if (!e.target.closest('.search')) $('results').classList.remove('show'); });
+$('q').addEventListener('keydown', e => { if (e.key === 'Escape') { $('results').classList.remove('show'); $('q').blur(); } });
+
+function search() {
+  const q = $('q').value.trim().replace(/\s+/g, ' ');
+  const box = $('results');
+  if (!q || !D) { box.classList.remove('show'); return; }
+  const ql = q.toLowerCase();
+  const people = {}; const order = [];
+  D.seats.forEach(s => {
+    const hay = [s[1], s[2], s[4] + '-' + s[5], s[4] + ' ' + s[5], s[12], s[7]].join(' | ').toLowerCase();
+    const classOnly = /^ม\.\d\/\d+$/.test(q);
+    const ok = classOnly ? s[4] === q : hay.indexOf(ql) >= 0;
+    if (!ok) return;
+    if (!people[s[1]]) { people[s[1]] = { s: s, seats: [] }; order.push(s[1]); }
+    people[s[1]].seats.push(s);
+  });
+  order.sort((a, b) => { const x = people[a].s, y = people[b].s; return x[4].localeCompare(y[4], 'th', { numeric: true }) || x[5] - y[5]; });
+  const shown = order.slice(0, 60);
+  let h = `<div class="res-h">พบ ${order.length} คน${order.length > shown.length ? ' (แสดง ' + shown.length + ' คนแรก — พิมพ์ให้เจาะจงขึ้น)' : ''} · คลิกเลขที่นั่งเพื่อไปที่ห้อง</div>`;
+  if (!order.length) h += '<div class="res" style="color:#64748B">ไม่พบผลการค้นหา</div>';
+  shown.forEach(id => {
+    const P = people[id]; const s = P.s;
+    h += `<div class="res"><div class="who">${esc(s[2])}<small>${esc(s[1])} · ${esc(s[4])} เลขที่ ${s[5]}</small></div><div class="seats">`;
+    P.seats.sort((a, b) => a[0] - b[0]).forEach(x => {
+      const L = D.layouts[x[0]]; const st = D.unitStyle[x[0]][x[6]];
+      const when = L.slots.map(t => thDate(t.date, true) + ' ' + t.time).join(', ');
+      h += `<button class="chip-seat" onclick="goSeat(${x[0]},'${x[8]}','${esc(x[1])}')" title="${esc(L.key)} · ${esc(when)}">
+        <span style="color:${st.c}">${st.s}</span> <b>${esc(x[12])}</b> <span style="color:#64748B">${L.type === 'BASE' ? 'ทั้งระดับ' : esc(x[6])} · ${esc(when)}</span></button>`;
+    });
+    h += '</div></div>';
+  });
+  box.innerHTML = h; box.classList.add('show');
+}
+function goSeat(li, no, id) {
+  $('results').classList.remove('show');
+  S.hit = id;
+  const L = D.layouts[li];
+  const day = D.days[S.day] && D.days[S.day].has(li) ? S.day : L.slots[0].date;
+  S.lay = li; S.room = no;
+  S.day = day;
+  const lays = [...D.days[day]].sort((a, b) => firstTime(a, day).localeCompare(firstTime(b, day)));
+  renderDays(); renderLays(lays); pickLay(li, no);
+  setTimeout(() => { S.hit = null; }, 4000);
+}
+
+load();
+</script>
+</body>
+</html>

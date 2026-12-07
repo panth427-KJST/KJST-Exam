@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --nv:#1E3A8A; --bl:#2563EB; --gd:#F59E0B; --rd:#DC2626; --gr:#059669; --line:#dde2ee; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:16px 18px; font:15px/1.5 Sarabun, sans-serif; color:#111a33; }
+  h3 { font-family:Prompt, sans-serif; color:var(--nv); margin:14px 0 6px; font-size:15px; }
+  .types { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .type { border:2px solid var(--line); border-radius:10px; padding:10px 12px; cursor:pointer; }
+  .type b { font-family:Prompt; display:block; }
+  .type small { color:#55607a; }
+  .type.on { border-color:var(--nv); background:#eef3ff; }
+  label { display:block; margin:8px 0 3px; font-weight:600; font-size:14px; }
+  input, select { width:100%; padding:8px 10px; font:15px Sarabun; border:1px solid #b9c2d6; border-radius:7px; }
+  input:focus, select:focus { outline:2px solid var(--bl); border-color:transparent; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .hint { font-size:13px; color:#55607a; margin-top:2px; }
+  .preview { margin-top:12px; padding:10px 12px; background:#fffbeb; border-left:4px solid var(--gd); border-radius:6px; }
+  .preview code { font-size:15px; font-weight:600; color:var(--nv); }
+  .actions { display:flex; gap:10px; justify-content:flex-end; margin-top:16px; }
+  button { font:15px Prompt; padding:9px 18px; border-radius:8px; border:0; cursor:pointer; }
+  .go { background:var(--nv); color:#fff; } .go:disabled { opacity:.5; }
+  .cancel { background:#eef1f6; }
+  .msg { margin-top:10px; font-size:14px; } .err { color:var(--rd); } .ok { color:var(--gr); }
+  .hide { display:none; }
+</style>
+</head>
+<body>
+  <h3>ประเภทรอบสอบ</h3>
+  <div class="types">
+    <div class="type on" data-t="INT"><b>ภายใน</b><small>กลางภาค / ปลายภาค ผู้สอบจากฐานข้อมูลนักเรียนกลาง</small></div>
+    <div class="type" data-t="EXT"><b>ภายนอก</b><small>Pretest / สอบเข้า ผู้สอบจากบัญชีผู้มีสิทธิ์สอบ</small></div>
+  </div>
+
+  <div id="intBox">
+    <div class="row">
+      <div><label for="year">ปีการศึกษา</label><input id="year" inputmode="numeric" maxlength="4"></div>
+      <div><label for="term">ภาคเรียน</label><select id="term"><option>1</option><option>2</option></select></div>
+    </div>
+    <label for="kind">การสอบ</label>
+    <select id="kind"><option value="MID">สอบกลางภาค</option><option value="FINAL">สอบปลายภาค</option></select>
+  </div>
+
+  <div id="extBox" class="hide">
+    <div class="row">
+      <div><label for="extYear">ปีที่สอบ (พ.ศ.)</label><input id="extYear" inputmode="numeric" maxlength="4"></div>
+      <div><label for="slug">รหัสย่อรอบ</label><input id="slug" placeholder="ENTRY-M1"><div class="hint">A–Z 0–9 และ -</div></div>
+    </div>
+    <label for="examCode">รหัสการสอบ (2 หลัก)</label>
+    <input id="examCode" inputmode="numeric" maxlength="2" placeholder="70">
+    <div class="hint" id="codeHint">เลขประจำตัวผู้สอบจะเป็น 70001, 70002, … (กำหนดได้เฉพาะแอดมิน)</div>
+  </div>
+
+  <label for="name">ชื่อรอบสอบ</label>
+  <input id="name" placeholder="เว้นว่างได้สำหรับรอบภายใน">
+  <label for="levels">ระดับ/กลุ่มที่สอบ</label>
+  <input id="levels" placeholder="ม.1,ม.2,ม.3,ม.4,ม.5,ม.6">
+  <div class="hint">คั่นด้วยจุลภาค แก้ภายหลังได้ในชีต Settings ของรอบ</div>
+
+  <div class="preview">รหัสรอบที่จะสร้าง: <code id="pv">-</code></div>
+  <div class="actions">
+    <button class="cancel" onclick="google.script.host.close()">ยกเลิก</button>
+    <button class="go" id="go">สร้างรอบสอบ</button>
+  </div>
+  <div class="msg" id="msg"></div>
+
+<script>
+  let type = 'INT', isAdmin = false;
+  const $ = id => document.getElementById(id);
+
+  function preview() {
+    let id = '-';
+    if (type === 'INT') id = ($('year').value || '????') + '-T' + $('term').value + '-' + $('kind').value;
+    else id = ($('extYear').value || '????') + '-' + ($('slug').value.toUpperCase() || '…');
+    $('pv').textContent = id;
+  }
+
+  document.querySelectorAll('.type').forEach(el => el.addEventListener('click', () => {
+    type = el.dataset.t;
+    document.querySelectorAll('.type').forEach(x => x.classList.toggle('on', x === el));
+    $('intBox').classList.toggle('hide', type !== 'INT');
+    $('extBox').classList.toggle('hide', type !== 'EXT');
+    $('name').placeholder = type === 'INT' ? 'เว้นว่างได้สำหรับรอบภายใน' : 'เช่น สอบคัดเลือกนักเรียนเข้าศึกษาต่อ ม.1';
+    preview();
+  }));
+  ['year', 'term', 'kind', 'extYear', 'slug'].forEach(id => $(id).addEventListener('input', preview));
+
+  $('go').addEventListener('click', () => {
+    const f = {
+      type: type,
+      year: type === 'INT' ? $('year').value : $('extYear').value,
+      term: $('term').value, kind: $('kind').value,
+      slug: $('slug').value, examCode: $('examCode').value,
+      name: $('name').value, levels: $('levels').value,
+    };
+    $('go').disabled = true;
+    $('msg').className = 'msg'; $('msg').textContent = 'กำลังสร้างรอบสอบ…';
+    google.script.run
+      .withSuccessHandler(r => {
+        $('msg').className = 'msg ok';
+        $('msg').innerHTML = '';
+        const a = document.createElement('a');
+        a.href = r.url; a.target = '_blank'; a.textContent = 'เปิดไฟล์ ' + r.roundId;
+        $('msg').append('สร้างรอบ "' + r.name + '" แล้ว · ', a);
+      })
+      .withFailureHandler(e => {
+        $('go').disabled = false;
+        $('msg').className = 'msg err'; $('msg').textContent = e.message;
+      })
+      .createRound(f);
+  });
+
+  google.script.run.withSuccessHandler(d => {
+    isAdmin = d.isAdmin;
+    $('year').value = d.year; $('term').value = d.term; $('extYear').value = d.extYear;
+    if (!isAdmin) {
+      $('examCode').disabled = true;
+      $('codeHint').textContent = 'รอบภายนอกต้องให้แอดมินเป็นผู้สร้าง เพราะต้องกำหนดรหัสการสอบ';
+    }
+    preview();
+  }).getCreateRoundDefaults();
+</script>
+</body>
+</html>
