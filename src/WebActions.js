@@ -17,6 +17,8 @@ function webInit_(u) {
   return {
     user: user,
     app: { name: APP.NAME, version: APP.VERSION },
+    pub: webPubRounds_(),
+    myClasses: webMyClasses_(u),
     links: staff ? {
       master: 'https://docs.google.com/spreadsheets/d/' + getConfig('MASTER_ID') + '/edit',
       rounds: 'https://drive.google.com/drive/folders/' + getConfig('ROUNDS_FOLDER_ID'),
@@ -52,9 +54,9 @@ function webMyDuties_(u) {
     const d = webPlain_(r['วันที่']);
     const no = String(r['ห้องสอบที่'] || '');
     const partner = r['หน้าที่'] === 'สำรอง' ? all.filter(x => String(x['roundId']) === rid && webPlain_(x['วันที่']) === d &&
-        x['หน้าที่'] === 'สำรอง' && x['teacherId'] !== r['teacherId']).map(x => String(x['ชื่อ-สกุล']))
+        x['หน้าที่'] === 'สำรอง' && x['teacherId'] !== r['teacherId']).map(x => ({ name: String(x['ชื่อ-สกุล']), n: '' }))
       : all.filter(x => String(x['roundId']) === rid && webPlain_(x['วันที่']) === d && String(x['ห้องสอบที่'] || '') === no &&
-        x['หน้าที่'] !== 'สำรอง' && x['teacherId'] !== r['teacherId']).map(x => String(x['ชื่อ-สกุล']));
+        x['หน้าที่'] !== 'สำรอง' && x['teacherId'] !== r['teacherId']).map(x => ({ name: String(x['ชื่อ-สกุล']), n: x['กรรมการคนที่'] }));
     const g = byRound[rid] = byRound[rid] || {
       roundId: rid, name: (names[rid] || {}).name || rid, status: (names[rid] || {}).status || '',
       version: meta[rid] ? meta[rid]['ฉบับที่'] : '', publishedAt: meta[rid] ? webPlain_(meta[rid]['เผยแพร่เมื่อ']) : '', duties: [],

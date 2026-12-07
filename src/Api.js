@@ -98,6 +98,8 @@ const WEB_ACTIONS = {
   seatIndex:   { fn: (u, p) => webSeatIndex_(String(p.roundId || '')) },
   seatRoom:    { fn: (u, p) => webSeatRoom_(String(p.roundId || ''), String(p.layout || ''), String(p.roomNo || ''), String(p.date || '')) },
   seatClass:   { fn: (u, p) => webSeatClass_(String(p.roundId || ''), String(p.cls || '')) },
+  seatSearch:  { fn: (u, p) => webSearchSeats_(String(p.roundId || ''), String(p.q || '')) },
+  board:       { fn: (u, p) => webProctorBoard_(String(p.roundId || '')) },
 
   // งานวัดผล + แอดมิน
   rounds:        { roles: WEB_STAFF, fn: () => webRounds_() },

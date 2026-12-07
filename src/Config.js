@@ -10,7 +10,7 @@
 const APP = {
   NAME: 'KJST Exam — ระบบจัดสอบกลาง',
   MENU: '📋 ระบบจัดสอบ',
-  VERSION: '0.2.1',
+  VERSION: '0.3.0',
 };
 
 /** ID เริ่มต้น (สร้างเมื่อ 4 ธ.ค. 2569 ในไดรฟ์ panth427@kjst.ac.th) */
@@ -30,6 +30,7 @@ const DEFAULT_IDS = {
   GOOGLE_CLIENT_ID: '387152732131-gfk59erhm4uivcmi026n6qdnnr48uufd.apps.googleusercontent.com',
   SCHOOL_DOMAIN: 'kjst.ac.th',
   WEB_APP_URL: 'https://panth427-kjst.github.io/KJST-Exam/web/',
+  TEST_ROUNDS: '2569-T2-MID',
 };
 
 /** บัญชีเจ้าของไฟล์ทั้งหมดของระบบ */

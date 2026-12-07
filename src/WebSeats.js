@@ -89,8 +89,17 @@ function webSeatIndex_(roundId) {
       });
     });
   });
+  // ห้องที่ผู้ใช้คุมในแต่ละวัน (ใช้เลือกห้องให้อัตโนมัติ)
+  const mine = {};
+  if (REQ_) {
+    const ids = myTeacherIds_(REQ_), email = String(REQ_.email || '').toLowerCase();
+    readTable_(SpreadsheetApp.openById(getConfig('PUBLISHED_ID')).getSheetByName('Pub_Proctors'))
+      .filter(p => String(p['roundId']) === pick.roundId && p['หน้าที่'] !== 'สำรอง' &&
+        (ids[String(p['teacherId']).trim().toLowerCase()] || String(p['email']).trim().toLowerCase() === email))
+      .forEach(p => { mine[webPlain_(p['วันที่'])] = String(p['ห้องสอบที่'] || ''); });
+  }
   return {
-    rounds: rounds, roundId: pick.roundId, name: pick.name, version: pick.version, at: pick.at,
+    rounds: rounds, roundId: pick.roundId, name: pick.name, version: pick.version, at: pick.at, mine: mine,
     days: Object.keys(days).sort().map(d => ({
       date: d, layouts: days[d].sort((a, b) => String((a.slots[0] || {}).start).localeCompare(String((b.slots[0] || {}).start))),
     })),
@@ -132,32 +141,137 @@ function webSeatRoom_(roundId, layout, roomNo, date) {
     .sort((a, b) => (Number(a['กรรมการคนที่']) || 9) - (Number(b['กรรมการคนที่']) || 9))
     .map(p => ({ n: p['กรรมการคนที่'], name: String(p['ชื่อ-สกุล'] || '') }));
 
+  const subjects = {};
+  rows.forEach(r => { subjects[r.code] = r.subject; });
   return {
-    roundId: roundId, layout: layout, date: d, slots: slotList,
+    roundId: roundId, layout: layout, date: d, slots: slotList, subjects: subjects,
     room: { no: roomNo, name: rows[0].roomName, zone: rows[0].zone, cols: cols },
     seats: seats.sort((a, b) => a.row - b.row || a.pos - b.pos), proctors: proctors,
   };
 }
 
-/** เลขที่นั่งสอบของนักเรียนทั้งห้องเรียน */
+/** เลขที่นั่งสอบของนักเรียนทั้งห้องเรียน — หนึ่งคอลัมน์ต่อวิชาสอบ (ไม่ยุบรวม) + รายการที่เปลี่ยนในฉบับล่าสุด */
 function webSeatClass_(roundId, cls) {
   const rows = webPubSeats_(roundId).filter(r => r.cls === cls);
   if (!rows.length) throw webErr_('NOTFOUND', 'ไม่พบที่นั่งสอบของห้อง ' + cls);
   const names = webExamineeNames_(roundId);
-  const lay = {}, stu = {};
+  const ex = {}, stu = {};
   rows.forEach(r => {
-    const g = lay[r.layout] = lay[r.layout] || { key: r.layout, slots: {} };
-    const sk = r.date + '|' + r.start;
-    (g.slots[sk] = g.slots[sk] || { date: r.date, start: r.start, end: r.end, subjects: {} }).subjects[r.code] = r.subject;
+    const k = r.date + '|' + r.start + '|' + r.code;
+    ex[k] = ex[k] || { key: k, date: r.date, start: r.start, end: r.end, code: r.code, name: r.subject };
     const s = stu[r.id] = stu[r.id] || { id: r.id, no: r.no, name: names[r.id] || '', seats: {} };
-    s.seats[r.layout] = { seat: r.seat, roomNo: r.roomNo, roomName: r.roomName, zone: r.zone };
+    s.seats[k] = { seat: r.seat, roomNo: r.roomNo, roomName: r.roomName, zone: r.zone };
   });
-  const layouts = Object.keys(lay).map(k => {
-    const slots = Object.keys(lay[k].slots).map(x => lay[k].slots[x]).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
-    return { key: k, slots: slots.map(s => ({ date: s.date, start: s.start, end: s.end, subjects: Object.keys(s.subjects).sort().map(c => ({ code: c, name: s.subjects[c] })) })) };
-  }).sort((a, b) => ((a.slots[0] || {}).date + (a.slots[0] || {}).start).localeCompare((b.slots[0] || {}).date + (b.slots[0] || {}).start));
+  const exams = Object.keys(ex).map(k => ex[k]).sort((a, b) => a.key.localeCompare(b.key));
+  const version = rows[0].version;
+
+  // รายการที่เปลี่ยนในฉบับล่าสุด (Pub_Changes)
+  const changes = [];
+  const chSh = SpreadsheetApp.openById(getConfig('PUBLISHED_ID')).getSheetByName('Pub_Changes');
+  if (chSh) readTable_(chSh).filter(c => String(c['roundId']) === roundId && String(c['ห้องเรียน']) === cls &&
+      String(c['ฉบับที่']) === String(version)).forEach(c => {
+    const id = String(c['รหัสนักเรียน']);
+    const k = webPlain_(c['วันที่']) + '|' + webPlain_(c['เริ่ม']) + '|' + String(c['รหัสวิชา']);
+    if (stu[id] && stu[id].seats[k]) stu[id].seats[k].changed = true;
+    changes.push({ id: id, no: stu[id] ? stu[id].no : '', name: stu[id] ? stu[id].name : '', code: String(c['รหัสวิชา'] || ''),
+      date: webPlain_(c['วันที่']), start: webPlain_(c['เริ่ม']), type: String(c['ประเภท'] || ''),
+      from: String(c['เดิม'] || ''), to: String(c['ใหม่'] || '') });
+  });
   return {
-    roundId: roundId, cls: cls, layouts: layouts,
+    roundId: roundId, cls: cls, version: version, exams: exams, changes: changes,
     students: Object.keys(stu).map(k => stu[k]).sort((a, b) => a.no - b.no || webNatCmp_(a.id, b.id)),
+  };
+}
+
+/** ค้นหาที่นั่งนักเรียน (ชื่อ / รหัส / ห้องเรียน) สูงสุด 60 คน */
+function webSearchSeats_(roundId, q) {
+  q = String(q || '').trim();
+  if (q.length < 2) throw webErr_('INPUT', 'พิมพ์อย่างน้อย 2 ตัวอักษร');
+  const rows = webPubSeats_(roundId);
+  const names = webExamineeNames_(roundId);
+  const key = q.toLowerCase().replace(/\s+/g, '');
+  const hit = {};
+  rows.forEach(r => {
+    if (hit[r.id] !== undefined) return;
+    const nm = (names[r.id] || '').toLowerCase().replace(/\s+/g, '');
+    hit[r.id] = r.id.indexOf(key) >= 0 || r.cls === q || nm.indexOf(key) >= 0;
+  });
+  const ids = Object.keys(hit).filter(id => hit[id]);
+  const pick = ids.slice(0, 60), set = {};
+  pick.forEach(id => { set[id] = { id: id, name: names[id] || '', exams: [] }; });
+  rows.forEach(r => {
+    const s = set[r.id];
+    if (!s) return;
+    s.cls = r.cls; s.no = r.no; s.level = r.level;
+    s.exams.push({ date: r.date, start: r.start, end: r.end, code: r.code, subject: r.subject, seat: r.seat, roomNo: r.roomNo, roomName: r.roomName, zone: r.zone });
+  });
+  const list = pick.map(id => set[id]).sort((a, b) => webNatCmp_(a.cls, b.cls) || a.no - b.no);
+  list.forEach(s => s.exams.sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start)));
+  return { q: q, total: ids.length, students: list };
+}
+
+/* ======================= ภาพรวมการสอบ ======================= */
+
+/** รอบที่เผยแพร่แล้ว พร้อมสถานะแต่ละส่วน ช่วงวันสอบ และเป็นรอบทดสอบหรือไม่ */
+function webPubRounds_() {
+  const pubSS = SpreadsheetApp.openById(getConfig('PUBLISHED_ID'));
+  const test = String(getConfig('TEST_ROUNDS') || '').split(',').map(x => x.trim()).filter(Boolean);
+  const R = {};
+  readTable_(pubSS.getSheetByName('Pub_Meta')).forEach(m => {
+    const id = String(m['roundId']);
+    const g = R[id] = R[id] || { roundId: id, name: String(m['ชื่อรอบ'] || id), type: String(m['ประเภท'] || ''), parts: {}, test: test.indexOf(id) >= 0 };
+    g.parts[String(m['ส่วน'])] = { version: m['ฉบับที่'], at: webPlain_(m['เผยแพร่เมื่อ']), count: m['จำนวนรายการ'] };
+  });
+  const sch = readTable_(SpreadsheetApp.openById(getConfig('PUBLIC_SCHEDULE_ID')).getSheetByName('Pub_Schedule'));
+  sch.forEach(r => {
+    const g = R[String(r['roundId'])];
+    if (!g) return;
+    const d = webPlain_(r['วันที่']);
+    g.days = g.days || {};
+    g.days[d] = 1;
+  });
+  return Object.keys(R).map(k => {
+    const g = R[k];
+    g.days = Object.keys(g.days || {}).sort();
+    return g;
+  }).sort((a, b) => String(b.days[0] || '').localeCompare(String(a.days[0] || '')));
+}
+
+/** ห้องที่ปรึกษาของผู้ใช้ (ชีต ครูที่ปรึกษา ในฐานข้อมูลนักเรียน · รหัสครูเป็นตัวเลขไม่มี T) */
+function webMyClasses_(u) {
+  const ids = myTeacherIds_(u);
+  const num = {};
+  Object.keys(ids).forEach(id => { const m = id.match(/^t?0*(\d+)$/i); if (m) num[m[1]] = 1; });
+  try {
+    const sh = SpreadsheetApp.openById(getConfig('STUDENT_DB_ID')).getSheetByName('ครูที่ปรึกษา');
+    if (!sh) return [];
+    return readTable_(sh).filter(r => [r['รหัสครู 1'], r['รหัสครู 2']].some(x => {
+      const m = String(x || '').match(/^t?0*(\d+)$/i); return m && num[m[1]];
+    })).map(r => String(r['ชั้น/ห้อง']));
+  } catch (e) {
+    console.warn('อ่านชีตครูที่ปรึกษาไม่ได้: ' + e.message);
+    return [];
+  }
+}
+
+/** ตารางคุมสอบทั้งโรงเรียนของวันหนึ่ง */
+function webProctorBoard_(roundId) {
+  const rows = readTable_(SpreadsheetApp.openById(getConfig('PUBLISHED_ID')).getSheetByName('Pub_Proctors'))
+    .filter(p => String(p['roundId']) === roundId);
+  if (!rows.length) throw webErr_('NOTFOUND', 'รอบ ' + roundId + ' ยังไม่ได้เผยแพร่ตารางคุมสอบ');
+  const days = {};
+  rows.forEach(p => {
+    const d = webPlain_(p['วันที่']);
+    const g = days[d] = days[d] || { date: d, rooms: {}, reserves: [] };
+    if (p['หน้าที่'] === 'สำรอง') { g.reserves.push(String(p['ชื่อ-สกุล'])); return; }
+    const no = String(p['ห้องสอบที่'] || '');
+    const r = g.rooms[no] = g.rooms[no] || { no: no, name: String(p['ชื่อห้อง'] || ''), zone: String(p['โซน'] || ''),
+      start: webPlain_(p['เริ่ม']), end: webPlain_(p['สิ้นสุด']), p1: '', p2: '' };
+    if (Number(p['กรรมการคนที่']) === 2) r.p2 = String(p['ชื่อ-สกุล']); else if (!r.p1) r.p1 = String(p['ชื่อ-สกุล']); else r.p2 = String(p['ชื่อ-สกุล']);
+  });
+  return {
+    roundId: roundId, version: rows[0]['ฉบับที่'],
+    days: Object.keys(days).sort().map(d => ({ date: d, reserves: days[d].reserves,
+      rooms: Object.keys(days[d].rooms).sort(webNatCmp_).map(k => days[d].rooms[k]) })),
   };
 }

@@ -49,6 +49,7 @@ const SHEET_MASTER = {
       ['GOOGLE_CLIENT_ID', DEFAULT_IDS.GOOGLE_CLIENT_ID, 'OAuth Client ID ของ Google Sign-In (ใช้ร่วมกับ E-Attendance / KJST Shield)'],
       ['SCHOOL_DOMAIN', DEFAULT_IDS.SCHOOL_DOMAIN, 'โดเมนบัญชี Google ที่เข้าเว็บแอปได้'],
       ['WEB_APP_URL', DEFAULT_IDS.WEB_APP_URL, 'หน้าเว็บแอปบน GitHub Pages (ใช้ในเมนู "เปิดเว็บแอป")'],
+      ['TEST_ROUNDS', DEFAULT_IDS.TEST_ROUNDS, 'roundId ของรอบทดสอบ (คั่นด้วยจุลภาค) — เว็บแสดงแถบเตือนและลายน้ำ "ข้อมูลทดสอบระบบ" · ลบออกเมื่อเผยแพร่จริง'],
     ],
   },
   Users: {

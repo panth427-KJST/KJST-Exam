@@ -19,44 +19,71 @@
     status: 'DRAFT', statusTh: 'ร่าง', version: '0', createdAt: plus(-3) + ' 14:30', createdBy: 'admin@kjst.ac.th', publishedAt: '', url: '#' };
   const table = (headers, rows) => ({ sheet: 'ตัวอย่าง', headers, rows, total: rows.length, url: '#' });
   const sched = [];
-  [['ม.4', ['ค32102', 'คณิตศาสตร์ 4'], ['ว32102', 'ฟิสิกส์ 2']], ['ม.5', ['ค32202', 'คณิตศาสตร์เพิ่มเติม 4'], ['ว33202', 'ฟิสิกส์ 4']],
-    ['ม.6', ['ท33102', 'ภาษาไทย 6'], ['ส33102', 'สังคมศึกษา 6']]].forEach(([lv, a, b]) => {
-    sched.push({ examId: lv + '-1', 'ประเภท': 'สอบ', 'วันที่': plus(5), 'ระดับชั้น': lv, 'เริ่ม': '08:30', 'สิ้นสุด': '09:30', 'นาที': 60, 'รหัสวิชา': a[0], 'ชื่อวิชา': a[1], 'ผู้สอบ': 'ทั้งระดับ', 'ห้องเรียน': '', 'หมายเหตุ': '' });
-    sched.push({ examId: lv + '-2', 'ประเภท': 'สอบ', 'วันที่': plus(5), 'ระดับชั้น': lv, 'เริ่ม': '10:00', 'สิ้นสุด': '11:30', 'นาที': 90, 'รหัสวิชา': b[0], 'ชื่อวิชา': b[1], 'ผู้สอบ': lv === 'ม.5' ? 'ระบุห้อง' : 'ทั้งระดับ', 'ห้องเรียน': lv === 'ม.5' ? 'ม.5/1-ม.5/3' : '', 'หมายเหตุ': '' });
+  const ex = (d, lv, st, en, code, name, who, rooms, type) => sched.push({ examId: code + d, 'ประเภท': type || 'สอบ', 'วันที่': d, 'ระดับชั้น': lv, 'เริ่ม': st, 'สิ้นสุด': en, 'นาที': 60, 'รหัสวิชา': code, 'ชื่อวิชา': name, 'ผู้สอบ': who || 'ทั้งระดับ', 'ห้องเรียน': rooms || '', 'หมายเหตุ': '' });
+  [plus(0), plus(5), plus(6), plus(9)].forEach((d, k) => {
+    [['ม.1', 'ค21102', 'คณิตศาสตร์2'], ['ม.2', 'ค22102', 'คณิตศาสตร์4'], ['ม.3', 'ค23102', 'คณิตศาสตร์6'], ['ม.4', 'อ31102', 'ภาษาอังกฤษ2'], ['ม.5', 'อ32102', 'ภาษาอังกฤษ4'], ['ม.6', 'อ33102', 'ภาษาอังกฤษ6']]
+      .forEach(([lv, c, n]) => {
+        ex(d, lv, '08:30', '09:30', c.replace(/\d$/, String(k + 2)), n);
+        if (lv === 'ม.4') { ex(d, lv, '09:40', '10:40', 'ว30201', 'กลศาสตร์1', 'กลุ่มเลือก'); ex(d, lv, '09:40', '10:40', 'ว31202', 'ฟิสิกส์2', 'ระบุห้อง', 'ม.4/1,ม.4/2'); }
+        else if (lv === 'ม.5') ex(d, lv, '09:40', '10:40', 'ว32202', 'ฟิสิกส์4', 'ระบุห้อง', 'ม.5/1,ม.5/2');
+        else if (lv === 'ม.6') ex(d, lv, '09:40', '10:40', 'ว30205', 'กลศาสตร์ของไหลฯ', 'ห้อง+กลุ่มเลือก', 'ม.6/1,ม.6/2');
+        else ex(d, lv, '09:40', '10:40', 'ว2' + lv.slice(-1) + '102', 'วิทยาศาสตร์' + lv.slice(-1));
+        ex(d, lv, '10:40', '11:40', '', 'พักรับประทานอาหารกลางวัน', '', '', 'พัก');
+        ex(d, lv, '11:40', '12:40', 'ส' + (lv < 'ม.4' ? '2' : '3') + lv.slice(-1) + '102', 'สังคมศึกษา' + lv.slice(-1));
+      });
   });
 
   const API = {
     loginGoogle: () => ({ session: 'a'.repeat(48), user: users[role] }),
     loginPassword: p => { role = users[String(p.username).toUpperCase()] ? String(p.username).toUpperCase() : 'TEACHER'; return { session: 'a'.repeat(48), user: users[role] }; },
-    init: () => ({ user: users[role], app: { name: 'KJST Exam', version: '0.2.0' }, links: role === 'TEACHER' ? {} : { master: '#', rounds: '#', reports: '#' } }),
+    init: () => ({ user: users[role], app: { name: 'KJST Exam', version: '0.3.0' }, links: role === 'TEACHER' ? {} : { master: '#', rounds: '#', reports: '#' },
+      myClasses: ['ม.4/1'],
+      pub: [{ roundId: round.roundId, name: round.name, type: 'INT', test: true, days: [plus(5), plus(6), plus(9)],
+        parts: { SCHEDULE: { version: 1, at: plus(-2) + ' 11:59', count: 36 }, SEATS: { version: 2, at: plus(-1) + ' 12:00', count: 7104 }, PROCTORS: { version: 1, at: plus(-1) + ' 13:19', count: 148 } } }] }),
     myDuties: () => ({ rounds: [
       { roundId: round.roundId, name: round.name, status: 'PUBLISHED', version: 1, publishedAt: plus(-2) + ' 15:40', duties: [
-        { date: plus(5), role: 'คุมห้อง', roomNo: '03', roomName: 'ม.4/3', zone: 'อาคาร 2 ชั้น 1', n: 1, start: '08:30', end: '15:30', partners: ['ครูตัวอย่าง สมใจ'] },
-        { date: plus(6), role: 'สำรอง', roomNo: '', roomName: '', zone: '', n: '', start: '08:30', end: '15:30', partners: ['ครูตัวอย่าง มานะ'] },
-        { date: plus(7), role: 'คุมห้อง', roomNo: '11', roomName: 'ม.5/2', zone: 'อาคาร 3 ชั้น 2', n: 2, start: '08:30', end: '12:00', partners: ['ครูตัวอย่าง ปิติ'] }] },
+        { date: plus(0), role: 'คุมห้อง', roomNo: '03', roomName: 'ม.4/3', zone: 'อาคาร 2 ชั้น 1', n: 1, start: '08:30', end: '15:30', partners: [{ name: 'ครูตัวอย่าง สมใจ', n: 2 }] },
+        { date: plus(6), role: 'สำรอง', roomNo: '', roomName: '', zone: '', n: '', start: '08:30', end: '15:30', partners: [{ name: 'ครูตัวอย่าง มานะ', n: '' }] },
+        { date: plus(7), role: 'คุมห้อง', roomNo: '11', roomName: 'ม.5/2', zone: 'อาคาร 3 ชั้น 2', n: 2, start: '08:30', end: '12:00', partners: [{ name: 'ครูตัวอย่าง ปิติ', n: 1 }] }] },
       { roundId: mid.roundId, name: mid.name, status: 'PUBLISHED', version: 1, publishedAt: plus(-45) + ' 16:02', duties: [
-        { date: plus(-38), role: 'คุมห้อง', roomNo: '07', roomName: 'ม.2/4', zone: 'อาคาร 1 ชั้น 2', n: 1, start: '08:30', end: '15:30', partners: ['ครูตัวอย่าง ชูใจ'] }] },
+        { date: plus(-38), role: 'คุมห้อง', roomNo: '07', roomName: 'ม.2/4', zone: 'อาคาร 1 ชั้น 2', n: 1, start: '08:30', end: '15:30', partners: [{ name: 'ครูตัวอย่าง ชูใจ', n: 2 }] }] },
     ] }),
-    myStats: () => ({ total: 2.5, avgTotal: 2.31, rounds: [
+    myStats: () => ({ total: 5, avgTotal: 4.62, rounds: [
+      { roundId: round.roundId, name: round.name, at: plus(-1), avg: 2.31, people: 62, rooms: 2, resv: 1, load: 2.5 },
       { roundId: mid.roundId, name: mid.name, at: plus(-40), avg: 2.31, people: 96, rooms: 2, resv: 1, load: 2.5 }] }),
     schedule: () => ({ rounds: [{ roundId: round.roundId, name: round.name, version: 1 }], roundId: round.roundId, items: sched }),
     seatIndex: () => {
-      const day = plus(5);
-      return { rounds: [{ roundId: round.roundId, name: round.name, version: 1, at: plus(-2) + ' 15:35' }], roundId: round.roundId, name: round.name, version: 1, at: plus(-2) + ' 15:35',
-        days: [day, plus(6)].map(dd => ({ date: dd, layouts: [{ key: 'ทั้งระดับ ม.4,ม.5', slots: [{ start: '08:30', end: '09:30', subjects: [{ code: 'ค32102', name: 'คณิตศาสตร์ 4' }, { code: 'ค32202', name: 'คณิตศาสตร์เพิ่มเติม 4' }] }, { start: '10:00', end: '11:30', subjects: [{ code: 'ว32102', name: 'ฟิสิกส์ 2' }] }],
-          rooms: [1, 2, 3, 4].map(i => ({ no: '0' + i, name: 'ม.4/' + i, zone: 'อาคาร 2', n: 30, levels: ['ม.4', 'ม.5'] })) }] })),
-        classes: ['ม.4/1', 'ม.4/2', 'ม.5/1', 'ม.5/2'].map(c => ({ cls: c, level: c.slice(0, 3) })) };
+      const rooms = n0 => [1, 2, 3, 4].map(i => ({ no: String(n0 + i).padStart(2, '0'), name: 'ม.4/' + i, zone: 'ชั้น 1 ซ้าย', n: 30, levels: ['ม.4', 'ม.5'] }));
+      const days = [plus(0), plus(5), plus(6), plus(9)].map(dd => ({ date: dd, layouts: [
+        { key: 'ทั้งระดับ ม.4,ม.5,ม.6', rooms: rooms(0), slots: [{ start: '08:30', end: '09:30', subjects: [{ code: 'อ31102', name: 'ภาษาอังกฤษ2' }] }, { start: '11:40', end: '12:40', subjects: [{ code: 'ส31102', name: 'สังคมศึกษา2' }] }] },
+        { key: 'ช่วง ' + dd + ' 09:40', rooms: rooms(0).slice(0, 3).map(r => Object.assign({}, r, { n: 26 })), slots: [{ start: '09:40', end: '10:40', subjects: [{ code: 'ว31202', name: 'ฟิสิกส์2' }] }] }] }));
+      return { rounds: [{ roundId: round.roundId, name: round.name, version: 2, at: plus(-1) + ' 12:00' }], roundId: round.roundId, name: round.name, version: 2, at: plus(-1) + ' 12:00',
+        mine: { [plus(0)]: '03' }, days,
+        classes: ['ม.4/1', 'ม.4/2', 'ม.4/3', 'ม.5/1', 'ม.5/2', 'ม.6/1'].map(c => ({ cls: c, level: c.slice(0, 3) })) };
     },
     seatRoom: p => {
       const S = window.DEMO_SEATS();
-      const seats = S.seats.filter(x => x[8] === p.roomNo).map(x => ({ id: x[1], name: x[2], level: x[3], cls: x[4], no: x[5], row: x[9], pos: x[10], seat: x[12], subjects: ['ค32102'] }));
+      const seats = S.seats.filter(x => x[8] === p.roomNo).map(x => ({ id: x[1], name: x[2], level: x[3], cls: x[4], no: x[5], row: x[9], pos: x[10], seat: x[12], subjects: [x[3] === 'ม.4' ? 'อ31102' : 'อ32102'] }));
       seats.pop(); seats.pop();
-      return { roundId: round.roundId, layout: p.layout, date: p.date, slots: [{ date: p.date, start: '08:30', end: '09:30' }, { date: p.date, start: '10:00', end: '11:30' }],
+      return { roundId: round.roundId, layout: p.layout, date: p.date, subjects: { 'อ31102': 'ภาษาอังกฤษ2', 'อ32102': 'ภาษาอังกฤษ4' }, slots: [{ date: p.date, start: '08:30', end: '09:30' }, { date: p.date, start: '10:00', end: '11:30' }],
         room: { no: p.roomNo, name: 'ม.4/' + Number(p.roomNo), zone: 'อาคาร 2', cols: [6, 6, 6, 6, 6] }, seats, proctors: [{ n: 1, name: 'ครูตัวอย่าง ใจดี' }, { n: 2, name: 'ครูตัวอย่าง สมใจ' }] };
     },
-    seatClass: p => ({ roundId: round.roundId, cls: p.cls, layouts: [{ key: 'A', slots: [{ date: plus(5), start: '08:30', end: '09:30', subjects: [{ code: 'ค32102' }] }] }, { key: 'B', slots: [{ date: plus(6), start: '08:30', end: '09:30', subjects: [{ code: 'ว32102' }] }] }],
-      students: Array.from({ length: 12 }, (_, i) => ({ id: '0' + (7100 + i), no: i + 1, name: 'นักเรียนตัวอย่าง คนที่ ' + (i + 1),
-        seats: { A: { seat: '0' + (1 + (i % 4)) + '-ม.4/' + (1 + (i % 4)) + '-' + String(i + 1).padStart(2, '0'), zone: 'อาคาร 2' }, B: { seat: '1' + (i % 4) + '-ม.5/' + (1 + (i % 3)) + '-' + String(i + 3).padStart(2, '0'), zone: 'อาคาร 3' } } })) }),
+    seatClass: p => {
+      const exams = [[plus(0), '08:30', 'อ31102'], [plus(0), '09:40', 'ว31202'], [plus(0), '11:40', 'ส31102'], [plus(5), '08:30', 'ค31102'], [plus(6), '08:30', 'ว31102']]
+        .map(([d, st, c]) => ({ key: d + '|' + st + '|' + c, date: d, start: st, end: '', code: c, name: '' }));
+      const students = Array.from({ length: 14 }, (_, i) => { const seats = {};
+        exams.forEach((e, k) => { seats[e.key] = { seat: '0' + (1 + (i % 4)) + '-ม.4/' + (1 + (i % 4)) + '-' + String(i + 1 + k).padStart(2, '0'), roomNo: '0' + (1 + (i % 4)), roomName: 'ม.4/' + (1 + (i % 4)), zone: 'ชั้น 1 ซ้าย', changed: i === 2 && k === 1 }; });
+        return { id: '0' + (7100 + i), no: i + 1, name: 'นักเรียนตัวอย่าง คนที่ ' + (i + 1), seats }; });
+      return { roundId: round.roundId, cls: p.cls, version: 2, exams, students,
+        changes: [{ id: '07102', no: 3, name: 'นักเรียนตัวอย่าง คนที่ 3', code: 'ว31202', date: plus(0), start: '09:40', type: 'ย้ายที่นั่ง', from: '01-ม.4/1-03', to: '02-ม.4/2-11' }] };
+    },
+    seatSearch: p => ({ q: p.q, total: 2, students: [1, 2].map(i => ({ id: '0715' + i, name: 'นักเรียนตัวอย่าง ' + p.q + ' ' + i, cls: 'ม.4/' + i, no: i * 3, level: 'ม.4',
+      exams: [[plus(0), '08:30', 'อ31102', 'ภาษาอังกฤษ2'], [plus(0), '11:40', 'ส31102', 'สังคมศึกษา2'], [plus(5), '08:30', 'ค31102', 'คณิตศาสตร์2']]
+        .map(([d, st, c, n]) => ({ date: d, start: st, end: '', code: c, subject: n, seat: '0' + i + '-ม.4/' + i + '-0' + (i * 3), roomNo: '0' + i, roomName: 'ม.4/' + i, zone: 'ชั้น 1 ซ้าย' })) })) }),
+    board: () => ({ roundId: round.roundId, version: 1, days: [plus(0), plus(5), plus(6), plus(9)].map(d => ({ date: d,
+      reserves: ['ครูตัวอย่าง สำรองหนึ่ง', 'ครูตัวอย่าง สำรองสอง'],
+      rooms: Array.from({ length: 12 }, (_, i) => ({ no: String(i + 1).padStart(2, '0'), name: 'ม.' + (1 + (i % 6)) + '/' + (1 + Math.floor(i / 6)), zone: 'ชั้น ' + (1 + Math.floor(i / 6)) + ' ซ้าย',
+        start: '08:30', end: '12:40', p1: 'ครูตัวอย่าง ก' + (i + 1), p2: i === 2 ? 'ครูตัวอย่าง ใจดี' : 'ครูตัวอย่าง ข' + (i + 1) })) })) }),
     rounds: () => [ext, round, mid],
     round: p => {
       const r = [ext, round, mid].find(x => x.roundId === p.roundId) || round;
