@@ -81,11 +81,13 @@ body{background:#E5E9F2}
 
 /* ---------- 1 ผังห้องสอบ ---------- */
 .r1{padding:7mm 10mm}
-.r1 .bar{display:flex;gap:2.5mm;align-items:center;margin:2.5mm 0 2mm;font-size:10pt;flex-wrap:wrap}
-.r1 .chip{display:flex;align-items:center;gap:1.5mm;border:.3mm solid var(--line);border-radius:5mm;padding:.5mm 3mm .5mm 1mm}
+.r1 .bar{display:flex;gap:2mm;align-items:center;margin:2.5mm 0 2mm;font-size:10pt;flex-wrap:nowrap;min-width:0}
+.r1 .bar.n3{font-size:8.8pt;gap:1.5mm}
+.r1 .chip{display:flex;align-items:center;gap:1.5mm;border:.3mm solid var(--line);border-radius:5mm;padding:.5mm 2.5mm .5mm 1mm;min-width:0;flex:0 1 auto;white-space:nowrap}
+.r1 .chip .tx{overflow:hidden;text-overflow:ellipsis}
 .r1 .chip b{font-family:'Prompt'}
 .r1 .bar .sp{flex:1}
-.r1 .total{font:600 10.5pt 'Prompt';background:var(--navy-l);color:var(--navy);border-radius:5mm;padding:.8mm 4mm}
+.r1 .total{font:600 10pt 'Prompt';background:var(--navy-l);color:var(--navy);border-radius:5mm;padding:.8mm 3.5mm;flex:none;white-space:nowrap}
 .r1 .row{display:flex;gap:2.4mm}
 .r1 .row>.c{flex:1;min-width:0}
 .r1 .row>.w{width:7mm;flex:none}
@@ -460,11 +462,31 @@ function render(force){
   $('msg').hidden = true;
   const fn = { 1:r1, 2:r2, 3:r3, 4:r4, 5:r5 }[S.rep];
   $('pages').innerHTML = list.map(it => { try { return fn(it); } catch (e) { console.error(e); return `<div class="page ${REPORTS[S.rep].orient}" style="padding:20mm">สร้างเอกสารไม่ได้: ${esc(it.label)} — ${esc(e.message)}</div>`; } }).join('');
+  if (S.rep === 1) fitR1(list);
   return true;
 }
-function doPrint(){
+/** ผังห้อง: ถ้าหัวกระดาษ/แถบสรุปสูงเกิน (ขึ้น 2 บรรทัด) ลดขนาดกล่องที่นั่งให้ผังพอดีหน้าเดียว */
+async function fitR1(list){
+  try { await document.fonts.ready; } catch (e) {}
+  const byKey = {}; list.forEach(it => { byKey[it.key] = it; });
+  document.querySelectorAll('#pages .page.r1').forEach(pg => {
+    for (let k = 0; k < 3; k++) {
+      const rm = pg.querySelector('.rm'), ft = pg.querySelector('.ft'); if (!rm || !ft) return;
+      const mm = pg.offsetWidth / 297;
+      const over = (rm.getBoundingClientRect().bottom - ft.getBoundingClientRect().top) / mm + 1.5;
+      if (over <= 0) return;
+      const it = byKey[pg.dataset.k]; if (!it) return;
+      const av = Number(pg.dataset.av) - over;
+      const tmp = document.createElement('div'); tmp.innerHTML = r1(it, Math.max(80, av));
+      const np = tmp.firstElementChild; pg.replaceWith(np); pg = np;
+    }
+  });
+}
+async function doPrint(){
   if (!chosen().length) return alert('ยังไม่ได้เลือกรายการ');
-  if (render(true) !== false) setTimeout(() => window.print(), 300);
+  if (render(true) === false) return;
+  if (S.rep === 1) await fitR1(chosen());
+  setTimeout(() => window.print(), 300);
 }
 
 /* ======================= ส่วนประกอบร่วม ======================= */
@@ -493,12 +515,12 @@ function unitsOf(seats){
 
 /* ======================= ① ผังห้องสอบ ======================= */
 const R1 = { AVAIL:135, G:1.6 };
-function r1Geometry(cols){
+function r1Geometry(cols, AV){
   const G = R1.G, nc = cols.length, last = cols[nc-1] || 0;
   const doors = last > 0 && last <= 5;                // แถวขวาสุดมีช่องประตู
   const leftMax = Math.max(0, ...cols.slice(0, -1));
   const rows = Math.max(6, leftMax, doors ? 0 : last);
-  const H = Math.min(24, (R1.AVAIL - (rows-1)*G) / rows), D = (H - G) / 2;
+  const H = Math.min(24, (AV - (rows-1)*G) / rows), D = (H - G) / 2;
   const span = rows*H + (rows-1)*G;
   // กรอบประตูมาตรฐาน: 1 ที่ · ประตูหน้า · 3 ที่ · ประตูหลัง · 1 ที่
   const reg = [[0, H, 1]]; const yDF = H + G; const yM = yDF + D + G; reg.push([yM, 3*H + 2*G, 3]);
@@ -518,13 +540,14 @@ function r1Geometry(cols){
   });
   return { H, D, ys, doors, yDF, yDB, span };
 }
-function r1(it){
+function r1(it, AV){
+  AV = AV || R1.AVAIL;
   const D = S.D, L = D.layouts[it.L], rm = D.room[it.room];
   const seats = D.seats[it.L + '|' + it.room];
   const U = unitsOf(seats);
   const cols = rm.cols.slice();
   seats.forEach(s => { while (cols.length < s.col) cols.push(0); cols[s.col-1] = Math.max(cols[s.col-1], s.desk); });
-  const g = r1Geometry(cols);
+  const g = r1Geometry(cols, AV);
   const at = {}; seats.forEach(s => { at[s.col + '|' + s.desk] = s; });
   const colUnit = cols.map((_, i) => { const s = seats.find(x => x.col === i+1); return s ? s.unit : ''; });
   const down = S.D.raw.seatPath !== 'U';
@@ -539,22 +562,23 @@ function r1(it){
       return `<div class="pos" style="top:${y.toFixed(2)}mm"><div class="seat u${U.k[s.unit]}" style="height:${g.H.toFixed(2)}mm"><div class="top"><span class="q k${U.k[s.unit]}">${p2(s.pos)}</span><span class="no">${esc(s.seatNo)}</span></div><div class="nm">${esc(stuName(s.sid))}</div><div class="ci"><span>${esc(st[4]||'')} เลขที่ ${esc(st[5]||'')}</span><span>${esc(s.sid)}</span></div></div></div>`;
     }).join('');
     const dl = (i === cols.length-1 && g.doors) ? `<div class="dslot" style="top:${g.yDF.toFixed(2)}mm;height:${g.D.toFixed(2)}mm">ประตูหน้า ▶</div><div class="dslot" style="top:${g.yDB.toFixed(2)}mm;height:${g.D.toFixed(2)}mm">ประตูหลัง ▶</div>` : '';
-    return `<div class="c col" style="height:${R1.AVAIL}mm">${cells}${dl}</div>`;
+    return `<div class="c col" style="height:${AV.toFixed(2)}mm">${cells}${dl}</div>`;
   }).join('');
-  const wall = `<div class="wseg" style="height:${R1.AVAIL}mm"></div><div class="door" style="top:${g.yDF.toFixed(2)}mm;height:${g.D.toFixed(2)}mm"></div><div class="door" style="top:${g.yDB.toFixed(2)}mm;height:${g.D.toFixed(2)}mm"></div>`;
+  const wall = `<div class="wseg" style="height:${AV.toFixed(2)}mm"></div><div class="door" style="top:${g.yDF.toFixed(2)}mm;height:${g.D.toFixed(2)}mm"></div><div class="door" style="top:${g.yDB.toFixed(2)}mm;height:${g.D.toFixed(2)}mm"></div>`;
   const chipsH = U.order.map(u => {
     const ss = seats.filter(s => s.unit === u), byG = {};
     ss.forEach(s => (byG[s.grp] = byG[s.grp] || []).push((D.stu[s.sid] || [])[5] || 0));
     const colsU = [...new Set(ss.map(s => s.col))].sort((a,b)=>a-b);
-    return `<div class="chip"><span class="sw u${U.k[u]}"></span><b>${esc(u)}</b> ${Object.keys(byG).sort(nat).map(k => `${esc(k)} เลขที่ ${runs(byG[k])}`).join(' · ')} · ${ss.length} คน · แถว ${colsU.join(', ')}</div>`;
+    const gt = Object.keys(byG).sort(nat).map(k => `${k===u?'':esc(k)+' '}เลขที่ ${runs(byG[k])}`).join(' · ');
+    return `<div class="chip" title=""><span class="sw u${U.k[u]}"></span><span class="tx"><b>${esc(u)}</b> ${gt} · ${ss.length} คน · แถว ${colsU.join(',')}</span></div>`;
   }).join('');
   const when = L.type === 'SLOT' ? `${dLong(L.days[0])} ${tRange(L.exams[0].start, L.exams[0].end)} (${L.exams.map(x=>x.code).join(', ')})` : `สอบวันที่ ${dateSpan(L.days)}`;
-  return `<div class="page L r1">
+  return `<div class="page L r1" data-k="${esc(it.key)}" data-av="${AV.toFixed(2)}">
     ${hdr('ผังที่นั่งสอบ', `${roundTitle()} &nbsp;|&nbsp; ${when}`, `<div class="roombox"><div class="n"><small>ห้องสอบที่</small><b>${esc(rm.no)}</b></div><div class="d"><b>ห้อง ${esc(rm.name)}</b><span>${esc(rm.zone)}</span></div></div>`)}
-    <div class="bar">${chipsH}<span class="sp"></span><span class="total">รวม ${seats.length} คน · ${cols.reduce((a,b)=>a+b,0)} ที่นั่ง</span></div>
-    <div class="row"><div class="c"><div class="board">หน้าห้อง · กระดาน</div></div><div class="w"></div></div>
+    <div class="bar${U.order.length>2?' n3':''}">${chipsH}<span class="sp"></span><span class="total">รวม ${seats.length} คน · ${cols.reduce((a,b)=>a+b,0)} ที่นั่ง</span></div>
+    <div class="rm"><div class="row"><div class="c"><div class="board">หน้าห้อง · กระดาน</div></div><div class="w"></div></div>
     <div class="row">${heads}<div class="w"></div></div>
-    <div class="row">${body}<div class="w wall">${wall}</div></div>
+    <div class="row">${body}<div class="w wall">${wall}</div></div></div>
     ${foot(`เลขที่นั่งสอบ = ห้องสอบ-ห้อง-ลำดับ · ลำดับที่นั่ง${down?'เรียงจากหน้าไปหลังทีละแถว เริ่มแถวที่ 1 (ซ้ายสุด)':'แบบตัว U เริ่มมุมซ้ายบน'} · ${L.type==='SLOT'?'ผังเฉพาะช่วงเวลานี้':'ใช้ทุกวิชาที่สอบทั้งระดับ'} · ตรวจสอบที่นั่งได้ที่ KJST One`)}
   </div>`;
 }
@@ -732,8 +756,25 @@ function DEMO_API(action){
       }
     });
   });
+  // ผังเฉพาะช่วง (วิชากลุ่มเลือก 3 หน่วยในห้องเดียว) — ใช้ทดสอบแถบสรุปที่ยาว
+  const L2 = 'ช่วง 2026-12-17 09:40', base = exams.map(x => x.id);
+  [['X6','ว30201','กลศาสตร์ 1'],['X7','ว31202','ฟิสิกส์ 2'],['X8','ว30203','ไฟฟ้าและแม่เหล็ก'],['X9','ว32202','ฟิสิกส์ 4'],['X10','ว30205','กลศาสตร์ของไหล']]
+    .forEach(([id, code, name]) => exams.push({ id, code, name, date:'2026-12-17', start:'09:40', end:'10:40', min:60, level:'' }));
+  const r4 = { no:'04', name:'ม.6/3', zone:'ชั้น 2 ซ้าย', cap:33, cols:[6,6,6,6,6,3] }; rooms.push(r4);
+  const U3 = [['X8','ว30203','กลุ่ม 4','ม.5/3'],['X7','ว31202','ม.4/2','ม.4/2'],['X9','ว32202','ม.5/2','ม.5/2']];
+  const n3 = [0,0,0]; let pos2 = 0;
+  r4.cols.forEach((n, ci) => {
+    const u = ci === 5 ? 2 : ci % 2, [ex, code, grp, cls] = U3[u];
+    for (let d = 1; d <= n; d++) {
+      if (ci === 4 && d === 6) continue;
+      pos2++; n3[u]++; sid++; const id = String(sid);
+      students[id] = [u ? 'นาย' : 'นางสาว', rnd(u ? FM : FF), rnd(LN), lvOf(cls), cls, 12 + n3[u]];
+      seats.push([L2, id, r4.no, ci + 1, d, pos2, `${r4.no}-${r4.name}-${p2(pos2)}`, code, grp]);
+      assign.push([ex, lvOf(cls), cls, 12 + n3[u], r4.no, pos2, id, L2]);
+    }
+  });
   return { round:{ roundId:'2569-T2-MID', name:'สอบกลางภาค 2/2569', status:'DRAFT', statusTh:'ร่าง' }, generated:'ข้อมูลตัวอย่าง', seatPath:'TB',
-    exams, rooms, assign, layouts:[{ key:L, type:'BASE', examIds:exams.map(x => x.id) }], seats, students, warnings:[] };
+    exams, rooms, assign, layouts:[{ key:L, type:'BASE', examIds:base }, { key:L2, type:'SLOT', examIds:['X6','X7','X8','X9','X10'] }], seats, students, warnings:[] };
 }
 
 boot();
