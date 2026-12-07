@@ -2,7 +2,7 @@
  * ============================================================
  *  Proctors.js — ⑦ จัดกรรมการกำกับห้องสอบ (ชีต ProctorAssign / ProctorSummary)
  * ============================================================
- *  โหมด DAY (ค่าเริ่มต้น): กรรมการประจำห้องทั้งวัน ห้องละ PROCTORS_PER_ROOM คน + สำรองวันละ PROCTOR_RESERVES_PER_DAY คน
+ *  โหมด DAY (ค่าเริ่มต้น): กรรมการประจำห้องทั้งวัน ห้องละ PROCTORS_PER_ROOM คน + สำรองวันละ PROCTOR_RESERVES_PER_DAY คน (เว้นว่าง = ไม่จัดสำรอง)
  *  ห้องที่ต้องคุมแต่ละวัน = ห้องสอบที่มีผู้สอบในวันนั้น (จาก RoomPlan ของทุกผังที่ใช้วันนั้น)
  *
  *  กติกา
@@ -63,7 +63,9 @@ function prContext_(roundId, ss) {
   const settings = getKeyValues_(ss.getSheetByName('Settings'));
   const mode = (settings['PROCTOR_MODE'] || getRule('PROCTOR_MODE') || 'DAY').toUpperCase();
   const perRoom = Number(settings['PROCTORS_PER_ROOM'] || getRule('PROCTORS_PER_ROOM')) || 2;
-  const reserves = Number(getRule('PROCTOR_RESERVES_PER_DAY'));
+  // กรรมการสำรองต่อวัน: เว้นว่าง/0/ค่าไม่ถูกต้อง = ไม่จัดสำรอง (มีระบบขอคุมสอบแทนแล้ว)
+  const reservesRaw = String(getRule('PROCTOR_RESERVES_PER_DAY') || '').trim();
+  const reserves = /^\d+$/.test(reservesRaw) ? Number(reservesRaw) : 0;
   const reserveLoad = Number(getRule('PROCTOR_RESERVE_LOAD'));
 
   // วันสอบ → ห้องสอบที่ใช้ (จากผังที่ใช้วันนั้น)
@@ -127,7 +129,7 @@ function prContext_(roundId, ss) {
 
   return {
     roundId: roundId, mode: mode, perRoom: perRoom,
-    reserves: isNaN(reserves) ? 2 : reserves, reserveLoad: isNaN(reserveLoad) || !reserveLoad ? 0.5 : reserveLoad,
+    reserves: reserves, reserveLoad: isNaN(reserveLoad) || !reserveLoad ? 0.5 : reserveLoad,
     days: Object.keys(dayRooms).sort(), dayRooms: dayRooms, dayTime: dayTime, zone: zone,
     people: people, prev: prev, unavailable: unavailable,
   };

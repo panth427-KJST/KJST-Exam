@@ -222,7 +222,7 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:.92rem;color:var(--
 <script>
 const CFG = window.KJST_EXAM;
 const DEMO = /[?&]demo=1\b/.test(location.search);
-const PAGE_VERSION = '0.4.3';
+const PAGE_VERSION = '0.4.4';
 const S = { session:null, init:null, page:'', rid:'', round:null };
 const STATUS_TH = { DRAFT:'ร่าง', READY:'พร้อมเผยแพร่', PUBLISHED:'เผยแพร่แล้ว', EDITING:'กำลังแก้ไข', CLOSED:'ปิดรอบ' };
 const PART_TH = { SCHEDULE:'ตารางสอบ', SEATS:'ที่นั่งสอบ', PROCTORS:'ตารางคุมสอบ' };
@@ -447,7 +447,7 @@ async function pDuties(){
   const mine = st && st.rounds.find(x=>x.roundId===S.rid);
   $('page').innerHTML = frame('ตารางคุมสอบของฉัน', { part:'PROCTORS', right:'<button class="btn ghost sm" onclick="print()">พิมพ์</button>', body:
     (list.length ? `<div style="display:grid;gap:10px">${list.map(card).join('')}</div>
-      <div class="row small muted" style="justify-content:space-between;margin-top:10px"><span>รวม ${list.length} วัน · คุมห้อง ${nRoom} · สำรอง ${nRes}</span>
+      <div class="row small muted" style="justify-content:space-between;margin-top:10px"><span>รวม ${list.length} วัน · คุมห้อง ${nRoom}${nRes?` · สำรอง ${nRes}`:''}</span>
       <button class="btn ghost sm noprint" disabled title="อยู่ระหว่างออกแบบ">ขอสลับ / ขอให้คุมแทน (เร็ว ๆ นี้)</button></div>`
       : '<div class="empty">คุณไม่มีหน้าที่คุมสอบในรอบนี้</div>') +
     (st && st.rounds.length ? `<div class="cap" style="margin-top:18px">สถิติการปฏิบัติหน้าที่กรรมการ (คุมห้อง 1 วัน = 1 · สำรอง 1 วัน = 0.5)</div>
@@ -582,9 +582,9 @@ async function pBoard(){
 function boardRows(){
   const D = BD.data.days.find(x=>x.date===BD.day), q = ($('bq').value||'').trim(), hit = n => q && n.includes(q);
   const rows = D.rooms.filter(r=>!q||r.p1.includes(q)||r.p2.includes(q));
-  $('bcap').textContent = `${dL(D.date)} · ${D.rooms.length} ห้องสอบ · กรรมการคุมห้อง ${D.rooms.reduce((s,r)=>s+(r.p1?1:0)+(r.p2?1:0),0)} คน · สำรอง ${D.reserves.length} คน${q?` · ตรงคำค้น ${rows.length} ห้อง`:''}`;
+  $('bcap').textContent = `${dL(D.date)} · ${D.rooms.length} ห้องสอบ · กรรมการคุมห้อง ${D.rooms.reduce((s,r)=>s+(r.p1?1:0)+(r.p2?1:0),0)} คน${D.reserves.length?` · สำรอง ${D.reserves.length} คน`:''}${q?` · ตรงคำค้น ${rows.length} ห้อง`:''}`;
   $('bt').innerHTML = rows.map(r=>`<tr><td class="num"><b style="font-family:var(--f-display)">${esc(r.no)}</b> · ${esc(r.name)}</td><td>${esc(r.zone)}</td><td class="num">${esc(r.start)}–${esc(r.end)}</td><td${hit(r.p1)?' style="background:var(--gold-soft)"':''}>${esc(r.p1)}</td><td${hit(r.p2)?' style="background:var(--gold-soft)"':''}>${esc(r.p2)}</td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center" class="muted">ไม่พบชื่อนี้ในวันที่เลือก</td></tr>';
-  $('br').innerHTML = `<span class="pill p-wait">สำรอง</span> ${D.reserves.map(esc).join(' · ')||'–'}`;
+  $('br').innerHTML = D.reserves.length ? `<span class="pill p-wait">สำรอง</span> ${D.reserves.map(esc).join(' · ')}` : '';
 }
 
 /* ---------- พิมพ์เอกสาร (web/print.html) ---------- */
