@@ -2,7 +2,7 @@
  * ============================================================
  *  WebActions.js — งานของแต่ละหน้าในเว็บแอป (เรียกจาก Api.js)
  * ============================================================
- *  ครูทุกคน : หน้าที่กรรมการกำกับห้องสอบของฉัน · สถิติการคุมสอบ · ตารางสอบที่เผยแพร่แล้ว
+ *  ครูทุกคน : หน้าที่กรรมการกำกับห้องสอบของฉัน · สถิติการคุมสอบ · ตารางสอบ · ที่นั่งสอบ (WebSeats.js) — เฉพาะที่เผยแพร่แล้ว
  *  งานวัดผล : รอบสอบ → ขั้นตอน ②–⑦ (เรียกฟังก์ชันเดิมของเมนู) · ดูชีตในรอบ · ผังที่นั่ง
  *  แอดมิน   : เผยแพร่ / ปลดล็อก · งานดูแลระบบ (นำเข้าครู, ซิงก์สิทธิ์, ติดตั้งโครงสร้าง)
  *  ข้อมูลรายบุคคลที่ส่งออกไปหน้าเว็บ: ครูเห็นเฉพาะของตัวเอง · ข้อมูลนักเรียนเห็นเฉพาะงานวัดผล/แอดมิน
@@ -38,8 +38,8 @@ function webRoundNames_() {
 function webMyDuties_(u) {
   const pubSS = SpreadsheetApp.openById(getConfig('PUBLISHED_ID'));
   const all = readTable_(pubSS.getSheetByName('Pub_Proctors'));
-  const id = String(u.id || '').toLowerCase(), email = String(u.email || '').toLowerCase();
-  const mine = all.filter(r => (id && String(r['teacherId']).trim().toLowerCase() === id) ||
+  const ids = myTeacherIds_(u), email = String(u.email || '').toLowerCase();
+  const mine = all.filter(r => ids[String(r['teacherId']).trim().toLowerCase()] ||
     (email && String(r['email']).trim().toLowerCase() === email));
   const names = webRoundNames_();
   const meta = {};
@@ -73,13 +73,13 @@ function webMyDuties_(u) {
 /** สถิติการปฏิบัติหน้าที่กรรมการของฉัน เทียบค่าเฉลี่ยของรอบ */
 function webMyStats_(u) {
   const rows = readTable_(getMaster_().getSheetByName('ProctorStats'));
-  const id = String(u.id || '').toLowerCase();
+  const ids = myTeacherIds_(u);
   const byRound = {};
   rows.forEach(r => {
     const rid = String(r['roundId']);
     const g = byRound[rid] = byRound[rid] || { roundId: rid, name: String(r['ชื่อรอบ'] || rid), sum: 0, n: 0, at: webPlain_(r['บันทึกเมื่อ']) };
     g.sum += Number(r['ภาระ']) || 0; g.n++;
-    if (id && String(r['teacherId']).trim().toLowerCase() === id) {
+    if (ids[String(r['teacherId']).trim().toLowerCase()]) {
       g.mine = { rooms: Number(r['คุมห้อง (วัน)']) || 0, resv: Number(r['สำรอง (วัน)']) || 0, load: Number(r['ภาระ']) || 0 };
     }
   });

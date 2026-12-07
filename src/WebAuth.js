@@ -134,6 +134,22 @@ function webUser_(es, email, via) {
   };
 }
 
+/** teacherId ใน ProctorPool ที่ใช้อีเมลนี้ */
+function poolIdsByEmail_(email) {
+  if (!email) return [];
+  const sh = getMaster_().getSheetByName('ProctorPool');
+  if (!sh) return [];
+  return readTable_(sh).filter(r => String(r['email']).trim().toLowerCase() === email).map(r => String(r['teacherId']).trim());
+}
+
+/** รหัสครูทั้งหมดของผู้ใช้ (รหัสที่ล็อกอิน + รหัสใน ProctorPool ที่ใช้อีเมลเดียวกัน) */
+function myTeacherIds_(u) {
+  const ids = {};
+  if (u.id) ids[String(u.id).trim().toLowerCase()] = 1;
+  poolIdsByEmail_(String(u.email || '').toLowerCase()).forEach(id => { ids[id.toLowerCase()] = 1; });
+  return ids;
+}
+
 /* ===== กันการเดารหัส ===== */
 function failKey_(id) { return 'FAIL_' + sha256Hex_(String(id).toLowerCase()).slice(0, 24); }
 function checkLocked_(id) {
@@ -193,7 +209,12 @@ function loginGoogle_(p) {
   const email = String(t.email || '').toLowerCase();
   if (t.hd !== domain || !email.endsWith('@' + domain)) throw webErr_('AUTH', 'ใช้ได้เฉพาะบัญชี @' + domain);
 
-  const es = escoreUsers_().find(r => String(r.email).trim().toLowerCase() === email);
+  // อีเมลเดียวอาจมีหลายบัญชีใน e-Score (เช่น บัญชีผู้ดูแล T999 + บัญชีครู T304)
+  // → เลือกบัญชีที่ใช้งานอยู่และมีรหัสอยู่ใน ProctorPool ก่อน
+  const all = escoreUsers_().filter(r => String(r.email).trim().toLowerCase() === email);
+  const pool = poolIdsByEmail_(email);
+  const es = all.find(r => bool_(r.is_active) && pool.indexOf(String(r.teacher_id).trim()) >= 0) ||
+    all.find(r => bool_(r.is_active)) || all[0];
   if (es && !bool_(es.is_active)) throw webErr_('PERM', 'บัญชีนี้ถูกปิดการใช้งานในระบบ e-Score');
   if (!es && !examUserByEmail_(email)) {
     throw webErr_('PERM', 'ไม่พบบัญชี ' + email + ' ในระบบ e-Score กรุณาติดต่อแอดมิน');

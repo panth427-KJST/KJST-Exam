@@ -102,6 +102,21 @@ tbody tr:hover td{background:#FAFCFF}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:10px;z-index:70;max-width:90vw;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 #toast.err{background:var(--red)}
 .demo{background:var(--gold);color:#1F1300;text-align:center;font-size:13px;font-weight:600;padding:3px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;cursor:pointer;font-size:14px;text-align:left;line-height:1.35}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}.chip.on .xs{color:#DCE4F7}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.rbtn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;text-align:left}
+.rbtn:hover{border-color:var(--blue)}.rbtn.on{border-color:var(--navy);box-shadow:inset 0 0 0 2px var(--navy)}
+.rbtn b{font-family:'Prompt';font-weight:500;color:var(--navy);font-size:17px}
+.board{background:#334155;color:#fff;text-align:center;border-radius:8px;padding:6px;font-size:14px;margin-bottom:12px}
+.chart{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+.ccol{display:flex;flex-direction:column;gap:6px;min-width:118px;flex:1}
+.ccol .h{text-align:center;font-size:12px;color:var(--muted)}
+.seat{border:1px solid var(--line);border-left:5px solid var(--c,#94A3B8);border-radius:8px;padding:4px 7px;font-size:12px;line-height:1.3;background:#fff;min-height:58px}
+.seat .q{font-family:'Prompt';font-size:14px;color:var(--navy)}.seat .nm{font-weight:600;font-size:12.5px}
+.seat.empty{background:repeating-linear-gradient(45deg,#F8FAFC,#F8FAFC 6px,#F1F5F9 6px,#F1F5F9 12px);border-left-color:#E2E8F0;color:var(--soft)}
+.seat.hit{outline:3px solid var(--gold)}
 .soon{border:2px dashed #CBD5E1;border-radius:14px;padding:22px;text-align:center;color:var(--muted)}
 @media (max-width:860px){#login{grid-template-columns:1fr}.lpanel{padding:26px 22px}.lpanel h1{font-size:26px}.cols{grid-template-columns:1fr}.who{display:none}main{padding:16px 12px 60px}.card{padding:14px}.duty{grid-template-columns:72px minmax(0,1fr)}}
 @media print{header.top,.noprint{display:none!important}body{background:#fff}.card{border:0;box-shadow:none}}
@@ -162,7 +177,7 @@ tbody tr:hover td{background:#FAFCFF}
 <script>
 const CFG = window.KJST_EXAM;
 const DEMO = /[?&]demo=1\b/.test(location.search);
-const PAGE_VERSION = '0.2.0';
+const PAGE_VERSION = '0.2.1';
 const S = { session:null, init:null, page:'', round:null, sheet:null };
 const STATUS_TH = { DRAFT:'ร่าง', READY:'พร้อมเผยแพร่', PUBLISHED:'เผยแพร่แล้ว', EDITING:'กำลังแก้ไข', CLOSED:'ปิดรอบ' };
 const PART_TH = { SCHEDULE:'ตารางสอบ', SEATS:'ที่นั่งสอบ', PROCTORS:'กรรมการกำกับห้องสอบ' };
@@ -246,6 +261,7 @@ const PAGES = [
   { id:'rounds',  label:'รอบสอบ', show:isStaff, render:pRounds },
   { id:'duties',  label:'หน้าที่คุมสอบของฉัน', show:()=>true, render:pDuties },
   { id:'schedule',label:'ตารางสอบ', show:()=>true, render:pSchedule },
+  { id:'seats',   label:'ที่นั่งสอบ', show:()=>true, render:()=>pSeats() },
   { id:'stats',   label:'สถิติการคุมสอบ', show:()=>true, render:pStats },
   { id:'swap',    label:'ขอสลับ/คุมสอบแทน', show:()=>true, render:pSwap },
   { id:'proctors',label:'ข้อมูลกรรมการ', show:isStaff, render:pProctors },
@@ -284,7 +300,8 @@ async function pDuties(){
               : `<div class="room">ห้องสอบที่ ${esc(x.roomNo)} · ${esc(x.roomName)} ${x.n?`<span class="pill p-navy">กรรมการคนที่ ${esc(x.n)}</span>`:''}</div>
                  <div class="small muted">${x.zone?esc(x.zone)+' · ':''}${x.start?'เวลา '+esc(x.start)+'–'+esc(x.end)+' น.':'ทั้งวัน'}</div>`}
             ${x.partners.length?`<div class="small" style="margin-top:2px">${x.role==='สำรอง'?'สำรองร่วมกับ':'คุมร่วมกับ'}: ${x.partners.map(esc).join(', ')}</div>`:''}
-            ${x.date>=today?`<div class="noprint" style="margin-top:6px"><a class="btn sm" target="_blank" rel="noopener" href="${gcalLink(r,x)}">＋ Google Calendar</a></div>`:''}
+            <div class="noprint row" style="margin-top:6px">${x.role!=='สำรอง'?`<button class="btn sm" onclick="seatGo('${esc(r.roundId)}','${esc(x.date)}','${esc(x.roomNo)}')">ดูผังที่นั่งห้องนี้</button>`:''}
+              ${x.date>=today?`<a class="btn sm" target="_blank" rel="noopener" href="${gcalLink(r,x)}">＋ Google Calendar</a>`:''}</div>
           </div></div>`; }).join('')}
     </div>`).join('') : '<div class="card" style="margin-top:14px"><div class="empty">ยังไม่มีหน้าที่กรรมการกำกับห้องสอบที่เผยแพร่</div></div>');
 }
@@ -321,6 +338,75 @@ async function pStats(){
       ${d.rounds.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.rooms}</td><td>${r.resv}</td><td><b>${r.load}</b></td><td>${r.avg}</td>
       <td><div style="height:8px;background:var(--navy);border-radius:4px;width:${r.load/mx*100}%"></div><div style="height:8px;background:var(--gold);border-radius:4px;width:${r.avg/mx*100}%;margin-top:3px"></div></td></tr>`).join('')}
       </tbody></table></div><div class="xs muted" style="margin-top:8px"><span style="color:var(--navy)">■</span> ภาระของฉัน · <span style="color:var(--gold)">■</span> เฉลี่ยของรอบ</div>` : '<div class="empty">ยังไม่มีสถิติ</div>'}</div>`;
+}
+
+/* ----- ที่นั่งสอบ (เผยแพร่แล้ว) ----- */
+const LVC = { 'ม.1':'#2563EB','ม.2':'#059669','ม.3':'#D97706','ม.4':'#7C3AED','ม.5':'#0891B2','ม.6':'#DC2626' };
+const SE = { idx:null, mode:'room', day:'', lay:'', room:'', cls:'', preset:null };
+function seatGo(roundId, date, roomNo){ SE.preset = { roundId, date, roomNo }; SE.mode='room'; go('seats'); }
+const slotTxt = sl => sl.map(x=>`${esc(x.start)}–${esc(x.end)} ${x.subjects.map(j=>esc(j.code)).join(', ')}`).join(' · ');
+async function pSeats(roundId){
+  const pre = SE.preset; SE.preset = null;
+  const d = await run(api('seatIndex', { roundId: roundId || (pre && pre.roundId) || (SE.idx && SE.idx.roundId) || '' })); if(!d) return;
+  SE.idx = d;
+  if(!d.rounds.length){ $('page').innerHTML = ptitle('ที่นั่งสอบ')+'<div class="card"><div class="empty">ยังไม่มีรอบที่เผยแพร่ที่นั่งสอบ</div></div>'; return; }
+  if(pre && pre.date){ SE.day = pre.date; const L = (d.days.find(x=>x.date===pre.date)||{layouts:[]}).layouts.find(l=>l.rooms.some(r=>r.no===pre.roomNo)); SE.lay = L?L.key:''; SE.room = pre.roomNo; }
+  if(!d.days.some(x=>x.date===SE.day)){ const t=todayIso(); SE.day = (d.days.find(x=>x.date>=t)||d.days[0]).date; SE.lay=''; SE.room=''; }
+  if(!d.classes.some(c=>c.cls===SE.cls)) SE.cls = '';
+  $('page').innerHTML = ptitle('ที่นั่งสอบ', 'ฉบับที่ '+esc(d.version)+' · เผยแพร่ '+esc(d.at)+' · ข้อมูลรายบุคคลของนักเรียน ใช้เพื่อการจัดสอบเท่านั้น',
+      `<select style="width:auto" onchange="SE.day='';pSeats(this.value)">${d.rounds.map(r=>`<option value="${esc(r.roundId)}" ${r.roundId===d.roundId?'selected':''}>${esc(r.name)}</option>`).join('')}</select>
+       <button class="btn sm" onclick="print()">พิมพ์</button>`) +
+    `<div class="tabs noprint"><button class="${SE.mode==='room'?'on':''}" onclick="SE.mode='room';seatRender()">ผังห้องสอบ</button><button class="${SE.mode==='class'?'on':''}" onclick="SE.mode='class';seatRender()">เลขที่นั่งตามห้องเรียน</button></div>
+     <div id="seatBox"></div>`;
+  seatRender();
+}
+function seatRender(){
+  document.querySelectorAll('#page .tabs button').forEach((b,i)=>b.classList.toggle('on', (i===0)===(SE.mode==='room')));
+  return SE.mode==='room' ? seatRoomUI() : seatClassUI();
+}
+function seatRoomUI(){
+  const d = SE.idx, day = d.days.find(x=>x.date===SE.day);
+  if(!day.layouts.some(l=>l.key===SE.lay)){ SE.lay = day.layouts[0].key; SE.room=''; }
+  const L = day.layouts.find(l=>l.key===SE.lay);
+  $('seatBox').innerHTML = `<div class="card noprint">
+      <div class="xs muted">วันสอบ</div><div class="chips" style="margin:4px 0 12px">${d.days.map(x=>`<button class="chip ${x.date===SE.day?'on':''}" onclick="SE.day='${x.date}';SE.lay='';SE.room='';seatRoomUI()">${thDate(x.date)}</button>`).join('')}</div>
+      <div class="xs muted">ช่วงสอบ (ผังที่นั่ง)</div><div class="chips" style="margin:4px 0 12px">${day.layouts.map(l=>`<button class="chip ${l.key===SE.lay?'on':''}" onclick="SE.lay='${esc(l.key)}';SE.room='';seatRoomUI()"><b>${slotTxt(l.slots)}</b><div class="xs muted">${esc(l.key)} · ${l.rooms.length} ห้อง</div></button>`).join('')}</div>
+      <div class="xs muted">ห้องสอบ</div><div class="rooms" style="margin-top:4px">${L.rooms.map(r=>`<button class="rbtn ${r.no===SE.room?'on':''}" onclick="SE.room='${esc(r.no)}';seatRoomUI()"><b>${esc(r.no)}</b> · ${esc(r.name)}<div class="xs muted">${r.n} คน · ${r.levels.map(esc).join(' ')}</div></button>`).join('')}</div>
+    </div><div id="roomChart" style="margin-top:14px">${SE.room?'<div class="empty">กำลังโหลด…</div>':'<div class="empty noprint">เลือกห้องสอบเพื่อดูผังที่นั่ง</div>'}</div>`;
+  if(SE.room) loadRoomChart();
+}
+async function loadRoomChart(){
+  const r = await run(api('seatRoom', { roundId:SE.idx.roundId, layout:SE.lay, roomNo:SE.room, date:SE.day })); if(!r){ $('roomChart').innerHTML=''; return; }
+  const at = {}; r.seats.forEach(s=>{ at[s.row+'|'+s.pos]=s; });
+  const lv = [...new Set(r.seats.map(s=>s.level))].sort();
+  const slots = r.slots.filter(x=>x.date===r.date);
+  $('roomChart').innerHTML = `<div class="card">
+    <div class="row" style="justify-content:space-between;align-items:flex-end"><div><h2 style="margin:0">ห้องสอบที่ ${esc(r.room.no)} · ${esc(r.room.name)}</h2>
+      <div class="small muted">${thDate(r.date,true)} · ${slots.map(x=>esc(x.start)+'–'+esc(x.end)).join(', ')} น.${r.room.zone?' · '+esc(r.room.zone):''} · ${r.seats.length} คน</div>
+      <div class="small">${r.proctors.length?'กรรมการ: '+r.proctors.map(p=>(p.n?p.n+'. ':'')+esc(p.name)).join(' · '):'<span class="muted">ยังไม่เผยแพร่กรรมการ</span>'}</div></div>
+      <div class="xs">${lv.map(l=>`<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${LVC[l]||'#64748B'}"></span> ${esc(l)} ${r.seats.filter(s=>s.level===l).length}`).join(' &nbsp; ')}</div></div>
+    <div class="board" style="margin-top:12px">หน้าห้อง (กระดาน / โต๊ะกรรมการ)</div>
+    <div class="chart">${r.room.cols.map((n,ci)=>`<div class="ccol"><div class="h">แถว ${ci+1}</div>${Array.from({length:n},(_,ti)=>{ const s=at[(ci+1)+'|'+(ti+1)];
+      return s?`<div class="seat" style="--c:${LVC[s.level]||'#64748B'}"><div class="q">${esc(s.seat.split('-').pop())}</div><div class="nm">${esc(s.name||s.id)}</div><div class="muted">${esc(s.cls)} เลขที่ ${esc(s.no)} · ${esc(s.id)}</div></div>`
+        :`<div class="seat empty">ว่าง</div>`; }).join('')}</div>`).join('')}</div>
+    <div class="xs muted" style="margin-top:8px">ตัวเลขใหญ่ = ลำดับที่นั่ง (เลขที่นั่งเต็ม เช่น ${esc((r.seats[0]||{}).seat||'')}) · แถวนับจากซ้ายไปขวาเมื่อมองจากหน้าห้อง</div></div>`;
+}
+function seatClassUI(){
+  const d = SE.idx;
+  const lvs = [...new Set(d.classes.map(c=>c.level))];
+  $('seatBox').innerHTML = `<div class="card noprint"><div class="xs muted">ห้องเรียน</div>
+    ${lvs.map(l=>`<div class="chips" style="margin:6px 0">${d.classes.filter(c=>c.level===l).map(c=>`<button class="chip ${c.cls===SE.cls?'on':''}" onclick="SE.cls='${esc(c.cls)}';seatClassUI()">${esc(c.cls)}</button>`).join('')}</div>`).join('')}</div>
+    <div id="clsBox" style="margin-top:14px">${SE.cls?'<div class="empty">กำลังโหลด…</div>':'<div class="empty noprint">เลือกห้องเรียนเพื่อดูเลขที่นั่งสอบของนักเรียนทั้งห้อง</div>'}</div>`;
+  if(SE.cls) loadClassSeats();
+}
+async function loadClassSeats(){
+  const c = await run(api('seatClass', { roundId:SE.idx.roundId, cls:SE.cls })); if(!c){ $('clsBox').innerHTML=''; return; }
+  const head = L => L.slots.map(x=>thDate(x.date)+' '+esc(x.start)).filter((v,i,a)=>a.indexOf(v)===i).join('<br>');
+  $('clsBox').innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">เลขที่นั่งสอบ ห้อง ${esc(c.cls)}</h2><span class="small muted">${esc(SE.idx.name)} · ${c.students.length} คน</span></div>
+    <div class="small muted" style="margin:4px 0 10px">${c.layouts.map((L,i)=>`<b>ผัง ${i+1}</b>: ${L.slots.map(x=>thDate(x.date)+' '+esc(x.start)+' ('+x.subjects.map(j=>esc(j.code)).join(', ')+')').join(' · ')}`).join('<br>')}</div>
+    <div class="tbl" style="max-height:none"><table><thead><tr><th>เลขที่</th><th>เลขประจำตัว</th><th>ชื่อ-สกุล</th>${c.layouts.map((L,i)=>`<th>ผัง ${i+1}<div class="xs" style="font-weight:400">${head(L)}</div></th>`).join('')}</tr></thead><tbody>
+    ${c.students.map(s=>`<tr><td>${esc(s.no)}</td><td>${esc(s.id)}</td><td>${esc(s.name)}</td>${c.layouts.map(L=>{ const x=s.seats[L.key]; return `<td>${x?`<b>${esc(x.seat)}</b><div class="xs muted">${esc(x.zone)}</div>`:'<span class="muted">–</span>'}</td>`; }).join('')}</tr>`).join('')}
+    </tbody></table></div></div>`;
 }
 
 /* ----- ขอสลับ ----- */

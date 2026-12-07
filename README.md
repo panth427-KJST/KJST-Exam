@@ -87,6 +87,7 @@ Google Sheets + Apps Script (bound กับไฟล์ KJST-Exam-Master) · �
 | `src/WebAuth.js` | เข้าสู่ระบบ 2 ทาง (Google @kjst.ac.th / รหัสครู+รหัสผ่าน) ตรวจกับชีต Users ของ **KJST e-Score System** แบบอ่านอย่างเดียว · PBKDF2 สูตรเดียวกับ e-Score · session ใน CacheService 6 ชม. · ผิด 5 ครั้งล็อก 15 นาที |
 | `src/Api.js` | `doPost` JSON API + ตารางสิทธิ์ของแต่ละ action |
 | `src/WebActions.js` | งานของแต่ละหน้า (ครู / งานวัดผล / แอดมิน) — เรียกฟังก์ชันเดิมของเมนู |
+| `src/WebSeats.js` | หน้า **ที่นั่งสอบ** (ครูทุกคน · v0.2.1): ผังห้องสอบรายห้อง + กรรมการของวันนั้น และเลขที่นั่งตามห้องเรียน — อ่านจาก Pub_Seats ที่เผยแพร่แล้ว ชื่อจาก Examinees ของรอบ |
 | `web/index.html` | หน้าเว็บหลัก · `web/config.js` ตั้งค่า API_URL · `web/demo.js` ข้อมูลตัวอย่างสำหรับ `?demo=1` |
 | `web/seats.html` | ผังที่นั่งสอบ — สร้างจาก `src/SeatViewerPage.html` ด้วย `python tools/build-seats.py` (แก้หน้าตาที่ไฟล์ต้นฉบับ) |
 

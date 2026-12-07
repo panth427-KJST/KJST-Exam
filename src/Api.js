@@ -95,6 +95,9 @@ const WEB_ACTIONS = {
   myDuties:    { fn: u => webMyDuties_(u) },
   myStats:     { fn: u => webMyStats_(u) },
   schedule:    { fn: (u, p) => webSchedule_(p.roundId) },
+  seatIndex:   { fn: (u, p) => webSeatIndex_(String(p.roundId || '')) },
+  seatRoom:    { fn: (u, p) => webSeatRoom_(String(p.roundId || ''), String(p.layout || ''), String(p.roomNo || ''), String(p.date || '')) },
+  seatClass:   { fn: (u, p) => webSeatClass_(String(p.roundId || ''), String(p.cls || '')) },
 
   // งานวัดผล + แอดมิน
   rounds:        { roles: WEB_STAFF, fn: () => webRounds_() },

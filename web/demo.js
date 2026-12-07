@@ -40,6 +40,23 @@
     myStats: () => ({ total: 2.5, avgTotal: 2.31, rounds: [
       { roundId: mid.roundId, name: mid.name, at: plus(-40), avg: 2.31, people: 96, rooms: 2, resv: 1, load: 2.5 }] }),
     schedule: () => ({ rounds: [{ roundId: round.roundId, name: round.name, version: 1 }], roundId: round.roundId, items: sched }),
+    seatIndex: () => {
+      const day = plus(5);
+      return { rounds: [{ roundId: round.roundId, name: round.name, version: 1, at: plus(-2) + ' 15:35' }], roundId: round.roundId, name: round.name, version: 1, at: plus(-2) + ' 15:35',
+        days: [day, plus(6)].map(dd => ({ date: dd, layouts: [{ key: 'ทั้งระดับ ม.4,ม.5', slots: [{ start: '08:30', end: '09:30', subjects: [{ code: 'ค32102', name: 'คณิตศาสตร์ 4' }, { code: 'ค32202', name: 'คณิตศาสตร์เพิ่มเติม 4' }] }, { start: '10:00', end: '11:30', subjects: [{ code: 'ว32102', name: 'ฟิสิกส์ 2' }] }],
+          rooms: [1, 2, 3, 4].map(i => ({ no: '0' + i, name: 'ม.4/' + i, zone: 'อาคาร 2', n: 30, levels: ['ม.4', 'ม.5'] })) }] })),
+        classes: ['ม.4/1', 'ม.4/2', 'ม.5/1', 'ม.5/2'].map(c => ({ cls: c, level: c.slice(0, 3) })) };
+    },
+    seatRoom: p => {
+      const S = window.DEMO_SEATS();
+      const seats = S.seats.filter(x => x[8] === p.roomNo).map(x => ({ id: x[1], name: x[2], level: x[3], cls: x[4], no: x[5], row: x[9], pos: x[10], seat: x[12], subjects: ['ค32102'] }));
+      seats.pop(); seats.pop();
+      return { roundId: round.roundId, layout: p.layout, date: p.date, slots: [{ date: p.date, start: '08:30', end: '09:30' }, { date: p.date, start: '10:00', end: '11:30' }],
+        room: { no: p.roomNo, name: 'ม.4/' + Number(p.roomNo), zone: 'อาคาร 2', cols: [6, 6, 6, 6, 6] }, seats, proctors: [{ n: 1, name: 'ครูตัวอย่าง ใจดี' }, { n: 2, name: 'ครูตัวอย่าง สมใจ' }] };
+    },
+    seatClass: p => ({ roundId: round.roundId, cls: p.cls, layouts: [{ key: 'A', slots: [{ date: plus(5), start: '08:30', end: '09:30', subjects: [{ code: 'ค32102' }] }] }, { key: 'B', slots: [{ date: plus(6), start: '08:30', end: '09:30', subjects: [{ code: 'ว32102' }] }] }],
+      students: Array.from({ length: 12 }, (_, i) => ({ id: '0' + (7100 + i), no: i + 1, name: 'นักเรียนตัวอย่าง คนที่ ' + (i + 1),
+        seats: { A: { seat: '0' + (1 + (i % 4)) + '-ม.4/' + (1 + (i % 4)) + '-' + String(i + 1).padStart(2, '0'), zone: 'อาคาร 2' }, B: { seat: '1' + (i % 4) + '-ม.5/' + (1 + (i % 3)) + '-' + String(i + 3).padStart(2, '0'), zone: 'อาคาร 3' } } })) }),
     rounds: () => [ext, round, mid],
     round: p => {
       const r = [ext, round, mid].find(x => x.roundId === p.roundId) || round;
