@@ -124,7 +124,7 @@ function prContext_(roundId, ss) {
   const unavailable = {};
   readTable_(ss.getSheetByName('Unavailable')).forEach(u => {
     const id = String(u['teacherId']).trim();
-    const d = String(u['วันที่'] || '').trim() || '*';
+    const d = (u['วันที่'] instanceof Date ? Utilities.formatDate(u['วันที่'], 'Asia/Bangkok', 'yyyy-MM-dd') : String(u['วันที่'] || '').trim().slice(0, 10)) || '*';
     (unavailable[id] = unavailable[id] || {})[d] = String(u['เหตุผล'] || 'ไม่ว่าง');
   });
 

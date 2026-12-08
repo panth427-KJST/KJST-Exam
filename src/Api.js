@@ -128,6 +128,9 @@ const WEB_ACTIONS = {
   seatViewer:    { roles: WEB_STAFF, fn: (u, p) => JSON.parse(getSeatViewerData(String(p.roundId || ''))) },
   proctorPool:   { roles: WEB_STAFF, fn: () => webMasterSheet_('ProctorPool') },
   proctorStats:  { roles: WEB_STAFF, fn: () => webMasterSheet_('ProctorStats') },
+  unavList:      { roles: WEB_STAFF, fn: (u, p) => webUnavList_(String(p.roundId || '')) },
+  unavAdd:       { roles: WEB_STAFF, fn: (u, p) => webUnavAdd_(p) },
+  unavDelete:    { roles: WEB_STAFF, fn: (u, p) => webUnavDelete_(p) },
   printData:     { roles: WEB_STAFF, fn: (u, p) => webPrintData_(String(p.roundId || '')) },
   reqTeachers:   { roles: WEB_STAFF, fn: (u, p) => reqTeachersWeb_(String(p.roundId || '')) },
 

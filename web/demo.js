@@ -37,6 +37,7 @@
   /* คำขอตัวอย่าง */
   const DT = ['ครูตัวอย่าง มานี', 'ครูตัวอย่าง ปิติ', 'ครูตัวอย่าง ชูใจ', 'ครูตัวอย่าง วีระ', 'ครูตัวอย่าง สมศรี', 'ครูตัวอย่าง มานะ', 'ครูตัวอย่าง ดวงใจ', 'ครูตัวอย่าง สุดา']
     .map((name, k) => ({ id: 'T' + (110 + k), name, group: ['ภาษาไทย', 'คณิตศาสตร์', 'สังคมศึกษา ศาสนาและวัฒนธรรม', 'ศิลปะ', 'ภาษาต่างประเทศ', 'วิทยาศาสตร์และเทคโนโลยี', 'การงานอาชีพ', 'สุขศึกษาและพลศึกษา'][k], type: k === 3 ? 'พนักงานราชการ' : 'ข้าราชการครู' }));
+  const UNAV = [{ teacherId: 'T113', date: '', reason: 'ลาคลอด', conflict: [] }, { teacherId: 'T111', date: plus(6), reason: 'ไปราชการ อบรมครูแกนนำ', conflict: [plus(6) + ' ห้อง 07'] }];
   const REQS = [
     { id: 'EX69-0001', roundId: round.roundId, roundName: round.name, type: 'official', typeLabel: 'ไปราชการ', teacherId: 'T114', teacher: 'ครูตัวอย่าง สมศรี', dept: 'ภาษาต่างประเทศ', arrangedBy: '',
       reason: 'นำนักเรียนแข่งขันทักษะภาษาอังกฤษระดับเขต', status: 'open', statusLabel: 'รอรับทราบ', createdAt: plus(-1) + ' 15:02', history: [{ at: plus(-1) + ' 15:02', by: 'ครูตัวอย่าง สมศรี', act: 'สร้างคำขอ', note: '' }],
@@ -175,6 +176,11 @@
       times: { [plus(6)]: '08:30–15:30', [plus(7)]: '08:30–12:00' },
       signers: { head: { name: 'นายคเชนทร์ สายเส็น', title: 'หัวหน้างานวัดผลและประเมินผล' }, deputy: { name: 'นางอรสา พรมโยชน์', title: 'รองผู้อำนวยการกลุ่มบริหารงานวิชาการ' },
         director: { name: 'นายบรรชา ช่อสุวรรณ', title: 'ผู้อำนวยการโรงเรียนกาญจนาภิเษกวิทยาลัย สุราษฎร์ธานี' } } }),
+    unavList: p => ({ roundId: p.roundId, roundName: round.name, status: 'PUBLISHED', proctorsPublished: p.roundId === mid.roundId, days: [plus(5), plus(6), plus(9)],
+      teachers: DT.concat([{ id: 'T100', name: 'ครูตัวอย่าง ใจดี', group: 'วิทยาศาสตร์และเทคโนโลยี' }]).sort((a, b) => a.name.localeCompare(b.name, 'th')),
+      rows: UNAV.map(u => Object.assign({ name: (DT.find(t => t.id === u.teacherId) || { name: 'ครูตัวอย่าง ใจดี' }).name }, u)) }),
+    unavAdd: p => { let n = 0; (p.dates.length ? p.dates : ['']).forEach(d => p.teacherIds.forEach(id => { if (!UNAV.some(u => u.teacherId === id && u.date === d)) { UNAV.push({ teacherId: id, date: d, reason: p.reason, conflict: [] }); n++; } })); return { added: n }; },
+    unavDelete: p => { const k = p.items[0]; const i = UNAV.findIndex(u => u.teacherId === k.teacherId && u.date === k.date); if (i >= 0) UNAV.splice(i, 1); return { deleted: i >= 0 ? 1 : 0 }; },
     unlock: p => ({ message: 'ปลดล็อกรอบ ' + p.roundId + ' แล้ว (ตัวอย่าง)' }),
     adminTask: p => ({ message: 'งาน ' + p.task + ' เสร็จแล้ว (ตัวอย่าง)' }),
     proctorPool: () => table(['teacherId', 'ชื่อ-สกุล', 'กลุ่มสาระ', 'email', 'ประเภท', 'คุมสอบได้', 'เหตุยกเว้น', 'น้ำหนักภาระ (%)'],

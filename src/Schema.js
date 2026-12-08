@@ -235,7 +235,7 @@ const ROUND_TAIL_SHEETS = {
   },
   Unavailable: {
     headers: ['teacherId', 'ชื่อ-สกุล', 'วันที่', 'sessionId', 'เหตุผล'],
-    text: ['teacherId', 'sessionId'],
+    text: ['teacherId', 'วันที่', 'sessionId'],   // วันที่ yyyy-MM-dd · เว้นว่าง = ไม่ว่างทั้งรอบ
     widths: { 'ชื่อ-สกุล': 220, 'เหตุผล': 260 },
   },
   ProctorAssign: {

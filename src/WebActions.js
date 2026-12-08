@@ -332,3 +332,96 @@ function webAdminTask_(task) {
   if (out) msgs.unshift(String(out));
   return { message: msgs.join('\n\n') || 'เสร็จแล้ว' };
 }
+
+/* ======================= วันไม่ว่างของกรรมการ (ชีต Unavailable ของรอบ) ======================= */
+/** ชีต Unavailable ของรอบ (สร้างหัวคอลัมน์ให้ถ้ายังไม่มี) */
+function webUnavSheet_(roundId) {
+  const round = pubRound_(roundId);
+  if (!round['fileId']) throw webErr_('INPUT', 'รอบ ' + roundId + ' ยังไม่มีไฟล์รอบสอบ');
+  const ss = SpreadsheetApp.openById(String(round['fileId']));
+  let sh = ss.getSheetByName('Unavailable');
+  if (!sh) {
+    sh = ss.insertSheet('Unavailable');
+    sh.getRange(1, 1, 1, ROUND_TAIL_SHEETS.Unavailable.headers.length).setValues([ROUND_TAIL_SHEETS.Unavailable.headers]);
+  }
+  return { round: round, ss: ss, sh: sh };
+}
+
+/** รายการวันไม่ว่าง + วันสอบ + รายชื่อครู + หน้าที่ที่ชนกับวันไม่ว่าง */
+function webUnavList_(roundId) {
+  const U = webUnavSheet_(roundId);
+  const days = {};
+  const sch = U.ss.getSheetByName('Schedule');
+  if (sch) readTable_(sch).forEach(r => { if (r['ประเภท'] === 'สอบ' && r['วันที่']) days[webPlain_(r['วันที่']).slice(0, 10)] = 1; });
+  // หน้าที่ที่จัดแล้ว: id → {date: 'ห้อง 03' | 'สำรอง'}
+  const duty = {};
+  const pa = U.ss.getSheetByName('ProctorAssign');
+  if (pa) readTable_(pa).forEach(r => {
+    const d = webPlain_(r['วันที่']).slice(0, 10);
+    if (!d) return;
+    const what = String(r['หน้าที่']) === 'สำรอง' ? 'สำรอง' : 'ห้อง ' + String(r['ห้องสอบที่'] || '');
+    [1, 2].forEach(n => { const id = String(r['teacherId ' + n] || '').trim(); if (id) (duty[id] = duty[id] || {})[d] = what; });
+  });
+  const teachers = readTable_(getMaster_().getSheetByName('ProctorPool'))
+    .filter(r => r['teacherId'] && bool_(r['คุมสอบได้']))
+    .map(r => ({ id: String(r['teacherId']).trim(), name: String(r['ชื่อ-สกุล'] || ''), group: String(r['กลุ่มสาระ'] || '') }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'th'));
+  const rows = readTable_(U.sh).filter(r => String(r['teacherId'] || '').trim()).map(r => {
+    const id = String(r['teacherId']).trim(), d = webPlain_(r['วันที่']).slice(0, 10);
+    const hit = duty[id] ? (d ? (duty[id][d] ? [d + ' ' + duty[id][d]] : []) : Object.keys(duty[id]).sort().map(x => x + ' ' + duty[id][x])) : [];
+    return { teacherId: id, name: String(r['ชื่อ-สกุล'] || ''), date: d, reason: String(r['เหตุผล'] || ''), conflict: hit };
+  }).sort((a, b) => (a.date || '0').localeCompare(b.date || '0') || a.name.localeCompare(b.name, 'th'));
+  return { roundId: roundId, roundName: String(U.round['ชื่อรอบ'] || ''), status: String(U.round['สถานะ'] || ''),
+    proctorsPublished: !!pubMeta_(roundId, 'PROCTORS'), days: Object.keys(days).sort(), teachers: teachers, rows: rows };
+}
+
+/** เพิ่มวันไม่ว่าง: dates ว่าง = ไม่ว่างทุกวันของรอบ */
+function webUnavAdd_(p) {
+  const roundId = String(p.roundId || ''), ids = [].concat(p.teacherIds || p.teacherId || []).map(String).filter(Boolean);
+  const dates = [].concat(p.dates || []).map(String).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x));
+  const reason = String(p.reason || '').trim();
+  if (!ids.length) throw webErr_('INPUT', 'กรุณาเลือกครู');
+  if (!reason) throw webErr_('INPUT', 'กรุณาระบุเหตุผล');
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) throw webErr_('LOCKED', 'ระบบกำลังบันทึก กรุณาลองใหม่');
+  try {
+    const U = webUnavSheet_(roundId);
+    const names = {};
+    readTable_(getMaster_().getSheetByName('ProctorPool')).forEach(r => { names[String(r['teacherId']).trim()] = String(r['ชื่อ-สกุล'] || ''); });
+    const have = {};
+    readTable_(U.sh).forEach(r => { have[String(r['teacherId']).trim() + '|' + webPlain_(r['วันที่']).slice(0, 10)] = 1; });
+    const H = U.sh.getRange(1, 1, 1, U.sh.getLastColumn()).getValues()[0].map(h => String(h).trim());
+    const out = [];
+    ids.forEach(id => {
+      if (!names[id]) throw webErr_('NOTFOUND', 'ไม่พบ ' + id + ' ใน ProctorPool');
+      (dates.length ? dates : ['']).forEach(d => {
+        if (have[id + '|' + d] || have[id + '|']) return;   // ซ้ำ หรือไม่ว่างทั้งรอบอยู่แล้ว
+        have[id + '|' + d] = 1;
+        out.push(H.map(h => ({ teacherId: id, 'ชื่อ-สกุล': names[id], 'วันที่': d, sessionId: d ? 'DAY' : '', 'เหตุผล': reason })[h] || ''));
+      });
+    });
+    if (out.length) {
+      const r0 = U.sh.getLastRow() + 1;
+      U.sh.getRange(r0, 1, out.length, H.length).setNumberFormat('@').setValues(out);
+    }
+    logAction_(roundId, 'UNAV_ADD', ids.join(',') + ' · ' + (dates.length ? dates.join(',') : 'ทุกวัน') + ' · ' + reason + ' (' + out.length + ' แถว)');
+    return { added: out.length };
+  } finally { lock.releaseLock(); }
+}
+
+/** ลบวันไม่ว่าง: items = [{teacherId, date}] (date ว่าง = แถวไม่ว่างทั้งรอบ) */
+function webUnavDelete_(p) {
+  const roundId = String(p.roundId || ''), items = [].concat(p.items || []);
+  if (!items.length) throw webErr_('INPUT', 'ไม่ได้เลือกรายการ');
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) throw webErr_('LOCKED', 'ระบบกำลังบันทึก กรุณาลองใหม่');
+  try {
+    const U = webUnavSheet_(roundId);
+    const del = {};
+    items.forEach(x => { del[String(x.teacherId).trim() + '|' + String(x.date || '')] = 1; });
+    const rows = readTable_(U.sh).filter(r => del[String(r['teacherId']).trim() + '|' + webPlain_(r['วันที่']).slice(0, 10)]).map(r => r._row);
+    rows.sort((a, b) => b - a).forEach(n => U.sh.deleteRow(n));
+    logAction_(roundId, 'UNAV_DELETE', items.map(x => x.teacherId + '@' + (x.date || 'ทุกวัน')).join(', '));
+    return { deleted: rows.length };
+  } finally { lock.releaseLock(); }
+}

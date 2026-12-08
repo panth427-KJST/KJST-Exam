@@ -222,7 +222,7 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:.92rem;color:var(--
 <script>
 const CFG = window.KJST_EXAM;
 const DEMO = /[?&]demo=1\b/.test(location.search);
-const PAGE_VERSION = '0.5.0';
+const PAGE_VERSION = '0.5.1';
 const S = { session:null, init:null, page:'', rid:'', round:null };
 const STATUS_TH = { DRAFT:'ร่าง', READY:'พร้อมเผยแพร่', PUBLISHED:'เผยแพร่แล้ว', EDITING:'กำลังแก้ไข', CLOSED:'ปิดรอบ' };
 const PART_TH = { SCHEDULE:'ตารางสอบ', SEATS:'ที่นั่งสอบ', PROCTORS:'ตารางคุมสอบ' };
@@ -341,7 +341,7 @@ const PAGES = [
   { id:'board',    grp:'t', label:'📊 คุมสอบทั้งโรงเรียน',    show:()=>true, render:pBoard },
   { id:'print',    grp:'t', label:'🖨 พิมพ์เอกสาร',          show:()=>true, render:pPrint },
   { id:'rounds',   grp:'s', label:'⚙ จัดสอบ',              show:isStaff, render:pRounds },
-  { id:'proctors', grp:'s', label:'👥 ข้อมูลกรรมการ',        show:isStaff, render:pProctors },
+  { id:'proctors', grp:'s', label:'👥 กรรมการ · วันไม่ว่าง',        show:isStaff, render:pProctors },
   { id:'admin',    grp:'s', label:'🛠 ดูแลระบบ',            show:isAdmin, render:pAdmin },
 ];
 function go(id, arg){
@@ -881,8 +881,66 @@ function unlockRound(){ modal(`<h2>ปลดล็อกรอบ ${esc(S.round)
 async function doUnlock(){ const r = await run(api('unlock', { roundId:S.round })); if(!r) return; closeModal(); toast(r.message); openRound(S.round); }
 async function pProctors(tab){
   tab = tab || 'proctorPool';
-  $('page').innerHTML = frame('ข้อมูลกรรมการกำกับห้องสอบ', { round:false, body:`<div class="row" style="gap:6px"><button class="sel${tab==='proctorPool'?' on':''}" onclick="pProctors('proctorPool')">ProctorPool · ผู้คุมสอบได้</button><button class="sel${tab==='proctorStats'?' on':''}" onclick="pProctors('proctorStats')">ProctorStats · สถิติภาระรายรอบ</button></div><div id="pBox"><div class="empty">กำลังโหลด…</div></div>` });
+  const tabs = [['proctorPool','ProctorPool · ผู้คุมสอบได้'],['unav','📅 วันไม่ว่าง'],['proctorStats','ProctorStats · สถิติภาระรายรอบ']];
+  $('page').innerHTML = frame('ข้อมูลกรรมการกำกับห้องสอบ', { round:false, body:`<div class="row" style="gap:6px">${tabs.map(t=>`<button class="sel${tab===t[0]?' on':''}" onclick="pProctors('${t[0]}')">${t[1]}</button>`).join('')}</div><div id="pBox" style="margin-top:10px"><div class="empty">กำลังโหลด…</div></div>` });
+  if(tab==='unav') return unavLoad();
   const t = await run(api(tab)); if(t && $('pBox')) $('pBox').innerHTML = tableHtml(t, 'tPool');
+}
+
+/* ---------- วันไม่ว่างของกรรมการ (งานวัดผล/แอดมิน) ---------- */
+const UV = { rounds:null, rid:'', d:null, pick:{}, q:'', tid:'', reason:'' };
+async function unavLoad(rid){
+  if(!UV.rounds){ UV.rounds = await run(api('rounds')); if(!UV.rounds) return; }
+  UV.rid = rid || UV.rid || (UV.rounds.find(r=>r.roundId===S.rid) || UV.rounds.find(r=>r.status!=='ARCHIVED') || UV.rounds[0] || {}).roundId || '';
+  if(!UV.rid){ $('pBox').innerHTML = '<div class="empty">ยังไม่มีรอบสอบ</div>'; return; }
+  const d = await run(api('unavList', { roundId:UV.rid })); if(!d || !$('pBox')) return;
+  UV.d = d; UV.pick = {}; unavDraw();
+}
+function unavDraw(){
+  const d = UV.d, inPub = d.proctorsPublished;
+  const tOpts = d.teachers.filter(t=>!UV.q || (t.name+' '+t.id+' '+t.group).toLowerCase().includes(UV.q.toLowerCase()));
+  const conflicts = d.rows.filter(r=>r.conflict.length).length;
+  const day = x => x ? dS(x) : '<b>ทุกวันในรอบ</b>';
+  $('pBox').innerHTML = `
+    <div class="row" style="gap:8px;align-items:center">
+      <select class="sel" onchange="unavLoad(this.value)">${UV.rounds.map(r=>`<option value="${esc(r.roundId)}" ${r.roundId===UV.rid?'selected':''}>${esc(r.name)} (${esc(r.roundId)})</option>`).join('')}</select>
+      ${stPill(d.status)} <span class="small muted">${d.days.length} วันสอบ · ไม่ว่าง ${d.rows.length} รายการ</span></div>
+    <div class="msg ${inPub?'warn':'info'}" style="margin-top:10px">${inPub
+      ? 'รอบนี้เผยแพร่ตารางคุมสอบแล้ว — วันไม่ว่างที่เพิ่มตอนนี้มีผลกับรายชื่อผู้คุมแทนในระบบคำขอทันที แต่<b>ไม่เปลี่ยนตารางที่เผยแพร่</b> ถ้าครูมีหน้าที่ชนวันไม่ว่าง ให้สร้างคำขอคุมสอบแทนให้ครู (📝 คำขอคุมสอบแทน → สร้างคำขอแทนครู)'
+      : 'บันทึกวันไม่ว่างก่อนสั่งจัดกรรมการ (⚙ จัดสอบ → จัดกรรมการกำกับห้องสอบ) ระบบจะไม่จัดครูในวันที่ไม่ว่าง · ถ้าจัดไปแล้วให้สั่งจัดใหม่'}</div>
+    <div class="card" style="margin-top:10px">
+      <div class="cap" style="margin-top:0">เพิ่มวันไม่ว่าง</div>
+      <div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap">
+        <label class="f" style="flex:1 1 220px">ค้นหาครู<input class="in" id="uvQ" value="${esc(UV.q)}" placeholder="ชื่อ รหัส หรือกลุ่มสาระ" oninput="UV.q=this.value;UV.reason=$('uvR').value;unavDraw();const e=$('uvQ');e.focus();e.setSelectionRange(e.value.length,e.value.length)"></label>
+        <label class="f" style="flex:2 1 300px">ครู (${tOpts.length})<select class="in" id="uvT" onchange="UV.tid=this.value"><option value="">— เลือกครู —</option>${tOpts.map(t=>`<option value="${esc(t.id)}" ${t.id===UV.tid?'selected':''}>${esc(t.name)} · ${esc(t.id)} · ${esc(t.group)}</option>`).join('')}</select></label>
+      </div>
+      <div class="cap">วันที่ไม่ว่าง (ไม่เลือก = ไม่ว่างทุกวันในรอบ)</div>
+      <div class="row" style="gap:6px">${d.days.length ? d.days.map(x=>`<button class="sel${UV.pick[x]?' on':''}" onclick="UV.pick['${x}']=!UV.pick['${x}'];UV.reason=$('uvR').value;unavDraw()">${UV.pick[x]?'☑':'☐'} ${dD(x)}</button>`).join('') : '<span class="small muted">ยังไม่มีวันสอบในตารางสอบของรอบนี้ — บันทึกได้เฉพาะ "ทุกวัน"</span>'}</div>
+      <div class="row" style="gap:8px;align-items:flex-end;margin-top:10px">
+        <label class="f" style="flex:1">เหตุผล<input class="in" id="uvR" value="${esc(UV.reason)}" placeholder="เช่น ไปราชการ ตามคำสั่งที่ … / ลาคลอด / ประจำห้องพยาบาล"></label>
+        <button class="btn gold" onclick="unavAdd()">＋ บันทึก</button></div>
+    </div>
+    ${conflicts?`<div class="msg warn" style="margin-top:10px">⚠ มี ${conflicts} รายการที่ครูมีหน้าที่คุมสอบชนกับวันไม่ว่าง (แถวสีแดง)</div>`:''}
+    <div class="tbl" style="margin-top:10px"><table><thead><tr><th>วันที่</th><th>ครู</th><th>เหตุผล</th><th>หน้าที่ที่ชน</th><th></th></tr></thead><tbody>
+      ${d.rows.length ? d.rows.map((r,i)=>`<tr${r.conflict.length?' style="background:#FEF2F2"':''}><td class="num">${day(r.date)}</td><td><b>${esc(r.name)}</b> <span class="xs muted">${esc(r.teacherId)}</span></td><td class="small">${esc(r.reason)}</td>
+        <td class="small">${r.conflict.length?`<span style="color:var(--red,#DC2626)">${r.conflict.map(c=>{ const [dd,...w]=c.split(' '); return dS(dd)+' '+esc(w.join(' ')); }).join('<br>')}</span>`:'<span class="muted">–</span>'}</td>
+        <td><button class="btn ghost sm" onclick="unavDel(${i})">ลบ</button></td></tr>`).join('') : '<tr><td colspan="5" class="empty">ยังไม่มีครูแจ้งไม่ว่างในรอบนี้</td></tr>'}
+    </tbody></table></div>`;
+}
+async function unavAdd(){
+  UV.reason = $('uvR').value.trim(); UV.tid = $('uvT').value;
+  if(!UV.tid){ toast('กรุณาเลือกครู', true); return; }
+  if(!UV.reason){ toast('กรุณาระบุเหตุผล', true); return; }
+  const dates = Object.keys(UV.pick).filter(k=>UV.pick[k]).sort();
+  const r = await run(api('unavAdd', { roundId:UV.rid, teacherIds:[UV.tid], dates, reason:UV.reason })); if(!r) return;
+  toast(r.added ? 'บันทึกแล้ว '+r.added+' รายการ' : 'มีข้อมูลนี้อยู่แล้ว', !r.added);
+  UV.tid=''; UV.reason=''; UV.q=''; unavLoad();
+}
+function unavDel(i){
+  const r = UV.d.rows[i];
+  modal(`<h2>ลบวันไม่ว่าง</h2><p>${esc(r.name)} · ${r.date?dS(r.date):'ทุกวันในรอบ'}<br><span class="small muted">${esc(r.reason)}</span></p>
+    <div class="mfoot"><button class="btn ghost" onclick="closeModal()">ยกเลิก</button><button class="btn red" id="uvGo">ลบ</button></div>`, true);
+  $('uvGo').onclick = async () => { closeModal(); if(await run(api('unavDelete', { roundId:UV.rid, items:[{ teacherId:r.teacherId, date:r.date }] }))){ toast('ลบแล้ว'); unavLoad(); } };
 }
 const ADMIN_TASKS = [
   ['importStaff','นำเข้ารายชื่อครูและบุคลากร → ProctorPool','ดึงจาก Staff_Master (คงค่า "คุมสอบได้" และ "เหตุยกเว้น" เดิมไว้)'],
