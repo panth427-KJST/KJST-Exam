@@ -66,7 +66,8 @@ function prContext_(roundId, ss) {
   // กรรมการสำรองต่อวัน: เว้นว่าง/0/ค่าไม่ถูกต้อง = ไม่จัดสำรอง (มีระบบขอคุมสอบแทนแล้ว)
   const reservesRaw = String(getRule('PROCTOR_RESERVES_PER_DAY') || '').trim();
   const reserves = /^\d+$/.test(reservesRaw) ? Number(reservesRaw) : 0;
-  const reserveLoad = Number(getRule('PROCTOR_RESERVE_LOAD'));
+  const loadRaw = String(getRule('PROCTOR_RESERVE_LOAD') || '').trim();
+  const reserveLoad = loadRaw !== '' && isFinite(Number(loadRaw)) ? Number(loadRaw) : 0.5;   // เว้นว่าง = 0.5
 
   // วันสอบ → ห้องสอบที่ใช้ (จากผังที่ใช้วันนั้น)
   const layoutDays = {};
