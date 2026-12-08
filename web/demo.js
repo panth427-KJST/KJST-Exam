@@ -33,6 +33,28 @@
       });
   });
 
+
+  /* คำขอตัวอย่าง */
+  const DT = ['ครูตัวอย่าง มานี', 'ครูตัวอย่าง ปิติ', 'ครูตัวอย่าง ชูใจ', 'ครูตัวอย่าง วีระ', 'ครูตัวอย่าง สมศรี', 'ครูตัวอย่าง มานะ', 'ครูตัวอย่าง ดวงใจ', 'ครูตัวอย่าง สุดา']
+    .map((name, k) => ({ id: 'T' + (110 + k), name, group: ['ภาษาไทย', 'คณิตศาสตร์', 'สังคมศึกษา ศาสนาและวัฒนธรรม', 'ศิลปะ', 'ภาษาต่างประเทศ', 'วิทยาศาสตร์และเทคโนโลยี', 'การงานอาชีพ', 'สุขศึกษาและพลศึกษา'][k], type: k === 3 ? 'พนักงานราชการ' : 'ข้าราชการครู' }));
+  const REQS = [
+    { id: 'EX69-0001', roundId: round.roundId, roundName: round.name, type: 'official', typeLabel: 'ไปราชการ', teacherId: 'T114', teacher: 'ครูตัวอย่าง สมศรี', dept: 'ภาษาต่างประเทศ', arrangedBy: '',
+      reason: 'นำนักเรียนแข่งขันทักษะภาษาอังกฤษระดับเขต', status: 'open', statusLabel: 'รอรับทราบ', createdAt: plus(-1) + ' 15:02', history: [{ at: plus(-1) + ' 15:02', by: 'ครูตัวอย่าง สมศรี', act: 'สร้างคำขอ', note: '' }],
+      items: [{ itemId: 'EX69-0001-1', method: 'sub', date: plus(6), role: 'คุมห้อง', roomNo: '07', roomName: 'ม.1/1', n: 1, fromId: 'T114', toId: 'T100', toName: 'ครูตัวอย่าง ใจดี', ack: 'pending' }] },
+    { id: 'EX69-0002', roundId: round.roundId, roundName: round.name, type: 'sick', typeLabel: 'ลาป่วย', teacherId: 'T111', teacher: 'ครูตัวอย่าง ปิติ', dept: 'คณิตศาสตร์', arrangedBy: 'ครูตัวอย่าง งานวัดผล',
+      reason: 'ผ่าตัดตามนัดแพทย์', status: 'open', statusLabel: 'รอเห็นชอบ', createdAt: plus(-2) + ' 09:10', history: [],
+      items: [{ itemId: 'EX69-0002-1', method: 'swap', date: plus(7), role: 'คุมห้อง', roomNo: '11', roomName: 'ม.5/2', n: 1, fromId: 'T111', toId: 'T112', toName: 'ครูตัวอย่าง ชูใจ', swapDate: plus(9), swapRole: 'สำรอง', swapRoomNo: '', swapRoomName: '', swapN: '', ack: 'ack', ackAt: plus(-1) + ' 08:12' }] },
+    { id: 'EX69-0003', roundId: round.roundId, roundName: round.name, type: 'personal', typeLabel: 'ลากิจ', teacherId: 'T110', teacher: 'ครูตัวอย่าง มานี', dept: 'ภาษาไทย', arrangedBy: '',
+      reason: 'งานมงคลสมรสบุตร', status: 'approved', statusLabel: 'สมบูรณ์', createdAt: plus(-4) + ' 14:20', approvedBy: 'ครูตัวอย่าง งานวัดผล', approvedAt: plus(-3) + ' 13:40', pubVersion: 2, history: [],
+      items: [{ itemId: 'EX69-0003-1', method: 'sub', date: plus(6), role: 'คุมห้อง', roomNo: '04', roomName: 'ม.2/1', n: 2, fromId: 'T110', toId: 'T115', toName: 'ครูตัวอย่าง มานะ', ack: 'ack', ackAt: plus(-4) + ' 16:05' }] },
+  ];
+  const reqView = q => { const me = users[role]; return Object.assign({ approvedBy: '', approvedAt: '', returnNote: '', pubVersion: '', history: [] }, q,
+    { mine: q.teacherId === me.id || role !== 'TEACHER' && !!q.arrangedBy, reason: role !== 'TEACHER' || q.teacherId === me.id ? q.reason : '',
+      ack: q.items.filter(i => i.ack === 'ack').length + '/' + q.items.length,
+      items: q.items.map(i => Object.assign({ methodLabel: i.method === 'swap' ? 'สลับวัน' : 'คุมแทน', forMe: i.toId === me.id, ackAt: '', declineNote: '', declinedBy: '' }, i)) }); };
+  const reqAct = (p, fn, ret) => { const q = REQS.find(x => x.id === p.id); fn(q);
+    if (q.status === 'open') q.statusLabel = q.items.some(i => i.ack === 'declined') ? 'ต้องจัดใหม่' : q.items.every(i => i.ack === 'ack') ? 'รอเห็นชอบ' : 'รอรับทราบ';
+    return ret || { ok: true }; };
   const API = {
     loginGoogle: () => ({ session: 'a'.repeat(48), user: users[role] }),
     loginPassword: p => { role = users[String(p.username).toUpperCase()] ? String(p.username).toUpperCase() : 'TEACHER'; return { session: 'a'.repeat(48), user: users[role] }; },
@@ -117,6 +139,42 @@
     publishPreview: p => ({ roundId: p.roundId, part: p.part, partTh: { SCHEDULE: 'ตารางสอบ', SEATS: 'ที่นั่งสอบ', PROCTORS: 'กรรมการกำกับห้องสอบ' }[p.part], version: 2,
       summary: 'กรรมการ 92 คน · 148 หน้าที่ (คน × วัน)', errors: [], warnings: ['T045 + T061 คู่กันใน 2 วัน'], last: { version: 1, at: plus(-2) + ' 15:30', by: 'admin@kjst.ac.th' } }),
     publish: p => ({ message: 'เผยแพร่ รอบ ' + p.roundId + ' ฉบับที่ 2 แล้ว (ตัวอย่าง)' }),
+
+    /* ---------- คำขอคุมสอบแทน (ตัวอย่างในหน่วยความจำ) ---------- */
+    reqList: () => { const me = users[role]; const mine = id => id === me.id; const staff = role !== 'TEACHER';
+      const list = REQS.filter(q => staff || mine(q.teacherId) || q.items.some(i => mine(i.toId))).map(q => reqView(q)).reverse();
+      return { list, staff, approver: role === 'ADMIN' || role === 'MEASURE', myIds: [me.id] }; },
+    reqGet: p => { const q = REQS.find(x => x.id === p.id); if (!q) throw new Error('ไม่พบคำขอ ' + p.id); return Object.assign(reqView(q), { staff: role !== 'TEACHER', approver: role !== 'TEACHER' }); },
+    reqTeachers: () => DT.map(t => ({ id: t.id, name: t.name, group: t.group, days: 2 })),
+    reqDuties: p => { const id = p.teacherId || users[role].id; const t = DT.find(x => x.id === id) || { id, name: users[role].name, group: 'วิทยาศาสตร์และเทคโนโลยี' };
+      const ds = [[plus(0), '03', 'ม.4/3', 1], [plus(6), '', '', ''], [plus(7), '11', 'ม.5/2', 2]];
+      return { teacherId: id, name: t.name, group: t.group, total: 4.5, minDate: plus(1), staff: role !== 'TEACHER', types: { official: 'ไปราชการ', personal: 'ลากิจ', sick: 'ลาป่วย', mission: 'ติดภารกิจอื่น' },
+        duties: ds.map(([date, roomNo, roomName, n]) => ({ date, role: roomNo ? 'คุมห้อง' : 'สำรอง', roomNo, roomName, n, partner: 'ครูตัวอย่าง สมใจ',
+          locked: (REQS.find(q => ['open', 'returned'].includes(q.status) && q.teacherId === id && q.items.some(i => i.date === date)) || {}).id || '',
+          tooLate: role === 'TEACHER' && date < plus(1), past: date < plus(0) })) }; },
+    reqCandidates: p => ({ method: p.method, duty: {}, list: DT.map((t, k) => ({ id: t.id, name: t.name, group: t.group, type: t.type, total: [1, 1.5, 2, 2, 2.5, 3, 3.5, 4][k],
+        days: 1 + (k % 3), ok: k !== 3 && k !== 6, why: k === 3 ? (p.method === 'swap' ? 'ผู้ขอมีหน้าที่ในวันนั้นแล้ว' : 'เป็นกรรมการคนที่ 1 ไม่ได้ (ต้องเป็นข้าราชการครู)') : k === 6 ? 'แจ้งไม่ว่าง (ลาพักผ่อน)' : '',
+        swapDate: p.method === 'swap' ? plus(9 + (k % 2)) : undefined, gets: p.method === 'swap' ? { role: 'คุมห้อง', roomNo: '0' + (k + 2), roomName: 'ม.3/' + (k + 1), n: 2 } : undefined }))
+        .sort((a, b) => (b.ok - a.ok) || (a.total - b.total)) }),
+    reqCreate: p => { const id = 'EX69-' + String(REQS.length + 1).padStart(4, '0'); const t = DT.find(x => x.id === p.teacherId) || { id: users[role].id, name: users[role].name, group: 'วิทยาศาสตร์และเทคโนโลยี' };
+      const cands = {}; DT.forEach(x => { cands[x.id] = x.name; });
+      REQS.push({ id, roundId: round.roundId, roundName: round.name, type: p.type, typeLabel: { official: 'ไปราชการ', personal: 'ลากิจ', sick: 'ลาป่วย', mission: 'ติดภารกิจอื่น' }[p.type],
+        teacherId: t.id, teacher: t.name, dept: t.group, arrangedBy: t.id === users[role].id ? '' : users[role].name, reason: p.reason, status: 'open', statusLabel: 'รอรับทราบ', createdAt: plus(0) + ' 10:15',
+        history: [{ at: plus(0) + ' 10:15', by: users[role].name, act: 'สร้างคำขอ', note: '' }],
+        items: p.items.map((it, k) => ({ itemId: id + '-' + (k + 1), method: it.method, date: it.date, role: 'คุมห้อง', roomNo: '11', roomName: 'ม.5/2', n: 2, fromId: t.id, toId: it.toId, toName: cands[it.toId] || it.toId,
+          swapDate: it.swapDate, swapRole: 'คุมห้อง', swapRoomNo: '05', swapRoomName: 'ม.3/4', swapN: 2, ack: 'pending' })) });
+      return { id }; },
+    reqAck: p => reqAct(p, q => { const i = q.items.find(x => x.itemId === p.itemId); i.ack = 'ack'; i.ackAt = plus(0) + ' 11:02'; }),
+    reqDecline: p => reqAct(p, q => { const i = q.items.find(x => x.itemId === p.itemId); i.ack = 'declined'; i.declineNote = p.note; i.declinedBy = users[role].name; }),
+    reqRearrange: p => reqAct(p, q => { const i = q.items.find(x => x.itemId === p.itemId); const t = DT.find(x => x.id === p.toId); Object.assign(i, { toId: p.toId, toName: t ? t.name : p.toId, method: p.method, swapDate: p.swapDate, ack: 'pending', declineNote: '' }); }),
+    reqApprove: p => reqAct(p, q => { q.status = 'approved'; q.statusLabel = 'สมบูรณ์'; q.approvedBy = users[role].name; q.approvedAt = plus(0) + ' 13:40'; q.pubVersion = 2; }, { version: 2 }),
+    reqReturn: p => reqAct(p, q => { q.status = 'returned'; q.statusLabel = 'ส่งกลับแก้ไข'; q.returnNote = p.note; }),
+    reqResubmit: p => reqAct(p, q => { q.status = 'open'; q.returnNote = ''; }),
+    reqCancel: p => reqAct(p, q => { q.status = 'cancelled'; q.statusLabel = 'ยกเลิก'; }, { version: '' }),
+    reqPrint: p => Object.assign(reqView(REQS.find(x => x.id === p.id)), { school: 'โรงเรียนกาญจนาภิเษกวิทยาลัย สุราษฎร์ธานี', term: '2', year: '2569',
+      times: { [plus(6)]: '08:30–15:30', [plus(7)]: '08:30–12:00' },
+      signers: { head: { name: 'นายคเชนทร์ สายเส็น', title: 'หัวหน้างานวัดผลและประเมินผล' }, deputy: { name: 'นางอรสา พรมโยชน์', title: 'รองผู้อำนวยการกลุ่มบริหารงานวิชาการ' },
+        director: { name: 'นายบรรชา ช่อสุวรรณ', title: 'ผู้อำนวยการโรงเรียนกาญจนาภิเษกวิทยาลัย สุราษฎร์ธานี' } } }),
     unlock: p => ({ message: 'ปลดล็อกรอบ ' + p.roundId + ' แล้ว (ตัวอย่าง)' }),
     adminTask: p => ({ message: 'งาน ' + p.task + ' เสร็จแล้ว (ตัวอย่าง)' }),
     proctorPool: () => table(['teacherId', 'ชื่อ-สกุล', 'กลุ่มสาระ', 'email', 'ประเภท', 'คุมสอบได้', 'เหตุยกเว้น', 'น้ำหนักภาระ (%)'],

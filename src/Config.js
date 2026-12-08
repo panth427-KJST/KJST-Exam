@@ -10,7 +10,7 @@
 const APP = {
   NAME: 'KJST Exam — ระบบจัดสอบกลาง',
   MENU: '📋 ระบบจัดสอบ',
-  VERSION: '0.4.4',
+  VERSION: '0.5.0',
 };
 
 /** ID เริ่มต้น (สร้างเมื่อ 4 ธ.ค. 2569 ในไดรฟ์ panth427@kjst.ac.th) */
@@ -31,6 +31,12 @@ const DEFAULT_IDS = {
   SCHOOL_DOMAIN: 'kjst.ac.th',
   WEB_APP_URL: 'https://panth427-kjst.github.io/KJST-Exam/web/',
   TEST_ROUNDS: '2569-T2-MID',
+  // คำขอคุมสอบแทน (8 ธ.ค. 2569)
+  MEASURE_HEAD_EMAIL: 's.kashane@kjst.ac.th',
+  REQ_MIN_DAYS: '1',
+  SIGN_MEASURE_HEAD: 'นายคเชนทร์ สายเส็น|หัวหน้างานวัดผลและประเมินผล',
+  SIGN_ACAD_DEPUTY: 'นางอรสา พรมโยชน์|รองผู้อำนวยการกลุ่มบริหารงานวิชาการ',
+  SIGN_DIRECTOR: 'นายบรรชา ช่อสุวรรณ|ผู้อำนวยการโรงเรียนกาญจนาภิเษกวิทยาลัย สุราษฎร์ธานี',
 };
 
 /** บัญชีเจ้าของไฟล์ทั้งหมดของระบบ */

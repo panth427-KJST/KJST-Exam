@@ -222,7 +222,7 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:.92rem;color:var(--
 <script>
 const CFG = window.KJST_EXAM;
 const DEMO = /[?&]demo=1\b/.test(location.search);
-const PAGE_VERSION = '0.4.4';
+const PAGE_VERSION = '0.5.0';
 const S = { session:null, init:null, page:'', rid:'', round:null };
 const STATUS_TH = { DRAFT:'ร่าง', READY:'พร้อมเผยแพร่', PUBLISHED:'เผยแพร่แล้ว', EDITING:'กำลังแก้ไข', CLOSED:'ปิดรอบ' };
 const PART_TH = { SCHEDULE:'ตารางสอบ', SEATS:'ที่นั่งสอบ', PROCTORS:'ตารางคุมสอบ' };
@@ -337,6 +337,7 @@ const PAGES = [
   { id:'roster',   grp:'t', label:'🧾 รายชื่อในห้องสอบ',      show:()=>true, render:pRoster },
   { id:'class',    grp:'t', label:'🏫 ที่นั่งตามห้องเรียน',   show:()=>true, render:pClass },
   { id:'search',   grp:'t', label:'🔎 ค้นหาที่นั่ง',          show:()=>true, render:pSearch },
+  { id:'requests', grp:'t', label:'📝 คำขอคุมสอบแทน',       show:()=>true, render:pRequests },
   { id:'board',    grp:'t', label:'📊 คุมสอบทั้งโรงเรียน',    show:()=>true, render:pBoard },
   { id:'print',    grp:'t', label:'🖨 พิมพ์เอกสาร',          show:()=>true, render:pPrint },
   { id:'rounds',   grp:'s', label:'⚙ จัดสอบ',              show:isStaff, render:pRounds },
@@ -363,7 +364,7 @@ async function pHome(){
   const when = !first ? '' : left > 0 ? `อีก ${left} วัน` : (t<=last ? 'อยู่ในช่วงสอบ' : 'สอบเสร็จแล้ว');
   const menu = [['duties','🗓 คุมสอบของฉัน','ครู'],['schedule','📋 ตารางสอบ','ทุกคน'],['search','🔎 ค้นหาที่นั่ง','ครู'],['roster','🧾 รายชื่อในห้องสอบ','ครู'],['class','🏫 ห้องที่ปรึกษา','ครูที่ปรึกษา'],['board','📊 คุมสอบทั้งหมด','ทุกคน']];
   const sched = r.parts.SCHEDULE ? `<div class="card" id="homeSch"><div class="empty">กำลังโหลดตารางสอบ…</div></div>` : `<div class="card">${notPub('SCHEDULE')}</div>`;
-  $('page').innerHTML = frame('การสอบ', { body:`<div class="exhome">
+  $('page').innerHTML = frame('การสอบ', { body:`<div id="rqBan"></div><div class="exhome">
     <div class="card">
       <div class="row" style="justify-content:space-between"><h3 style="font-size:1.15rem">${esc(r.name)}</h3>${r.test?'<span class="pill p-red">ทดสอบระบบ</span>':''}</div>
       <div class="muted small">${first?`${dS(first)} – ${dS(last)} · สอบ ${r.days.length} วัน · ${when}`:'ยังไม่มีวันสอบ'}</div>
@@ -377,6 +378,7 @@ async function pHome(){
     const nx = g && g.duties.find(x=>x.date>=t);
     if($('homeNext')) $('homeNext').innerHTML = nx ? `<div class="duty ${nx.date===t?'today':''}"><span class="d">หน้าที่ถัดไปของคุณ · ${dS(nx.date)}</span><span class="rm" style="font-size:1.1rem">${nx.role==='สำรอง'?'กรรมการสำรองประจำวัน':`ห้องสอบ ${esc(nx.roomNo)} · ${esc(nx.roomName)}`}</span><button class="btn ghost sm" style="justify-self:start" onclick="go('duties')">ดูตารางคุมสอบของฉัน →</button></div>` : '';
   }
+  rqBanner($('rqBan'));
 }
 
 /* ---------- ตารางสอบ (กริด เวลา × ระดับชั้น) ---------- */
@@ -432,6 +434,9 @@ async function pDuties(){
   const list = g ? g.duties.slice() : [];
   list.sort((a,b)=> (b.date===t)-(a.date===t) || (a.date<t)-(b.date<t) || a.date.localeCompare(b.date));
   const nRoom = list.filter(x=>x.role!=='สำรอง').length, nRes = list.length-nRoom;
+  const minD = (()=>{ const d=pd(t); d.setDate(d.getDate()+1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); })();
+  const rl = await api('reqList', { roundId:S.rid }).catch(()=>null), pend = {};
+  if(rl){ RQ.list = rl; rl.list.filter(q=>q.mine && ['open','returned'].includes(q.status)).forEach(q=>q.items.forEach(i=>{ pend[i.date]=q; })); }
   const card = x => {
     const cls = x.date===t?'today':x.date<t?'past':'', res = x.role==='สำรอง';
     const tag = x.date===t?'<span class="pill p-red tagx">วันนี้</span>':res?'<span class="pill p-wait tagx">สำรอง</span>':'<span class="pill p-ok tagx">คุมห้อง</span>';
@@ -442,18 +447,199 @@ async function pDuties(){
       <span class="k">${res?(other?'กรรมการสำรองอีกคน: '+other:'ประจำห้องงานวัดผล ตามที่งานวัดผลแจ้ง')
         :`คุมห้อง · กรรมการคนที่ ${esc(x.n)}${x.zone?' · โซน '+esc(x.zone):''}${other?` · ${x.partners[0].n?'กรรมการคนที่ '+esc(x.partners[0].n)+': ':'คู่กับ '}${other}`:''}`}</span>
       <div class="row noprint" style="gap:6px;margin-top:4px">${res?'':`<button class="btn ghost sm" onclick="go('roster',{date:'${x.date}',roomNo:'${esc(x.roomNo)}'})">รายชื่อผู้สอบในห้อง →</button>`}
-        ${x.date>=t?`<a class="btn ghost sm" target="_blank" rel="noopener" href="${gcalLink(r.name,x)}">＋ ปฏิทิน</a>`:''}</div></div>`;
+        ${x.date>=t?`<a class="btn ghost sm" target="_blank" rel="noopener" href="${gcalLink(r.name,x)}">＋ ปฏิทิน</a>`:''}
+        ${pend[x.date]?`<button class="pill p-gold" style="border:0;cursor:pointer" onclick="rqOpen('${esc(pend[x.date].id)}')">คำขอ ${esc(pend[x.date].id)} · ${esc(pend[x.date].statusLabel)}</button>`
+          :(x.date>=minD||(isStaff()&&x.date>=t))?`<button class="btn ghost sm" onclick="rqNew({date:'${x.date}',method:'sub'})">ขอให้คุมแทน</button><button class="btn ghost sm" onclick="rqNew({date:'${x.date}',method:'swap'})">ขอสลับวัน</button>`:''}</div></div>`;
   };
   const mine = st && st.rounds.find(x=>x.roundId===S.rid);
   $('page').innerHTML = frame('ตารางคุมสอบของฉัน', { part:'PROCTORS', right:'<button class="btn ghost sm" onclick="print()">พิมพ์</button>', body:
-    (list.length ? `<div style="display:grid;gap:10px">${list.map(card).join('')}</div>
+    '<div id="rqBan" class="noprint"></div>' + (list.length ? `<div style="display:grid;gap:10px">${list.map(card).join('')}</div>
       <div class="row small muted" style="justify-content:space-between;margin-top:10px"><span>รวม ${list.length} วัน · คุมห้อง ${nRoom}${nRes?` · สำรอง ${nRes}`:''}</span>
-      <button class="btn ghost sm noprint" disabled title="อยู่ระหว่างออกแบบ">ขอสลับ / ขอให้คุมแทน (เร็ว ๆ นี้)</button></div>`
+      <button class="btn ghost sm noprint" onclick="go('requests')">📝 คำขอคุมสอบแทนทั้งหมด →</button></div>`
       : '<div class="empty">คุณไม่มีหน้าที่คุมสอบในรอบนี้</div>') +
     (st && st.rounds.length ? `<div class="cap" style="margin-top:18px">สถิติการปฏิบัติหน้าที่กรรมการ (คุมห้อง 1 วัน = 1 · สำรอง 1 วัน = 0.5)</div>
       <div class="kpis"><div class="kpi"><div class="l">ภาระรอบนี้</div><div class="v">${mine?mine.load:0}</div><div class="s">เฉลี่ยของรอบ ${mine?mine.avg:'–'}</div></div>
         <div class="kpi"><div class="l">ภาระสะสมทุกรอบ</div><div class="v">${st.total}</div><div class="s">ค่าเฉลี่ยสะสม ${st.avgTotal}</div></div>
         <div class="kpi"><div class="l">จำนวนรอบที่บันทึก</div><div class="v">${st.rounds.length}</div><div class="s">ตั้งแต่กลางภาค 2/2569</div></div></div>` : '') });
+  rqBanner($('rqBan'));
+}
+
+/* ---------- คำขอคุมสอบแทน / สลับคุมสอบ ---------- */
+const RQ = { list:null, tab:'', nw:null };
+const RQ_PILL = { 'รอรับทราบ':'p-gold', 'ต้องจัดใหม่':'p-red', 'รอเห็นชอบ':'p-blue', 'ส่งกลับแก้ไข':'p-red', 'สมบูรณ์':'p-ok', 'ยกเลิก':'p-wait' };
+const rqPill = s => `<span class="pill ${RQ_PILL[s]||'p-wait'}">${esc(s)}</span>`;
+const rqSlot = (role, no, name, n) => role==='สำรอง' ? 'กรรมการสำรอง' : `ห้องสอบ ${esc(no)} · ${esc(name)}${n?` · กรรมการคนที่ ${esc(n)}`:''}`;
+const rqAckPill = a => a==='ack' ? '<span class="pill p-ok">รับทราบแล้ว</span>' : a==='declined' ? '<span class="pill p-red">ส่งคืน</span>' : '<span class="pill p-gold">รอรับทราบ</span>';
+async function rqLoad(){ RQ.list = await api('reqList', { roundId:S.rid }); return RQ.list; }
+
+async function pRequests(arg){
+  const r = R(); if(!r){ $('page').innerHTML = noRound('คำขอคุมสอบแทน'); return; }
+  if(!r.parts.PROCTORS){ $('page').innerHTML = frame('คำขอคุมสอบแทน / สลับคุมสอบ', { part:'PROCTORS', body:notPub('PROCTORS') }); return; }
+  const d = await run(rqLoad()); if(!d) return;
+  const me = new Set(d.myIds);
+  const forMe = x => x.status==='open' && x.items.some(i=>i.forMe && i.ack==='pending');
+  const tabs = [
+    ['todo', 'รอฉันรับทราบ', d.list.filter(forMe)],
+    ['mine', 'คำขอของฉัน', d.list.filter(x=>x.mine)],
+  ];
+  if(d.approver) tabs.push(['approve', 'รอเห็นชอบ', d.list.filter(x=>x.statusLabel==='รอเห็นชอบ')]);
+  if(d.staff) tabs.push(['all', 'ทั้งหมด', d.list]);
+  if(!tabs.some(t=>t[0]===RQ.tab)) RQ.tab = (tabs.find(t=>t[0]==='approve'&&t[2].length) || tabs.find(t=>t[0]==='todo'&&t[2].length) || tabs[d.staff?tabs.length-1:1])[0];
+  const cur = tabs.find(t=>t[0]===RQ.tab)[2];
+  const itemTxt = i => `${dS(i.date)} · ${rqSlot(i.role,i.roomNo,i.roomName)} → <b>${esc(i.toName||'–')}</b> ${i.method==='swap'?`<span class="xs muted">(สลับกับ ${dS(i.swapDate)} ${rqSlot(i.swapRole,i.swapRoomNo,i.swapRoomName)})</span>`:''} ${rqAckPill(i.ack)}`;
+  $('page').innerHTML = frame('คำขอคุมสอบแทน / สลับคุมสอบ', { part:'PROCTORS',
+    right:`<button class="btn gold sm" onclick="rqNew()">＋ สร้างคำขอ</button>${d.staff?'<button class="btn ghost sm" onclick="rqNew({staff:1})">＋ สร้างคำขอแทนครู</button>':''}`,
+    body:`<div class="row" style="gap:6px">${tabs.map(t=>`<button class="sel${t[0]===RQ.tab?' on':''}" onclick="RQ.tab='${t[0]}';pRequests()">${t[1]} (${t[2].length})</button>`).join('')}</div>
+      <div style="margin-top:12px;display:grid;gap:10px">${cur.length ? cur.map(x=>`<div class="card" style="cursor:pointer" onclick="rqOpen('${esc(x.id)}')">
+        <div class="row" style="justify-content:space-between"><b style="font-family:var(--f-display)">${esc(x.id)} · ${esc(x.teacher)}</b>${rqPill(x.statusLabel)}</div>
+        <div class="small muted">${esc(x.typeLabel)}${x.reason?' · '+esc(x.reason):''}${x.arrangedBy?' · จัดโดย '+esc(x.arrangedBy):''} · ยื่น ${atS(x.createdAt)} · รับทราบ ${esc(x.ack)}</div>
+        <div class="small" style="margin-top:4px;display:grid;gap:2px">${x.items.map(i=>`<div>${itemTxt(i)}</div>`).join('')}</div></div>`).join('')
+        : '<div class="empty">ไม่มีคำขอในหมวดนี้</div>'}</div>` });
+  const want = arg && arg.id || new URLSearchParams(location.search).get('req');
+  if(want){ history.replaceState(null,'',location.pathname+(DEMO?'?demo=1':'')+'#requests'); rqOpen(want); }
+}
+
+async function rqOpen(id){
+  const x = await run(api('reqGet', { id })); if(!x) return;
+  const open = x.status==='open', canFix = (x.mine||x.staff) && ['open','returned'].includes(x.status);
+  const row = i => `<div class="duty" style="margin-top:8px">
+      <span class="d">${dS(i.date)} · ${esc(i.methodLabel)}</span>
+      <span class="rm" style="font-size:1.05rem">${rqSlot(i.role,i.roomNo,i.roomName,i.n)} → ${esc(i.toName||'ยังไม่มีผู้คุมแทน')}</span>
+      ${i.method==='swap'?`<span class="k">${esc(x.teacher)} รับแทน: ${dS(i.swapDate)} · ${rqSlot(i.swapRole,i.swapRoomNo,i.swapRoomName,i.swapN)}</span>`:''}
+      <span class="k">${rqAckPill(i.ack)} ${i.ack==='ack'?'· '+atS(i.ackAt):''}${i.ack==='declined'?` · ${esc(i.declinedBy)}: ${esc(i.declineNote)}`:''}</span>
+      <div class="row" style="gap:6px;margin-top:4px">
+        ${open && i.forMe && i.ack==='pending' ? `<button class="btn ghost sm" onclick="rqDecline('${esc(x.id)}','${esc(i.itemId)}')">ไม่สะดวก — ส่งคืน</button><button class="btn gold sm" onclick="rqAck('${esc(x.id)}','${esc(i.itemId)}')">✓ รับทราบ</button>`:''}
+        ${canFix && i.ack!=='ack' ? `<button class="btn ghost sm" onclick="rqRedo('${esc(x.id)}','${esc(i.itemId)}','${esc(x.teacherId)}','${i.date}','${i.method}')">${i.ack==='declined'?'จัดใหม่':'เปลี่ยนผู้คุมแทน'}</button>`:''}
+      </div></div>`;
+  modal(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">คำขอ ${esc(x.id)}</h2>${rqPill(x.statusLabel)}</div>
+    <div class="small muted">${esc(x.roundName)} · ผู้ขอ <b>${esc(x.teacher)}</b>${x.dept?' ('+esc(x.dept)+')':''}${x.arrangedBy?' · จัดโดย '+esc(x.arrangedBy):''}</div>
+    <div class="small" style="margin-top:4px"><b>${esc(x.typeLabel)}</b>${x.reason?' · '+esc(x.reason):''}</div>
+    ${x.returnNote?`<div class="msg warn">ส่งกลับ: ${esc(x.returnNote)}</div>`:''}
+    ${x.status==='approved'?`<div class="msg ok">สมบูรณ์ · เห็นชอบโดย ${esc(x.approvedBy)} ${atS(x.approvedAt)} · ตารางคุมสอบฉบับที่ ${esc(x.pubVersion)}</div>`:''}
+    ${x.items.map(row).join('')}
+    ${x.history.length?`<details style="margin-top:10px"><summary class="xs muted" style="cursor:pointer">ประวัติ (${x.history.length})</summary>${x.history.map(h=>`<div class="xs" style="padding:3px 0;border-top:1px solid var(--line)">${atS(h.at)} · <b>${esc(h.by)}</b> · ${esc(h.act)}${h.note?' — '+esc(h.note):''}</div>`).join('')}</details>`:''}
+    <div class="mfoot">
+      ${(x.mine||x.staff) && (x.status!=='cancelled') && (x.status!=='approved'||x.staff) ? `<button class="btn ghost" onclick="rqCancel('${esc(x.id)}','${x.status}')">ยกเลิกคำขอ</button>`:''}
+      ${x.status==='returned' && (x.mine||x.staff) ? `<button class="btn" onclick="rqResubmit('${esc(x.id)}')">ส่งใหม่</button>`:''}
+      ${x.approver && x.statusLabel==='รอเห็นชอบ' ? `<button class="btn ghost" onclick="rqReturn('${esc(x.id)}')">ส่งกลับ</button><button class="btn gold" onclick="rqApprove('${esc(x.id)}')">เห็นชอบ</button>`:''}
+      ${x.status==='approved' && (x.mine||x.staff) ? `<a class="btn ghost" target="_blank" rel="noopener" href="request-print.html?id=${encodeURIComponent(x.id)}${DEMO?'&demo=1':''}">🖨 พิมพ์ใบคำขอ</a>`:''}
+      <button class="btn ghost" onclick="closeModal()">ปิด</button></div>`);
+}
+const rqAfter = async (msg, id) => { closeModal(); toast(msg); RQ.list=null; if(S.page==='requests') await pRequests(); else if(S.page==='duties') await pDuties(); if(id) rqOpen(id); };
+async function rqAck(id, itemId){ if(await run(api('reqAck', { id, itemId }))) rqAfter('รับทราบแล้ว'); }
+function rqAsk(title, label, btn, cls, fn){
+  modal(`<h2>${title}</h2><label class="f">${label}<textarea class="in" id="rqNote" style="min-height:90px"></textarea></label>
+    <div class="mfoot"><button class="btn ghost" onclick="closeModal()">ยกเลิก</button><button class="btn ${cls}" id="rqGo">${btn}</button></div>`, true);
+  $('rqGo').onclick = () => fn($('rqNote').value.trim());
+}
+function rqDecline(id, itemId){ rqAsk('ส่งคืนคำขอ '+esc(id), 'เหตุผลที่ไม่สะดวก (บังคับ)', 'ส่งคืน', 'red', async note => { if(await run(api('reqDecline', { id, itemId, note }))) rqAfter('ส่งคืนแล้ว ระบบแจ้งผู้ขอให้จัดใหม่'); }); }
+function rqReturn(id){ rqAsk('ส่งกลับคำขอ '+esc(id), 'หมายเหตุถึงผู้ขอ (บังคับ)', 'ส่งกลับ', 'red', async note => { if(await run(api('reqReturn', { id, note }))) rqAfter('ส่งกลับแล้ว'); }); }
+function rqCancel(id, st){ rqAsk('ยกเลิกคำขอ '+esc(id), st==='approved' ? 'คำขอนี้สมบูรณ์แล้ว — ยกเลิกแล้วระบบคืนตารางคุมสอบเดิม เผยแพร่ฉบับใหม่ และปรับสถิติภาระ · หมายเหตุ' : 'หมายเหตุ (ไม่บังคับ)', 'ยืนยันยกเลิก', 'red',
+  async note => { const r = await run(api('reqCancel', { id, note })); if(r) rqAfter(r.version ? 'ยกเลิกแล้ว · เผยแพร่ตารางคุมสอบฉบับที่ '+r.version : 'ยกเลิกแล้ว'); }); }
+async function rqResubmit(id){ if(await run(api('reqResubmit', { id }))) rqAfter('ส่งคำขอใหม่แล้ว', id); }
+async function rqApprove(id){
+  modal(`<h2>เห็นชอบคำขอ ${esc(id)}</h2><div class="msg info">ระบบจะตรวจซ้ำ ปรับตารางคุมสอบ เผยแพร่ฉบับใหม่ทันที ปรับสถิติภาระ และส่งอีเมลแจ้งผู้ขอและผู้ถูกจัด</div>
+    <div class="mfoot"><button class="btn ghost" onclick="closeModal()">ยกเลิก</button><button class="btn gold" id="rqGo">ยืนยันเห็นชอบ</button></div>`, true);
+  $('rqGo').onclick = async () => { const r = await run(api('reqApprove', { id })); if(r){ S.init.pub.forEach(p=>{ if(p.roundId===S.rid && p.parts.PROCTORS) p.parts.PROCTORS.version=r.version; }); BD.data=null; rqAfter('เห็นชอบแล้ว · เผยแพร่ตารางคุมสอบฉบับที่ '+r.version, id); } };
+}
+
+/* เลือกผู้คุมแทน (ใช้ทั้งสร้างใหม่และจัดใหม่) */
+function rqCandTable(c, key){
+  const ok = c.list.filter(x=>x.ok), no = c.list.filter(x=>!x.ok);
+  const mx = Math.max(1, ...c.list.map(x=>x.total));
+  const tr = (x, i) => `<tr${x.ok?'':' style="color:var(--muted)"'}><td>${x.ok?`<input type="radio" name="${key}" value="${i}">`:''}</td><td><b>${esc(x.name)}</b><div class="xs muted">${esc(x.group)} · ${esc(x.type)}</div></td>
+    ${c.method==='swap'?`<td class="small">${dS(x.swapDate)}<div class="xs muted">${rqSlot(x.gets.role,x.gets.roomNo,x.gets.roomName,x.gets.n)}</div></td>`:''}
+    <td class="num">${x.total}<div style="height:6px;border-radius:3px;background:var(--surface-2);width:80px;display:inline-block;margin-left:6px;vertical-align:middle"><div style="height:100%;border-radius:3px;background:var(--btn);width:${x.total/mx*100}%"></div></div></td><td class="num">${x.days}</td>
+    <td class="xs">${x.ok?'<span class="pill p-ok">ทำได้</span>':esc(x.why)}</td></tr>`;
+  const rows = ok.map((x,i)=>tr(x, c.list.indexOf(x))).join('') + (no.length?`<tr><td colspan="6" class="xs muted" style="background:var(--surface-2)">ทำไม่ได้ ${no.length} คน</td></tr>`+no.slice(0,15).map(x=>tr(x,-1)).join(''):'');
+  return `<div class="tbl" style="max-height:320px"><table><thead><tr><th></th><th>ครู</th>${c.method==='swap'?'<th>คุณจะรับแทน</th>':''}<th class="num">ภาระรวม</th><th class="num">วันในรอบนี้</th><th>หมายเหตุ</th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="muted">ไม่มีครูที่ทำได้</td></tr>'}</tbody></table></div>`;
+}
+const rqPicked = (c, key) => { const el = document.querySelector(`input[name="${key}"]:checked`); return el ? c.list[Number(el.value)] : null; };
+
+async function rqRedo(id, itemId, teacherId, date, method){
+  const draw = async m => {
+    const c = await run(api('reqCandidates', { roundId:S.rid, teacherId, date, method:m })); if(!c) return;
+    RQ.redo = c;
+    modal(`<h2>เลือกผู้คุมแทนใหม่ · ${dS(date)}</h2>
+      <div class="row" style="gap:6px;margin-bottom:8px"><button class="sel${m==='sub'?' on':''}" onclick="RQ.redoDraw('sub')">ให้ครูคุมแทน</button><button class="sel${m==='swap'?' on':''}" onclick="RQ.redoDraw('swap')">สลับวัน</button></div>
+      ${rqCandTable(c,'rqRedo')}
+      <div class="mfoot"><button class="btn ghost" onclick="closeModal()">ยกเลิก</button><button class="btn gold" id="rqGo">บันทึก · แจ้งผู้ถูกจัด</button></div>`);
+    $('rqGo').onclick = async () => { const x = rqPicked(c,'rqRedo'); if(!x){ toast('กรุณาเลือกครู', true); return; }
+      if(await run(api('reqRearrange', { id, itemId, method:m, toId:x.id, swapDate:x.swapDate||'' }))) rqAfter('บันทึกแล้ว ระบบแจ้งผู้ถูกจัดทางอีเมล', id); };
+  };
+  RQ.redoDraw = draw; draw(method==='swap'?'swap':'sub');
+}
+
+/* สร้างคำขอ */
+async function rqNew(opt){
+  opt = opt || {};
+  RQ.nw = { teacherId: opt.teacherId||'', pick:{}, type:'', reason:'', staffMode:!!opt.staff, preset: opt.date ? { [opt.date]: opt.method||'sub' } : {} };
+  if(opt.staff && !opt.teacherId){
+    const ts = await run(api('reqTeachers', { roundId:S.rid })); if(!ts) return;
+    modal(`<h2>สร้างคำขอแทนครู</h2><label class="f">ครูผู้ขอ<select class="in" id="rqT"><option value="">— เลือกครู —</option>${ts.map(t=>`<option value="${esc(t.id)}">${esc(t.name)} · ${esc(t.group)} (${t.days} วัน)</option>`).join('')}</select></label>
+      <div class="mfoot"><button class="btn ghost" onclick="closeModal()">ยกเลิก</button><button class="btn" onclick="if($('rqT').value){closeModal();rqNew({teacherId:$('rqT').value,staff:1})}">ต่อไป</button></div>`, true);
+    return;
+  }
+  const d = await run(api('reqDuties', { roundId:S.rid, teacherId:RQ.nw.teacherId })); if(!d) return;
+  RQ.nw.duties = d; RQ.nw.teacherId = d.teacherId;
+  Object.keys(RQ.nw.preset).forEach(dt=>{ if(d.duties.some(x=>x.date===dt && !x.locked && !x.tooLate && !x.past)) RQ.nw.pick[dt] = { method:RQ.nw.preset[dt] }; });
+  S.page='reqnew'; history.replaceState(null,'','#requests');
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.page==='requests'));
+  rqNewDraw();
+  for(const dt of Object.keys(RQ.nw.pick)) await rqLoadCand(dt);
+}
+function rqNewDraw(){
+  const N = RQ.nw, d = N.duties;
+  const chip = x => { const dis = x.locked || x.tooLate || x.past; const on = !!N.pick[x.date];
+    return `<button class="sel${on?' on':''}" ${dis?'disabled style="opacity:.5;cursor:not-allowed"':''} onclick="rqToggle('${x.date}')" title="${x.locked?'ติดคำขอ '+esc(x.locked):x.tooLate?'ต้องขอล่วงหน้าอย่างน้อย 1 วัน':''}">
+      ${on?'☑':'☐'} ${dD(x.date)} · ${x.role==='สำรอง'?'สำรอง':'ห้อง '+esc(x.roomNo)+' '+esc(x.roomName)}${x.locked?' · ติดคำขอ':x.tooLate?' · ช้าเกินไป':''}</button>`; };
+  $('page').innerHTML = `<div class="noprint" style="margin-bottom:8px"><a href="#requests" onclick="go('requests');return false" class="small">← คำขอคุมสอบแทน</a></div>` +
+    frame(`สร้างคำขอ · ${esc(d.name)}`, { part:'PROCTORS', body:`
+    <div class="small muted">${esc(d.group)} · ภาระรวมปัจจุบัน ${d.total}${N.staffMode?' · <b>งานวัดผลสร้างคำขอแทน</b>':''} · ครูต้องขอล่วงหน้าอย่างน้อย 1 วัน</div>
+    <div class="cap">① วันที่ต้องการให้แทน (เลือกได้หลายวัน)</div>
+    <div class="row" style="gap:6px">${d.duties.length?d.duties.map(chip).join(''):'<span class="muted">ไม่มีหน้าที่คุมสอบในรอบนี้</span>'}</div>
+    <div class="cap">② ประเภทและสาเหตุความจำเป็น (บังคับ)</div>
+    <div class="row" style="gap:6px">${Object.keys(d.types).map(k=>`<button class="sel${N.type===k?' on':''}" onclick="RQ.nw.type='${k}';RQ.nw.reason=$('rqReason').value;rqNewDraw()">${esc(d.types[k])}</button>`).join('')}</div>
+    <textarea class="in" id="rqReason" style="margin-top:8px;min-height:70px" placeholder="เช่น นำนักเรียนแข่งขันวิชาการระดับเขต ตามคำสั่งโรงเรียนที่ …" oninput="RQ.nw.reason=this.value">${esc(N.reason)}</textarea>
+    ${Object.keys(N.pick).sort().map(dt=>{ const x=d.duties.find(y=>y.date===dt), p=N.pick[dt];
+      return `<div class="cap">③ ${dS(dt)} · ${x.role==='สำรอง'?'กรรมการสำรอง':'ห้องสอบ '+esc(x.roomNo)+' '+esc(x.roomName)+' · กรรมการคนที่ '+esc(x.n)} — เลือกวิธีและครู</div>
+        <div class="row" style="gap:6px;margin-bottom:6px"><button class="sel${p.method==='sub'?' on':''}" onclick="rqMethod('${dt}','sub')">ให้ครูคุมแทน</button><button class="sel${p.method==='swap'?' on':''}" onclick="rqMethod('${dt}','swap')">สลับวันกับครูท่านอื่น</button>
+          <span class="xs muted">เรียงจากภาระรวมต่ำสุด</span></div>
+        <div id="cand-${dt}">${p.cand?rqCandTable(p.cand,'pk-'+dt):'<div class="empty small">กำลังโหลดรายชื่อ…</div>'}</div>`; }).join('')}
+    <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn ghost" onclick="go('requests')">ยกเลิก</button><button class="btn gold" onclick="rqSubmit()" ${Object.keys(N.pick).length?'':'disabled'}>ส่งคำขอ · แจ้งผู้ถูกจัดทางอีเมล</button></div>` });
+  Object.keys(N.pick).forEach(dt=>{ const sel = N.pick[dt].sel; if(sel!=null){ const el=document.querySelector(`input[name="pk-${dt}"][value="${sel}"]`); if(el) el.checked=true; }
+    document.querySelectorAll(`input[name="pk-${dt}"]`).forEach(el=>el.onchange=()=>{ N.pick[dt].sel = Number(el.value); }); });
+}
+async function rqLoadCand(dt){
+  const p = RQ.nw.pick[dt]; if(!p) return;
+  const c = await api('reqCandidates', { roundId:S.rid, teacherId:RQ.nw.teacherId, date:dt, method:p.method }).catch(e=>{ toast(e.message,true); return null; });
+  if(!c || !RQ.nw.pick[dt]) return; p.cand = c; p.sel = null; rqNewDraw();
+}
+function rqToggle(dt){ const N=RQ.nw; N.reason=$('rqReason').value; if(N.pick[dt]) delete N.pick[dt]; else { N.pick[dt]={ method:'sub' }; rqLoadCand(dt); } rqNewDraw(); }
+function rqMethod(dt, m){ const p=RQ.nw.pick[dt]; RQ.nw.reason=$('rqReason').value; p.method=m; p.cand=null; rqNewDraw(); rqLoadCand(dt); }
+async function rqSubmit(){
+  const N = RQ.nw; N.reason = $('rqReason').value.trim();
+  if(!N.type){ toast('กรุณาเลือกประเภท', true); return; }
+  if(N.reason.length<3){ toast('กรุณาระบุสาเหตุความจำเป็น', true); return; }
+  const items = [];
+  for(const dt of Object.keys(N.pick).sort()){ const p=N.pick[dt]; const x = p.cand && p.sel!=null ? p.cand.list[p.sel] : null;
+    if(!x){ toast('กรุณาเลือกครูสำหรับวันที่ '+dS(dt), true); return; }
+    items.push({ date:dt, method:p.method, toId:x.id, swapDate:x.swapDate||'' }); }
+  const r = await run(api('reqCreate', { roundId:S.rid, teacherId:N.teacherId, type:N.type, reason:N.reason, items })); if(!r) return;
+  RQ.tab='mine'; toast('ส่งคำขอ '+r.id+' แล้ว ระบบแจ้งผู้ถูกจัดทางอีเมล'); go('requests', { id:r.id });
+}
+
+/* แถบเตือน: มีคำขอรอฉันรับทราบ / รอเห็นชอบ */
+async function rqBanner(el){
+  const r = R(); if(!el || !r || !r.parts.PROCTORS) return;
+  const d = await api('reqList', { roundId:S.rid }).catch(()=>null); if(!d) return;
+  RQ.list = d;
+  const todo = d.list.filter(x=>x.status==='open' && x.items.some(i=>i.forMe && i.ack==='pending'));
+  const appr = d.approver ? d.list.filter(x=>x.statusLabel==='รอเห็นชอบ') : [];
+  const redo = d.list.filter(x=>x.mine && (x.statusLabel==='ต้องจัดใหม่' || x.status==='returned'));
+  const b = (n, cls, txt, tab) => n ? `<div class="msg ${cls}" style="cursor:pointer;margin:0 0 10px" onclick="RQ.tab='${tab}';go('requests')">${txt} <b>${n} รายการ</b> — แตะเพื่อเปิด</div>` : '';
+  el.innerHTML = b(todo.length,'warn','📝 มีคำขอคุมสอบแทนรอคุณกดรับทราบ','todo') + b(redo.length,'warn','↩ คำขอของคุณต้องจัดใหม่/แก้ไข','mine') + b(appr.length,'info','✅ คำขอรอเห็นชอบ','approve');
+  return d;
 }
 
 /* ---------- รายชื่อผู้สอบในห้อง ---------- */

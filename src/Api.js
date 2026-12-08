@@ -103,6 +103,21 @@ const WEB_ACTIONS = {
   printIndex:  { fn: () => webPrintIndex_() },
   printSummary:{ fn: (u, p) => webPrintSummary_(String(p.roundId || '')) },
 
+  // คำขอคุมสอบแทน / สลับคุมสอบ (ProctorRequests.js) — สิทธิ์รายละเอียดตรวจในแต่ละฟังก์ชัน
+  reqList:       { fn: (u, p) => reqListWeb_(u, String(p.roundId || '')) },
+  reqGet:        { fn: (u, p) => reqGetWeb_(u, String(p.id || '')) },
+  reqDuties:     { fn: (u, p) => reqDutiesWeb_(u, String(p.roundId || ''), String(p.teacherId || '')) },
+  reqCandidates: { fn: (u, p) => reqCandidatesWeb_(u, String(p.roundId || ''), String(p.teacherId || ''), String(p.date || ''), String(p.method || '')) },
+  reqCreate:     { fn: (u, p) => reqCreateWeb_(u, p) },
+  reqAck:        { fn: (u, p) => reqAckWeb_(u, p, true) },
+  reqDecline:    { fn: (u, p) => reqAckWeb_(u, p, false) },
+  reqRearrange:  { fn: (u, p) => reqRearrangeWeb_(u, p) },
+  reqApprove:    { fn: (u, p) => reqApproveWeb_(u, p) },
+  reqReturn:     { fn: (u, p) => reqReturnWeb_(u, p) },
+  reqResubmit:   { fn: (u, p) => reqResubmitWeb_(u, p) },
+  reqCancel:     { fn: (u, p) => reqCancelWeb_(u, p) },
+  reqPrint:      { fn: (u, p) => reqPrintWeb_(u, String(p.id || '')) },
+
   // งานวัดผล + แอดมิน
   rounds:        { roles: WEB_STAFF, fn: () => webRounds_() },
   round:         { roles: WEB_STAFF, fn: (u, p) => webRoundDetail_(String(p.roundId || '')) },
@@ -114,6 +129,7 @@ const WEB_ACTIONS = {
   proctorPool:   { roles: WEB_STAFF, fn: () => webMasterSheet_('ProctorPool') },
   proctorStats:  { roles: WEB_STAFF, fn: () => webMasterSheet_('ProctorStats') },
   printData:     { roles: WEB_STAFF, fn: (u, p) => webPrintData_(String(p.roundId || '')) },
+  reqTeachers:   { roles: WEB_STAFF, fn: (u, p) => reqTeachersWeb_(String(p.roundId || '')) },
 
   // แอดมิน
   publishPreview:{ roles: WEB_ADMIN, fn: (u, p) => webPublishPreview_(String(p.roundId || ''), String(p.part || '')) },

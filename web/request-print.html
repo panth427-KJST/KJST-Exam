@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ใบคำขอคุมสอบแทน — KJST Exam</title>
+<link rel="icon" href="assets/kjst-logo.png">
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+@page{size:A4 portrait;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;font-family:'Sarabun',sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:#E5E9F2}
+.ui{position:sticky;top:0;z-index:5;background:#1E3A8A;color:#fff;padding:8px 14px;display:flex;gap:10px;align-items:center;font-family:'Prompt'}
+.ui b span{color:#FBBF24}.ui .sp{flex:1}
+.ui button{font:500 .9rem 'Prompt';border:0;border-radius:8px;background:#F59E0B;color:#3B2A05;padding:7px 16px;cursor:pointer}
+#msg{max-width:600px;margin:40px auto;background:#fff;border-radius:12px;padding:20px;text-align:center;font-family:'Prompt'}
+.page{position:relative;width:210mm;min-height:297mm;margin:16px auto;background:#fff;box-shadow:0 8px 28px rgba(15,30,70,.18);padding:16mm 20mm 14mm 25mm;font-size:15.5px;line-height:1.5}
+.no{position:absolute;right:20mm;top:12mm;font-size:14px}
+.logo{display:block;margin:0 auto;height:22mm}
+h1{font-size:19px;text-align:center;margin:6px 0 2px;font-weight:700}
+.c{text-align:center}
+.date{margin-top:10px;padding-left:50%}
+.para{text-indent:2.5em;margin-top:8px;text-align:justify}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+th,td{border:1px solid #777;padding:4px 6px;vertical-align:top}
+th{background:#EEF1F7;font-weight:600}
+.es{color:#1E3A8A;font-size:12.5px;line-height:1.35}
+.box{border:1px solid #777;padding:8px 12px;margin-top:10px;font-size:14.5px;break-inside:avoid}
+.sg{text-align:center;margin-top:14px;line-height:1.35}.sg .l{border-bottom:1px dotted #444;height:22px;width:70mm;margin:0 auto 3px}
+.foot{position:absolute;left:25mm;right:20mm;bottom:8mm;font-size:11px;color:#666;display:flex;justify-content:space-between}
+.wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font:700 64px 'Prompt';color:rgba(220,38,38,.10);transform:rotate(-30deg)}
+@media print{body{background:#fff}.ui,#msg{display:none!important}.page{margin:0;box-shadow:none}}
+@media(max-width:840px){.page{transform-origin:top left;transform:scale(calc((100vw - 8px) / 794px));margin:8px 4px calc((100vw - 802px) * 1.41)}}
+</style>
+</head>
+<body>
+<div class="ui"><b>KJST <span>Exam</span> · ใบคำขอคุมสอบแทน</b><span class="sp"></span><button onclick="print()">🖨 พิมพ์ / บันทึก PDF</button></div>
+<div id="msg">กำลังโหลด…</div>
+<div id="doc"></div>
+<script>if (/[?&]demo=1\b/.test(location.search)) document.write('<script src="demo.js"><\/script>');</script>
+<script>
+/* KJST Exam — ใบคำขอจัดกรรมการกำกับห้องสอบแทน (web/request-print.html?id=EX69-0001) · action reqPrint (src/ProctorRequests.js) */
+const CFG = window.KJST_EXAM || {};
+const QS = new URLSearchParams(location.search);
+const DEMO = QS.get('demo') === '1';
+const $ = id => document.getElementById(id);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TH_M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const TH_MF = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const pd = s => { const m = String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? new Date(+m[1], +m[2]-1, +m[3]) : null; };
+const dS = s => { const d = pd(s); return d ? `${d.getDate()} ${TH_M[d.getMonth()]} ${String(d.getFullYear()+543).slice(2)}` : esc(s); };
+const dF = s => { const d = pd(s); return d ? `${d.getDate()} ${TH_MF[d.getMonth()]} ${d.getFullYear()+543}` : esc(s); };
+const at = s => { const m = String(s||'').match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/); return m ? dS(m[1]) + ' ' + m[2] + ' น.' : esc(s); };
+const slot = (role, no, name, n) => role === 'สำรอง' ? 'กรรมการสำรอง' : `ห้องสอบ ${esc(no)} (${esc(name)})<br>กรรมการคนที่ ${esc(n)}`;
+
+async function api(action, body){
+  if (DEMO) return window.DEMO_API(action, body || {});
+  const session = (() => { try { return localStorage.getItem(CFG.SKEY); } catch (e) { return null; } })();
+  if (!session) throw new Error('กรุณาเข้าสู่ระบบที่หน้าหลักของ KJST Exam ก่อน');
+  const res = await fetch(CFG.API_URL, { method:'POST', body: JSON.stringify(Object.assign({ action, session }, body || {})) });
+  const j = await res.json();
+  if (!j.ok) throw new Error(j.error);
+  return j.data;
+}
+
+function render(x){
+  const approved = x.status === 'approved';
+  const created = x.createdAt, swap = x.items.some(i => i.method === 'swap');
+  const docDate = (x.approvedAt || x.createdAt || '').slice(0, 10);
+  const rows = x.items.map(i => `<tr>
+      <td>${dS(i.date)}${x.times && x.times[i.date] ? '<br>' + esc(x.times[i.date]) + ' น.' : ''}</td>
+      <td>${slot(i.role, i.roomNo, i.roomName, i.n)}</td>
+      <td>${i.method === 'swap' ? 'สลับวัน' : 'คุมแทน'}</td>
+      <td>${esc(i.toName)}${i.method === 'swap' ? `<div class="es" style="color:#111">ผู้ขอรับแทน ${dS(i.swapDate)}<br>${slot(i.swapRole, i.swapRoomNo, i.swapRoomName, i.swapN)}</div>` : ''}</td>
+      <td class="es">ผู้ขอ: ยื่นคำขอ ${at(created)}${x.arrangedBy ? '<br>(จัดโดย ' + esc(x.arrangedBy) + ')' : ''}<br>ผู้ปฏิบัติแทน: ${i.ack === 'ack' ? 'รับทราบ ' + at(i.ackAt) : 'ยังไม่รับทราบ'}</td></tr>`).join('');
+  const S = x.signers;
+  const term = x.term && x.year && !String(x.roundName).includes(x.year) ? ` ภาคเรียนที่ ${esc(x.term)} ปีการศึกษา ${esc(x.year)}` : '';
+  $('doc').innerHTML = `<div class="page">
+    ${approved ? '' : '<div class="wm">ยังไม่สมบูรณ์</div>'}
+    <div class="no">เลขที่คำขอ <b>${esc(x.id)}</b></div>
+    <img class="logo" src="assets/kjst-logo.png" alt="">
+    <h1>แบบคำขอจัดกรรมการกำกับห้องสอบแทน / ขอสลับการกำกับห้องสอบ</h1>
+    <div class="c">${esc(x.school)} · ${esc(x.roundName)}</div>
+    <div class="date">วันที่ ${dF(docDate)}</div>
+    <div style="margin-top:8px"><b>เรื่อง</b>&nbsp; ขอจัดกรรมการกำกับห้องสอบแทน${swap ? ' / ขอสลับการกำกับห้องสอบ' : ''}</div>
+    <div><b>เรียน</b>&nbsp; ผู้อำนวยการ${esc(x.school)}</div>
+    <div class="para">ด้วยข้าพเจ้า ${esc(x.teacher)}${x.dept ? ' กลุ่มสาระการเรียนรู้' + esc(x.dept.replace(/^กลุ่มสาระการเรียนรู้/, '')) : ''} ได้รับแต่งตั้งเป็นกรรมการกำกับห้องสอบ ${esc(x.roundName)}${term} มีความจำเป็นเนื่องจาก <b>${esc(x.typeLabel)}</b> ${esc(x.reason)} จึงขอจัดกรรมการกำกับห้องสอบแทน ดังนี้</div>
+    <table><thead><tr><th style="width:15%">วันที่ / เวลา</th><th style="width:22%">ห้องสอบ · หน้าที่</th><th style="width:10%">วิธี</th><th>ผู้ปฏิบัติแทน</th><th style="width:28%">ลงนามอิเล็กทรอนิกส์</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="para">จึงเรียนมาเพื่อโปรดพิจารณา</div>
+    <div class="box"><b>ความเห็นหัวหน้างานวัดผลและประเมินผล</b> &nbsp;${approved ? '☑ เห็นชอบ <span class="es">(ในระบบ ' + at(x.approvedAt) + (x.approvedBy ? ' · ' + esc(x.approvedBy) : '') + ')</span>' : '☐ เห็นชอบ'}
+      <div class="sg"><div class="l"></div>(${esc(S.head.name)})<br>${esc(S.head.title)}</div></div>
+    <div class="box"><b>ความเห็นรองผู้อำนวยการกลุ่มบริหารงานวิชาการ</b> &nbsp;☐ เห็นควรอนุญาต &nbsp;☐ อื่น ๆ ……………………………………
+      <div class="sg"><div class="l"></div>(${esc(S.deputy.name)})<br>${esc(S.deputy.title)}</div></div>
+    <div class="box"><b>คำสั่งผู้อำนวยการ</b> &nbsp;☐ อนุญาต &nbsp;☐ ไม่อนุญาต
+      <div class="sg"><div class="l"></div>(${esc(S.director.name)})<br>${esc(S.director.title)}</div></div>
+    <div class="foot"><span>KJST Exam · ระบบจัดสอบกลาง</span><span>${approved ? 'ตารางคุมสอบฉบับที่ ' + esc(x.pubVersion) : esc(x.statusLabel)}</span></div>
+  </div>`;
+  document.title = 'ใบคำขอ ' + x.id + ' — KJST Exam';
+}
+
+(async () => {
+  const id = QS.get('id');
+  if (!id) { $('msg').textContent = 'ไม่ได้ระบุเลขที่คำขอ'; return; }
+  try { render(await api('reqPrint', { id })); $('msg').hidden = true; }
+  catch (e) { $('msg').textContent = e.message; }
+})();
+</script>
+</body>
+</html>

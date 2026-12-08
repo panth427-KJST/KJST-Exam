@@ -19,6 +19,7 @@ function webInit_(u) {
     app: { name: APP.NAME, version: APP.VERSION },
     pub: webPubRounds_(),
     myClasses: webMyClasses_(u),
+    reqApprover: (function () { try { return reqIsApprover_(); } catch (e) { return false; } })(),
     links: staff ? {
       master: 'https://docs.google.com/spreadsheets/d/' + getConfig('MASTER_ID') + '/edit',
       rounds: 'https://drive.google.com/drive/folders/' + getConfig('ROUNDS_FOLDER_ID'),

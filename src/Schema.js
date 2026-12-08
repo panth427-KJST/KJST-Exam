@@ -50,6 +50,11 @@ const SHEET_MASTER = {
       ['SCHOOL_DOMAIN', DEFAULT_IDS.SCHOOL_DOMAIN, 'โดเมนบัญชี Google ที่เข้าเว็บแอปได้'],
       ['WEB_APP_URL', DEFAULT_IDS.WEB_APP_URL, 'หน้าเว็บแอปบน GitHub Pages (ใช้ในเมนู "เปิดเว็บแอป")'],
       ['TEST_ROUNDS', DEFAULT_IDS.TEST_ROUNDS, 'roundId ของรอบทดสอบ (คั่นด้วยจุลภาค) — เว็บแสดงแถบเตือนและลายน้ำ "ข้อมูลทดสอบระบบ" · ลบออกเมื่อเผยแพร่จริง'],
+      ['MEASURE_HEAD_EMAIL', DEFAULT_IDS.MEASURE_HEAD_EMAIL, 'อีเมลหัวหน้างานวัดผล — ผู้เห็นชอบคำขอคุมสอบแทน (แอดมินเห็นชอบแทนได้)'],
+      ['REQ_MIN_DAYS', DEFAULT_IDS.REQ_MIN_DAYS, 'ครูต้องขอคุมสอบแทนล่วงหน้าอย่างน้อยกี่วัน (งานวัดผลสร้างคำขอได้ทุกเวลา)'],
+      ['SIGN_MEASURE_HEAD', DEFAULT_IDS.SIGN_MEASURE_HEAD, 'ผู้ลงนามในใบคำขอ: ชื่อ|ตำแหน่ง'],
+      ['SIGN_ACAD_DEPUTY', DEFAULT_IDS.SIGN_ACAD_DEPUTY, 'ผู้ลงนามในใบคำขอ: ชื่อ|ตำแหน่ง'],
+      ['SIGN_DIRECTOR', DEFAULT_IDS.SIGN_DIRECTOR, 'ผู้ลงนามในใบคำขอ: ชื่อ|ตำแหน่ง'],
     ],
   },
   Users: {
@@ -119,6 +124,23 @@ const SHEET_MASTER = {
     text: ['jobId', 'roundId'],
     protect: 'WARN',
     widths: { 'งาน': 160, 'ขอโดย': 210, 'ขอเมื่อ': 150, 'เสร็จเมื่อ': 150, 'ผลลัพธ์': 360 },
+  },
+  ProctorRequests: {
+    // คำขอคุมสอบแทน / สลับคุมสอบ — หนึ่งแถวต่อคำขอ (ProctorRequests.js) · reason ห้ามส่งออกไฟล์ Published
+    headers: ['id', 'roundId', 'roundName', 'type', 'type_label', 'teacherId', 'teacher', 'dept', 'arranged_by', 'arranged_by_email',
+      'reason', 'status', 'status_label', 'items_total', 'ack_progress', 'created_at', 'updated_at', 'approved_by', 'approved_at',
+      'return_note', 'pub_version', 'history'],
+    text: ['id', 'roundId', 'teacherId', 'ack_progress'],
+    protect: 'WARN',
+    widths: { teacher: 200, reason: 300, history: 300 },
+  },
+  ProctorRequestItems: {
+    // หนึ่งแถวต่อวันที่ขอ · method: sub = คุมแทน / swap = สลับวัน · ack: pending / ack / declined
+    headers: ['request_id', 'item_id', 'method', 'date', 'role', 'roomNo', 'roomName', 'n', 'from_id', 'to_id', 'to_name',
+      'swap_date', 'swap_role', 'swap_roomNo', 'swap_roomName', 'swap_n', 'load_to', 'ack', 'ack_at', 'decline_note', 'declined_at', 'declined_by'],
+    text: ['request_id', 'item_id', 'date', 'roomNo', 'from_id', 'to_id', 'swap_date', 'swap_roomNo'],
+    protect: 'WARN',
+    widths: { to_name: 200, decline_note: 260 },
   },
   AuditLog: {
     headers: ['เวลา', 'email', 'roundId', 'ชีต', 'เซลล์', 'ค่าเดิม', 'ค่าใหม่', 'การกระทำ'],
@@ -220,7 +242,7 @@ const ROUND_TAIL_SHEETS = {
     // หนึ่งแถวต่อห้องต่อวัน (หน้าที่ = คุมห้อง) + แถวกรรมการสำรองของวัน (หน้าที่ = สำรอง)
     headers: ['วันที่', 'sessionId', 'ห้องสอบที่', 'ชื่อห้อง', 'หน้าที่', 'teacherId 1', 'กรรมการ 1', 'teacherId 2', 'กรรมการ 2', 'ที่มา', 'ปัญหา'],
     text: ['วันที่', 'sessionId', 'ห้องสอบที่', 'ชื่อห้อง', 'teacherId 1', 'teacherId 2'],
-    lists: { 'หน้าที่': ['คุมห้อง', 'สำรอง'], 'ที่มา': ['AUTO', 'MANUAL'] },
+    lists: { 'หน้าที่': ['คุมห้อง', 'สำรอง'], 'ที่มา': ['AUTO', 'MANUAL', 'REQUEST'] },
     widths: { 'กรรมการ 1': 210, 'กรรมการ 2': 210, 'ปัญหา': 260 },
   },
   ProctorSummary: {
