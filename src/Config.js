@@ -10,7 +10,7 @@
 const APP = {
   NAME: 'KJST Exam — ระบบจัดสอบกลาง',
   MENU: '📋 ระบบจัดสอบ',
-  VERSION: '0.5.1',
+  VERSION: '0.5.2',
 };
 
 /** ID เริ่มต้น (สร้างเมื่อ 4 ธ.ค. 2569 ในไดรฟ์ panth427@kjst.ac.th) */

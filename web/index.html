@@ -84,6 +84,8 @@ header.top{background:var(--bar);color:#fff;position:sticky;top:0;z-index:20;box
 .icob{background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:9px;width:36px;height:36px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 nav.tabs{max-width:1180px;margin:0 auto;padding:12px 14px 0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 nav.tabs::-webkit-scrollbar{display:none}
+@media(min-width:760px){nav.tabs{flex-wrap:wrap;overflow:visible;row-gap:6px}}
+@media(max-width:759px){nav.tabs{mask-image:linear-gradient(90deg,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}}
 nav.tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 13px;font-family:var(--f-display);font-size:.86rem;cursor:pointer;color:var(--ink)}
 nav.tabs button.on{background:var(--btn);border-color:var(--btn);color:#fff}
 nav.tabs .sep{flex:0 0 1px;background:var(--line);margin:4px 2px}
@@ -222,7 +224,7 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:.92rem;color:var(--
 <script>
 const CFG = window.KJST_EXAM;
 const DEMO = /[?&]demo=1\b/.test(location.search);
-const PAGE_VERSION = '0.5.1';
+const PAGE_VERSION = '0.5.2';
 const S = { session:null, init:null, page:'', rid:'', round:null };
 const STATUS_TH = { DRAFT:'ร่าง', READY:'พร้อมเผยแพร่', PUBLISHED:'เผยแพร่แล้ว', EDITING:'กำลังแก้ไข', CLOSED:'ปิดรอบ' };
 const PART_TH = { SCHEDULE:'ตารางสอบ', SEATS:'ที่นั่งสอบ', PROCTORS:'ตารางคุมสอบ' };
@@ -362,14 +364,14 @@ async function pHome(){
   const t = todayIso(), first = r.days[0], last = r.days[r.days.length-1];
   const left = first ? Math.round((pd(first)-pd(t))/864e5) : null;
   const when = !first ? '' : left > 0 ? `อีก ${left} วัน` : (t<=last ? 'อยู่ในช่วงสอบ' : 'สอบเสร็จแล้ว');
-  const menu = [['duties','🗓 คุมสอบของฉัน','ครู'],['schedule','📋 ตารางสอบ','ทุกคน'],['search','🔎 ค้นหาที่นั่ง','ครู'],['roster','🧾 รายชื่อในห้องสอบ','ครู'],['class','🏫 ห้องที่ปรึกษา','ครูที่ปรึกษา'],['board','📊 คุมสอบทั้งหมด','ทุกคน']];
+  const menu = [['duties','🗓 คุมสอบของฉัน','ครู'],['schedule','📋 ตารางสอบ','ทุกคน'],['search','🔎 ค้นหาที่นั่ง','ครู'],['roster','🧾 รายชื่อในห้องสอบ','ครู'],['class','🏫 ห้องที่ปรึกษา','ครูที่ปรึกษา'],['board','📊 คุมสอบทั้งหมด','ทุกคน'],['requests','📝 คำขอคุมสอบแทน','ครู']].concat(isStaff()?[['rounds','⚙ จัดสอบ','งานวัดผล'],['unav','📅 วันไม่ว่างกรรมการ','งานวัดผล']]:[]);
   const sched = r.parts.SCHEDULE ? `<div class="card" id="homeSch"><div class="empty">กำลังโหลดตารางสอบ…</div></div>` : `<div class="card">${notPub('SCHEDULE')}</div>`;
   $('page').innerHTML = frame('การสอบ', { body:`<div id="rqBan"></div><div class="exhome">
     <div class="card">
       <div class="row" style="justify-content:space-between"><h3 style="font-size:1.15rem">${esc(r.name)}</h3>${r.test?'<span class="pill p-red">ทดสอบระบบ</span>':''}</div>
       <div class="muted small">${first?`${dS(first)} – ${dS(last)} · สอบ ${r.days.length} วัน · ${when}`:'ยังไม่มีวันสอบ'}</div>
       <div class="parts">${['SCHEDULE','SEATS','PROCTORS'].map(p=>{ const x=r.parts[p]; return `<div><span>${PART_TH[p]}</span><span>${x?`<span class="pill p-ok">เผยแพร่แล้ว</span> <small class="num muted">ฉบับที่ ${esc(x.version)} · ${atS(x.at)}</small>`:'<span class="pill p-wait">ยังไม่เผยแพร่</span>'}</span></div>`; }).join('')}</div>
-      <div class="menus">${menu.map(m=>`<button type="button" onclick="go('${m[0]}')">${m[1]}<i>${m[2]}</i></button>`).join('')}</div>
+      <div class="menus">${menu.map(m=>`<button type="button" onclick="${m[0]==='unav'?"go('proctors','unav')":`go('${m[0]}')`}">${m[1]}<i>${m[2]}</i></button>`).join('')}</div>
       <div id="homeNext" style="margin-top:12px"></div>
     </div>
     ${sched}</div>` });
