@@ -57,12 +57,21 @@
     if (q.status === 'open') q.statusLabel = q.items.some(i => i.ack === 'declined') ? 'ต้องจัดใหม่' : q.items.every(i => i.ack === 'ack') ? 'รอเห็นชอบ' : 'รอรับทราบ';
     return ret || { ok: true }; };
   const API = {
+    notice: () => ({ today: plus(0), deadlines: [
+      { days: [plus(15), plus(16)], submit: plus(6), pack: plus(9) }, { days: [plus(19)], submit: plus(9), pack: plus(12) },
+      { days: [plus(20)], submit: plus(12), pack: plus(13) }, { days: [plus(21)], submit: plus(13), pack: plus(14) }] }),
     loginGoogle: () => ({ session: 'a'.repeat(48), user: users[role] }),
     loginPassword: p => { role = users[String(p.username).toUpperCase()] ? String(p.username).toUpperCase() : 'TEACHER'; return { session: 'a'.repeat(48), user: users[role] }; },
     init: () => ({ user: users[role], app: { name: 'KJST Exam', version: '0.4.0' }, links: role === 'TEACHER' ? {} : { master: '#', rounds: '#', reports: '#' },
       myClasses: ['ม.4/1'],
       pub: [{ roundId: round.roundId, name: round.name, type: 'INT', test: true, days: [plus(5), plus(6), plus(9)],
-        parts: { SCHEDULE: { version: 1, at: plus(-2) + ' 11:59', count: 36 }, SEATS: { version: 2, at: plus(-1) + ' 12:00', count: 7104 }, PROCTORS: { version: 1, at: plus(-1) + ' 13:19', count: 148 } } }] }),
+        deadlines: [
+        { days: [plus(15), plus(16)], submit: plus(6), pack: plus(9) },
+        { days: [plus(19)], submit: plus(9), pack: plus(12) },
+        { days: [plus(20)], submit: plus(12), pack: plus(13) },
+        { days: [plus(21)], submit: plus(13), pack: plus(14) },
+      ],
+      parts: { SCHEDULE: { version: 1, at: plus(-2) + ' 11:59', count: 36 }, SEATS: { version: 2, at: plus(-1) + ' 12:00', count: 7104 }, PROCTORS: { version: 1, at: plus(-1) + ' 13:19', count: 148 } } }] }),
     myDuties: () => ({ rounds: [
       { roundId: round.roundId, name: round.name, status: 'PUBLISHED', version: 1, publishedAt: plus(-2) + ' 15:40', duties: [
         { date: plus(0), role: 'คุมห้อง', roomNo: '03', roomName: 'ม.4/3', zone: 'อาคาร 2 ชั้น 1', n: 1, start: '08:30', end: '15:30', partners: [{ name: 'ครูตัวอย่าง สมใจ', n: 2 }] },

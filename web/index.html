@@ -143,6 +143,15 @@ nav.tabs .sep{flex:0 0 1px;background:var(--line);margin:4px 2px}
 .lhero .bar{width:clamp(56px,4vw,84px);height:3px;background:var(--gold);margin-top:clamp(18px,2.6vh,30px)}
 .lfeat{display:flex;flex-wrap:wrap;gap:clamp(8px,.7vw,12px);margin-top:clamp(18px,3vh,34px)}
 .lfeat span{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);border-radius:99px;padding:.35em .95em;font-family:var(--f-display);font-size:clamp(.84rem,.9vw,1.05rem);color:#E6ECFA}
+.lnote{margin-top:clamp(18px,3vh,32px);border:1px solid rgba(251,191,36,.55);background:rgba(251,191,36,.1);border-radius:16px;padding:clamp(14px,1.4vw,22px) clamp(16px,1.6vw,26px);max-width:36rem}
+.lnote .k{font-family:var(--f-display);font-size:clamp(.8rem,.85vw,.98rem);color:#FBBF24;letter-spacing:.06em}
+.lnote .big{font-family:var(--f-display);font-weight:600;color:#FBBF24;font-size:clamp(1.45rem,2.1vw,2.4rem);line-height:1.3;margin-top:2px}
+.lnote .big.red{color:#FCA5A5}
+.lnote .tx{color:#fff;font-size:clamp(1rem,1.2vw,1.35rem);line-height:1.55;margin-top:2px}
+.lnote .tx b{font-family:var(--f-display);font-weight:600}
+.lnote ul{list-style:none;margin:10px 0 0;padding:10px 0 0;border-top:1px solid rgba(255,255,255,.18);display:flex;flex-direction:column;gap:4px}
+.lnote li{color:#DCE4F7;font-size:clamp(.86rem,.95vw,1.05rem);display:flex;justify-content:space-between;gap:12px}
+.lnote li span:last-child{color:#FBBF24;white-space:nowrap;font-family:var(--f-display)}
 #lver{color:#A9B8E0;font-size:clamp(.78rem,.8vw,.95rem)}
 .lform{display:flex;align-items:center;justify-content:center;padding:clamp(28px,4vw,64px) clamp(18px,3vw,56px)}
 .lcard{width:100%;max-width:clamp(360px,26vw,440px);font-size:clamp(1rem,1vw,1.12rem)}
@@ -166,6 +175,27 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:.92rem;color:var(--
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1E3A8A;color:#fff;padding:10px 18px;border-radius:10px;z-index:70;max-width:90vw;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 #toast.err{background:var(--red)}
 .demo{background:var(--gold);color:#3B2A05;text-align:center;font-size:.8rem;font-weight:600;padding:3px;font-family:var(--f-display)}
+/* ---------- กำหนดส่งข้อสอบ / บรรจุซอง (หน้าแรก) ---------- */
+.dl{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:14px;margin-bottom:12px}
+.dl .hd{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.dl .hd h3{font-size:1.08rem;display:flex;gap:8px;align-items:center}
+.dl .nx{font-size:.86rem;background:var(--gold-soft);color:var(--gold-ink);border-radius:99px;padding:4px 12px;font-family:var(--f-display)}
+.dl .nx.red{background:var(--red-soft);color:var(--red)}
+.dl .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.dlg{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface-2);cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:border-color .15s}
+.dlg:hover{border-color:var(--navy)}
+.dlg.cur{border:2px solid var(--gold);background:var(--surface);box-shadow:0 6px 18px -12px rgba(146,64,14,.6)}
+.dlg.done{opacity:.55}
+.dlg .ex small{display:block;font-size:.74rem;color:var(--muted)}
+.dlg .ex b{font-family:var(--f-display);font-size:1.05rem;color:var(--navy)}
+.dlg .ex i{font-style:normal;font-size:.78rem;color:var(--muted)}
+.dls{display:grid;grid-template-columns:22px 1fr auto;gap:2px 8px;align-items:center;font-size:.88rem}
+.dls .ic{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;background:var(--blue-soft);color:var(--navy)}
+.dls .tx b{font-family:var(--f-display);font-weight:600}.dls .tx span{display:block;font-size:.8rem;color:var(--muted)}
+.dls.done .ic{background:var(--green-soft);color:var(--green)}.dls.done .tx b{text-decoration:line-through;text-decoration-color:var(--muted)}
+.dls.soon .ic{background:var(--gold-soft);color:var(--gold-ink)}
+.dls.today .ic{background:var(--red);color:#fff}
+.dl .ft{font-size:.78rem;color:var(--muted);margin-top:8px}
 @media (max-width:860px){#login{grid-template-columns:1fr}.lpanel{padding:26px 22px;gap:22px}.lpanel h1{font-size:1.8rem}.lfeat{display:none}#lver{display:none}.lcard{max-width:420px}.exhome,.cols{grid-template-columns:1fr}.menus{grid-template-columns:1fr 1fr}.upill{display:none}.body{padding:12px}}
 @media print{header.top,nav.tabs,.noprint,.demo{display:none!important}body{background:#fff}.frame{box-shadow:none;border:0}.wrap{padding:0}.tbl{max-height:none;overflow:visible}}
 </style>
@@ -184,6 +214,7 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:.92rem;color:var(--
       <h1>ระบบจัดสอบกลาง</h1>
       <p>ตารางสอบ ห้องสอบ เลขที่นั่งสอบ และตารางคุมสอบ ครูทุกคนดูหน้าที่คุมสอบของตนเองได้ที่นี่</p>
       <div class="bar"></div>
+      <div class="lnote" id="lnote" hidden></div>
       <div class="lfeat"><span>📋 ตารางสอบ</span><span>🪑 เลขที่นั่งสอบ</span><span>🗓 ตารางคุมสอบ</span><span>🖨 พิมพ์เอกสาร</span></div>
     </div>
     <div id="lver"></div>
@@ -224,7 +255,7 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:.92rem;color:var(--
 <script>
 const CFG = window.KJST_EXAM;
 const DEMO = /[?&]demo=1\b/.test(location.search);
-const PAGE_VERSION = '0.5.3';
+const PAGE_VERSION = '0.6.0';
 const S = { session:null, init:null, page:'', rid:'', round:null };
 const STATUS_TH = { DRAFT:'ร่าง', READY:'พร้อมเผยแพร่', PUBLISHED:'เผยแพร่แล้ว', EDITING:'กำลังแก้ไข', CLOSED:'ปิดรอบ' };
 const PART_TH = { SCHEDULE:'ตารางสอบ', SEATS:'ที่นั่งสอบ', PROCTORS:'ตารางคุมสอบ' };
@@ -296,7 +327,29 @@ const GIS = {
 
 /* ===== เข้าสู่ระบบ ===== */
 function lmsg(m, kind){ const e=$('lmsg'); e.hidden=!m; e.className='msg '+(kind||'err'); e.textContent=m||''; }
-function showLogin(m, kind){ $('app').hidden=true; $('login').hidden=false; lmsg(m, kind); GIS.render(); }
+function showLogin(m, kind){ $('app').hidden=true; $('login').hidden=false; lmsg(m, kind); GIS.render(); loginNotice(); }
+/* หน้าเข้าสู่ระบบ: เตือนกำหนดส่งข้อสอบ/บรรจุซองที่ใกล้ที่สุด (action notice ไม่ต้องล็อกอิน · ชีต Deadlines) */
+async function loginNotice(){
+  const el = $('lnote'); if(!el || loginNotice.done) return; loginNotice.done = true;
+  const d = await api('notice').catch(()=>null); if(!d || !d.deadlines || !d.deadlines.length) return;
+  const t = d.today || todayIso(), diff = x => Math.round((pd(x)-pd(t))/864e5);
+  const days = ds => { const by = {}; ds.forEach(x => { const m = TH_M[pd(x).getMonth()]; (by[m] = by[m] || []).push(pd(x).getDate()); });
+    const parts = Object.keys(by).map(m => { const n = by[m]; return (n.length > 1 ? n.slice(0,-1).join(', ') + ' และ ' + n[n.length-1] : n[0]) + ' ' + m; });
+    return parts.length > 1 ? parts.slice(0,-1).join(', ') + ' และ ' + parts[parts.length-1] : parts[0]; };
+  const dm = x => `${pd(x).getDate()} ${TH_M[pd(x).getMonth()]}`;
+  const NM = { submit:'ส่งข้อสอบ', pack:'บรรจุซอง' };
+  const steps = [];
+  d.deadlines.forEach(g => ['submit','pack'].forEach(k => { if(g[k] >= t) steps.push({ k, d:g[k], g }); }));
+  steps.sort((a,b) => a.d.localeCompare(b.d) || (a.k==='submit'?-1:1));
+  if(!steps.length) return;
+  const f = steps[0], n = diff(f.d);
+  const head = n <= 0 ? 'วันนี้ครบกำหนด' : `เหลือเวลาอีก ${n} วัน`;
+  const first = steps.filter(x => x.d === f.d);
+  el.innerHTML = `<div class="k">⏰ กำหนดส่งข้อสอบ / บรรจุซอง</div><div class="big${n<=1?' red':''}">${head}</div>
+    ${first.map(x => `<div class="tx">วิชาที่สอบวันที่ ${days(x.g.days)} <b>${NM[x.k]}วันที่ ${dm(x.d)}</b></div>`).join('')}
+    ${steps.length > first.length ? `<ul>${steps.slice(first.length, first.length+4).map(x => `<li><span>${NM[x.k]} · วิชาที่สอบ ${days(x.g.days)}</span><span>${dm(x.d)}</span></li>`).join('')}</ul>` : ''}`;
+  el.hidden = false;
+}
 async function loginWith(action, body){
   lmsg(''); busy(true);
   try{ const d = await api(action, body); S.session=d.session; ls.set(CFG.SKEY, d.session); await enter(); }
@@ -366,7 +419,7 @@ async function pHome(){
   const when = !first ? '' : left > 0 ? `อีก ${left} วัน` : (t<=last ? 'อยู่ในช่วงสอบ' : 'สอบเสร็จแล้ว');
   const menu = [['duties','🗓 คุมสอบของฉัน','ครู'],['schedule','📋 ตารางสอบ','ทุกคน'],['search','🔎 ค้นหาที่นั่ง','ครู'],['roster','🧾 รายชื่อในห้องสอบ','ครู'],['class','🏫 ห้องที่ปรึกษา','ครูที่ปรึกษา'],['board','📊 คุมสอบทั้งหมด','ทุกคน'],['requests','📝 คำขอคุมสอบแทน','ครู']].concat(isStaff()?[['rounds','⚙ จัดสอบ','งานวัดผล'],['unav','📅 วันไม่ว่างกรรมการ','งานวัดผล']]:[]);
   const sched = r.parts.SCHEDULE ? `<div class="card" id="homeSch"><div class="empty">กำลังโหลดตารางสอบ…</div></div>` : `<div class="card">${notPub('SCHEDULE')}</div>`;
-  $('page').innerHTML = frame('การสอบ', { body:`<div id="rqBan"></div><div class="exhome">
+  $('page').innerHTML = frame('การสอบ', { body:`<div id="dlBan"></div><div id="rqBan"></div><div class="exhome">
     <div class="card">
       <div class="row" style="justify-content:space-between"><h3 style="font-size:1.15rem">${esc(r.name)}</h3>${r.test?'<span class="pill p-red">ทดสอบระบบ</span>':''}</div>
       <div class="muted small">${first?`${dS(first)} – ${dS(last)} · สอบ ${r.days.length} วัน · ${when}`:'ยังไม่มีวันสอบ'}</div>
@@ -375,7 +428,8 @@ async function pHome(){
       <div id="homeNext" style="margin-top:12px"></div>
     </div>
     ${sched}</div>` });
-  if(r.parts.SCHEDULE){ const d = await run(loadSchedule()); if(d && $('homeSch')) renderSchGrid('homeSch', d, true); }
+  dlBanner($('dlBan'), r, null);
+  if(r.parts.SCHEDULE){ const d = await run(loadSchedule()); if(d && $('homeSch')) renderSchGrid('homeSch', d, true); if(d) dlBanner($('dlBan'), r, d.items); }
   if(r.parts.PROCTORS){ const m = await api('myDuties').catch(()=>null); const g = m && m.rounds.find(x=>x.roundId===S.rid);
     const nx = g && g.duties.find(x=>x.date>=t);
     if($('homeNext')) $('homeNext').innerHTML = nx ? `<div class="duty ${nx.date===t?'today':''}"><span class="d">หน้าที่ถัดไปของคุณ · ${dS(nx.date)}</span><span class="rm" style="font-size:1.1rem">${nx.role==='สำรอง'?'กรรมการสำรองประจำวัน':`ห้องสอบ ${esc(nx.roomNo)} · ${esc(nx.roomName)}`}</span><button class="btn ghost sm" style="justify-self:start" onclick="go('duties')">ดูตารางคุมสอบของฉัน →</button></div>` : '';
@@ -632,6 +686,32 @@ async function rqSubmit(){
 }
 
 /* แถบเตือน: มีคำขอรอฉันรับทราบ / รอเห็นชอบ */
+/* ---------- แจ้งเตือนกำหนดส่งข้อสอบ / บรรจุซอง ----------
+ * r.deadlines = [{ days:['2026-12-24','2026-12-25'], submit:'2026-12-15', pack:'2026-12-18', note:'' }]
+ * ซ่อนทั้งกล่องเมื่อเลยวันบรรจุซองของกลุ่มสุดท้ายแล้ว */
+function dlBanner(el, r, items){
+  const L = (r.deadlines || []).slice().sort((a,b) => (a.days[0]||'').localeCompare(b.days[0]||''));
+  const t = todayIso();
+  if(!el || !L.length || L.every(g => g.pack < t)) { if(el) el.innerHTML = ''; return; }
+  const diff = d => Math.round((pd(d) - pd(t)) / 864e5);
+  const st = d => { const n = diff(d); return n < 0 ? ['done','ผ่านแล้ว'] : n === 0 ? ['today','วันนี้'] : n <= 3 ? ['soon',`อีก ${n} วัน`] : ['',`อีก ${n} วัน`]; };
+  const steps = []; L.forEach((g, i) => { steps.push({ i, k:'submit', d:g.submit }); steps.push({ i, k:'pack', d:g.pack }); });
+  const next = steps.filter(x => x.d >= t).sort((a,b) => a.d.localeCompare(b.d))[0];
+  const NM = { submit:'ส่งข้อสอบ', pack:'บรรจุซอง' };
+  const mo = x => TH_M[pd(x).getMonth()];
+  const range = ds => ds.length === 1 ? `${dD(ds[0])} ${mo(ds[0])}` : `${dD(ds[0])}${mo(ds[0])!==mo(ds[ds.length-1])?' '+mo(ds[0]):''} – ${dD(ds[ds.length-1])} ${mo(ds[ds.length-1])}`;
+  const cnt = ds => { if(!items) return ''; const xs = items.filter(x => x['ประเภท'] !== 'พัก' && ds.includes(x['วันที่']));
+    const lv = [...new Set(xs.map(x => x['ระดับชั้น']))].sort(); return xs.length ? `${lv.join(' ')} · ${new Set(xs.map(x=>x['รหัสวิชา'])).size} วิชา` : ''; };
+  const step = (g, k, n) => { const [c, txt] = st(g[k]); return `<div class="dls ${c}"><span class="ic">${c==='done'?'✓':n}</span><span class="tx"><b>${NM[k]}</b><span>${dS(g[k])}</span></span><span class="pill ${c==='today'?'p-red':c==='soon'?'p-gold':c==='done'?'p-ok':'p-blue'}">${txt}</span></div>`; };
+  const nd = next && diff(next.d);
+  el.innerHTML = `<div class="dl"><div class="hd"><h3>📦 กำหนดส่งข้อสอบและบรรจุซอง</h3>
+      ${next ? `<span class="nx${nd<=1?' red':''}">ถัดไป: ${NM[next.k]} วิชาที่สอบ ${range(L[next.i].days)} · ${dD(next.d)} ${mo(next.d)} (${nd===0?'วันนี้':`อีก ${nd} วัน`})</span>` : ''}</div>
+    <div class="grid">${L.map((g, i) => `<div class="dlg${g.pack < t ? ' done' : ''}${next && next.i === i ? ' cur' : ''}" onclick="SCH.day='${g.days[0]}';go('schedule')" title="ดูตารางสอบวันที่ ${range(g.days)}">
+      <div class="ex"><small>วิชาที่สอบ</small><b>${range(g.days)}</b>${cnt(g.days) ? `<i> · ${esc(cnt(g.days))}</i>` : ''}</div>
+      ${step(g, 'submit', 1)}${step(g, 'pack', 2)}${g.note ? `<div class="xs muted">${esc(g.note)}</div>` : ''}</div>`).join('')}</div>
+    <div class="ft">ส่งข้อสอบ/บรรจุซองที่งานวัดผล · แตะกล่องเพื่อดูตารางสอบของวันนั้น</div></div>`;
+}
+
 async function rqBanner(el){
   const r = R(); if(!el || !r || !r.parts.PROCTORS) return;
   const d = await api('reqList', { roundId:S.rid }).catch(()=>null); if(!d) return;

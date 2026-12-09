@@ -230,9 +230,12 @@ function webPubRounds_() {
     g.days = g.days || {};
     g.days[d] = 1;
   });
+  let DL = {};
+  try { DL = webDeadlines_(); } catch (e) { console.warn('Deadlines', e); }
   return Object.keys(R).map(k => {
     const g = R[k];
     g.days = Object.keys(g.days || {}).sort();
+    g.deadlines = DL[k] || [];
     return g;
   }).sort((a, b) => String(b.days[0] || '').localeCompare(String(a.days[0] || '')));
 }

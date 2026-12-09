@@ -85,6 +85,7 @@ const WEB_PUBLIC_ACTIONS = {
   ping: () => ({ app: APP.NAME, version: APP.VERSION, clientId: getConfig('GOOGLE_CLIENT_ID'), domain: getConfig('SCHOOL_DOMAIN') || 'kjst.ac.th' }),
   loginGoogle: p => loginGoogle_(p),
   loginPassword: p => loginPassword_(p),
+  notice: () => webNotice_(),
 };
 
 /* ===== ต้องล็อกอิน ===== */
