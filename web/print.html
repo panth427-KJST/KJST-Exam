@@ -150,51 +150,60 @@ body{background:#E5E9F2}
 .bt{width:100%;font-size:9pt;border-collapse:collapse}.bt td{border-bottom:.25mm dotted #9CA3AF;height:5mm;padding:0 1mm}
 .sig2{text-align:center;font-size:9pt}.sig2 .u{border-bottom:.3mm dotted #6B7280;height:8mm;margin:0 2mm 1mm}
 
-/* ---------- 3 ใบปะหน้าซอง ---------- */
-.r3{padding:7mm 9mm}
-.r3 .frame{height:100%;border:.7mm solid var(--navy);border-radius:3mm;display:flex;flex-direction:column;overflow:hidden}
-.r3 .hd{padding:2.5mm 4mm;border-bottom:.5mm solid var(--navy);align-items:center}
-.r3 .hd .logo{height:15mm}.r3 .hd .t h1{font-size:15pt}
-.r3 .wrn{font:700 10.5pt 'Prompt';color:var(--red);border:.5mm solid var(--red);border-radius:1.5mm;padding:1mm 3mm;text-align:center;line-height:1.25}
-.r3 .code{font:600 8pt 'Prompt';color:var(--mute);text-align:right;margin-top:1mm}
-.r3 .hero{display:grid;grid-template-columns:82mm 1fr 60mm;border-bottom:.5mm solid var(--navy);flex:1;min-height:0}
-.r3 .hero>div,.r3 .mid>div{padding:3mm 4mm;display:flex;flex-direction:column;justify-content:center;min-width:0}
-.r3 .when{background:var(--navy);color:#fff}
-.r3 .when .lbl{color:#C7D2FE}
-.r3 .when .day{font:600 15pt/1.3 'Prompt'}
-.r3 .when .date{font:700 27pt/1.15 'Prompt';color:var(--gold)}
-.r3 .when .time{font:700 25pt/1.15 'Prompt';margin-top:2.5mm;white-space:nowrap}
-.r3 .when .dur{font-size:11pt;color:#C7D2FE}
-.r3 .subj{border-right:.5mm solid var(--navy)}
-.r3 .subj .cd{font:700 46pt/1.05 'Prompt';color:var(--navy);letter-spacing:.5mm}
-.r3 .subj .nm{font:700 25pt/1.45 'Prompt'}
-.r3 .subj .lv{font:600 12pt 'Prompt';color:var(--mute);margin-top:1mm}
-.r3 .cnt{background:var(--gold-l);align-items:center;text-align:center}
-.r3 .cnt .big{font:700 80pt/1 'Prompt';color:#92400E}
-.r3 .cnt .u{font:700 16pt 'Prompt';color:#92400E}
-.r3 .mid{display:grid;grid-template-columns:82mm 1fr 60mm;border-bottom:.5mm solid var(--navy)}
-.r3 .mid>div{justify-content:flex-start}
-.r3 .room{border-right:.3mm solid var(--line)}
-.r3 .room b{font:700 64pt/1 'Prompt';color:var(--navy);margin-top:1mm}
-.r3 .room span.rn{font:700 19pt/1.2 'Prompt';color:var(--navy)}
-.r3 .room .loc{font-size:10.5pt;color:#374151}
-.r3 .who{border-right:.3mm solid var(--line)}
-.r3 .who table{width:100%;border-collapse:collapse;margin-top:1.5mm;font-size:11pt}
-.r3 .who th{font:600 9pt 'Prompt';background:#334155;color:#fff;padding:1mm 2mm;text-align:center}
-.r3 .who td{border-bottom:.3mm solid var(--line);padding:1.1mm 2mm;text-align:center}
-.r3 .who td.cls{font:700 14pt 'Prompt';color:var(--navy)}
-.r3 .who td.n{font:700 14pt 'Prompt'}
-.r3 .who tr.sum td{border-bottom:none;font:600 10.5pt 'Prompt';background:var(--navy-l)}
-.r3 .pk .ln{display:flex;justify-content:space-between;gap:2mm;border-bottom:.3mm dotted var(--line);padding:1.1mm 0;font-size:11pt}
-.r3 .pk .ln b{font-family:'Prompt'}
-.r3 .cb{display:flex;align-items:flex-end;gap:2mm;font-size:11pt;margin-top:2mm;white-space:nowrap}
-.r3 .cb i{width:4.5mm;height:4.5mm;border:.4mm solid var(--ink);border-radius:.6mm;flex:none;margin-bottom:.5mm}
-.r3 .cb .u{border-bottom:.3mm dotted #6B7280;width:10mm;height:4.5mm;display:inline-block}
-.r3 .rec{display:grid;grid-template-columns:1.25fr 1fr 1fr}
-.r3 .rec>div{padding:2.5mm 4mm 3mm}.r3 .rec>div+div{border-left:.3mm solid var(--line)}
-.r3 .line{display:flex;align-items:flex-end;gap:1.5mm;font-size:10.5pt;margin-top:2.2mm}
-.r3 .line .u{flex:1;border-bottom:.3mm dotted #6B7280;height:4.5mm}.r3 .line .u.s{flex:none;width:14mm}
-.r3 .sig{text-align:center;font-size:10pt}.r3 .sig .u{border-bottom:.3mm dotted #6B7280;height:9mm;margin:0 3mm 1mm}.r3 .sig .r{color:var(--mute);font-size:9pt}
+/* ---------- 3 ใบปะหน้าซอง (1 ซอง/ห้องสอบ/คาบสอบ · พื้นอ่อน) ---------- */
+.r3{padding:7mm 9mm;display:flex;flex-direction:column;gap:2.6mm}
+.r3 .hd{align-items:center;border-bottom-width:.6mm;padding-bottom:2mm}
+.r3 .hd .logo{height:15mm}.r3 .hd .t h1{font-size:16pt}
+.r3 .wrn{font:700 10pt/1.3 'Prompt';color:var(--red);border:.45mm solid var(--red);border-radius:1.5mm;padding:.8mm 3mm;text-align:center;background:#FEF2F2}
+.r3 .code{font:600 8pt 'Prompt';color:var(--mute);text-align:right;margin-top:.8mm}
+.r3 .info{display:grid;grid-template-columns:auto 1fr auto;gap:2.6mm}
+.r3 .box{border:.4mm solid #C7D2FE;background:#F5F7FF;border-radius:2.5mm;padding:2mm 4mm;display:flex;align-items:center;gap:3.5mm;min-width:0}
+.r3 .lbl{font:600 8.5pt 'Prompt';color:var(--mute);letter-spacing:.2mm}
+.r3 .rmb b{font:700 46pt/1.05 'Prompt';color:var(--navy)}
+.r3 .rmb .n{font:700 17pt/1.3 'Prompt';color:var(--navy)}
+.r3 .rmb .z{font-size:10.5pt;color:#374151}
+.r3 .when{flex-direction:column;align-items:flex-start;justify-content:center;gap:.3mm}
+.r3 .when .d{font:600 15pt/1.35 'Prompt'}
+.r3 .when .t{font:700 26pt/1.2 'Prompt';color:var(--navy);white-space:nowrap}
+.r3 .when .t small{font:500 11pt 'Prompt';color:var(--mute);margin-left:2mm}
+.r3 .tot{background:#FFFBEB;border-color:#FCD34D;flex-direction:column;justify-content:center;text-align:center;min-width:56mm;gap:.5mm}
+.r3 .tot .big{font:700 40pt/1.05 'Prompt';color:#92400E}
+.r3 .tot .tu{font:600 11pt 'Prompt';color:#92400E}
+.r3 .subs{flex:1;display:grid;gap:2.6mm;min-height:0}
+.r3 .card{border:.4mm solid var(--line);border-radius:2.5mm;display:flex;flex-direction:column;overflow:hidden;background:#fff;min-width:0}
+.r3 .card .top{padding:2mm 3.5mm 1.6mm;border-bottom:.3mm solid var(--line);display:flex;align-items:flex-start;gap:3mm}
+.r3 .cA{border-top:2.2mm solid var(--navy)}.r3 .cA .top{background:#F5F7FF}
+.r3 .cB{border-top:2.2mm solid var(--gold)}.r3 .cB .top{background:#FFFBEB}
+.r3 .cC{border-top:2.2mm solid var(--green)}.r3 .cC .top{background:#F0FDF4}
+.r3 .num{font:700 11pt/1 'Prompt';color:#fff;border-radius:50%;width:7mm;height:7mm;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1mm}
+.r3 .cA .num{background:var(--navy)}.r3 .cB .num{background:#B45309}.r3 .cC .num{background:var(--green)}
+.r3 .card .cd{font:700 30pt/1.15 'Prompt';color:var(--navy);letter-spacing:.3mm}
+.r3 .card .nm{font:600 15pt/1.4 'Prompt'}
+.r3 .card .lv{font-size:11pt;color:var(--mute)}
+.r3 .card .qty{margin-left:auto;text-align:center;border:.4mm solid #FCD34D;background:#FFFBEB;border-radius:2mm;padding:1.5mm 4mm;flex:none;min-width:20mm}
+.r3 .card .qty b{display:block;font:700 36pt/1.05 'Prompt';color:#92400E}
+.r3 .card .qty span{font:600 10pt 'Prompt';color:#92400E}
+.r3 .card table{width:100%;border-collapse:collapse;font-size:12pt}
+.r3 .card th{font:600 9pt 'Prompt';color:var(--mute);border-bottom:.3mm solid var(--line);padding:1mm 2.5mm;text-align:left;background:#FAFAFB}
+.r3 .card td{padding:1.2mm 2.5mm;border-bottom:.25mm solid #EEF0F4;vertical-align:top;line-height:1.35}
+.r3 .card td.c{font:700 13pt/1.35 'Prompt';color:var(--navy);white-space:nowrap}
+.r3 .card td.n{font:700 13pt/1.35 'Prompt';text-align:center}
+.r3 .card td.s{font-size:10.5pt;color:#374151}
+.r3 .card td.sm{text-align:right;font:600 9pt 'Prompt';color:var(--mute)}
+.r3 .card .sp{flex:1}
+.r3 .card .ans{padding:2mm 3.5mm;border-top:.3mm dashed var(--line);font-size:11.5pt;display:flex;flex-wrap:wrap;align-items:flex-end;gap:1.5mm 5mm}
+.r3 .card .ans .lb{font:600 9.5pt 'Prompt';color:var(--mute);width:100%}
+.r3 .cb{display:inline-flex;align-items:flex-end;gap:1.8mm;white-space:nowrap}
+.r3 .cb i{width:4.6mm;height:4.6mm;border:.35mm solid var(--ink);border-radius:.5mm;display:inline-block;margin-bottom:.4mm}
+.r3 .u{display:inline-block;border-bottom:.3mm dotted #6B7280;width:10mm;height:4mm}
+.r3 .card .rc{padding:2.2mm 3.5mm 2.4mm;border-top:.3mm solid var(--line);font-size:11.5pt;display:flex;flex-wrap:wrap;gap:4mm;background:#FAFAFB}
+.r3 .rec{display:grid;grid-template-columns:1.3fr 1fr 1fr;border:.4mm solid var(--line);border-radius:2.5mm}
+.r3 .rec>div{padding:1.6mm 4mm 2mm}.r3 .rec>div+div{border-left:.3mm solid var(--line)}
+.r3 .line{display:flex;align-items:flex-end;gap:1.5mm;font-size:10pt;margin-top:1.6mm}
+.r3 .line .u{flex:1;width:auto}
+.r3 .sig{text-align:center;font-size:9.5pt}
+.r3 .sig .u{display:block;width:auto;height:8mm;margin:0 3mm 1mm}
+.r3 .sig .r{color:var(--mute);font-size:8.5pt}
 
 /* ---------- 5 ใบสรุปจำนวน ---------- */
 .r5{padding:8mm 10mm}
@@ -241,6 +250,7 @@ body{background:#E5E9F2}
   <h4>ระดับชั้น</h4><div class="chips" id="fLevel"></div>
   <h4>วันสอบ</h4><select id="fDay"></select>
   <h4>ห้องสอบ</h4><select id="fRoom"></select>
+  <div id="fPerW" hidden><h4>คาบสอบ</h4><select id="fPer"></select></div>
   <h4>รายการ</h4>
   <div class="cnt"><span id="selInfo"></span><span><a id="aAll">เลือกทั้งหมด</a><a id="aNone">ไม่เลือก</a></span></div>
   <div class="items" id="items"></div>
@@ -281,7 +291,7 @@ const UK = ['A','B','C'];
 const REPORTS = {
   1: { label:'① ผังห้องสอบ', orient:'L', hint:'1 แผ่นต่อห้องสอบต่อผังที่นั่ง · ติดหน้าห้องสอบ' },
   2: { label:'② บัญชีรายชื่อ', orient:'P', hint:'1 แผ่นต่อห้องสอบต่อผังที่นั่ง · ติดหน้าห้องสอบ · เรียงตามห้องเรียนและเลขที่' },
-  3: { label:'③ ใบปะหน้าซอง', orient:'L', hint:'1 แผ่นต่อวัน/วิชา/ห้องสอบ · ช่องกระดาษคำตอบให้ครูผู้สอนกาเอง · จำนวนชุด = จำนวนผู้เข้าสอบ (ไม่เผื่อสำรอง)' },
+  3: { label:'③ ใบปะหน้าซอง', orient:'L', hint:'1 ซองต่อห้องสอบต่อคาบสอบ รวมทุกวิชาที่สอบพร้อมกันในห้อง · ช่องกระดาษคำตอบให้ครูผู้สอนกาเอง · จำนวนชุด = จำนวนผู้เข้าสอบ (ไม่เผื่อสำรอง)' },
   4: { label:'④ ใบลงชื่อเข้าสอบ', orient:'P', hint:'1 แผ่นต่อคาบสอบต่อห้องสอบ รวมทุกวิชาในคาบ · คาบ = วิชาที่เวลาสอบคาบเกี่ยวกันในวันเดียวกัน' },
   5: { label:'⑤ ใบสรุปจำนวน', orient:'P', hint:'1 แผ่นต่อวิชา · แยกห้องสอบและห้องเรียน' },
 };
@@ -320,7 +330,7 @@ async function loadRound(){
   try {
     if (!S.data[S.rid]) S.data[S.rid] = prepare(await api(S.idx.staff ? 'printData' : 'printSummary', { roundId:S.rid }));
     S.D = S.data[S.rid];
-    S.F = { levels:{}, day:'', room:'' };
+    S.F = { levels:{}, day:'', room:'', per:'' };
     setReport(S.rep);
   } catch (e) { fail(e.message); }
 }
@@ -384,15 +394,7 @@ function buildItems(rep){
           label:`ห้องสอบ ${rm.no} · ${rm.name}`, sub:`${L.type==='SLOT'?'ผังเฉพาะช่วง ':'ผังทั้งระดับ '}${L.days.map(dShort).join(', ')} · ${seats.length} คน`, sortK:k+'|'+rm.no });
       });
     });
-  } else if (rep === 3) {
-    const g = {};
-    D.as.forEach(a => { const k = a.ex + '|' + a.room; (g[k] = g[k] || []).push(a); });
-    Object.keys(g).forEach(k => {
-      const rows = g[k], x = D.exam[rows[0].ex], rm = D.room[rows[0].room] || { no:rows[0].room, name:'' };
-      out.push({ key:'E|'+k, ex:x.id, room:rm.no, rows, levels:roomLevels(rows), days:[x.date],
-        label:`${x.code} ${x.name} · ห้องสอบ ${rm.no}`, sub:`${dShort(x.date)} ${tRange(x.start,x.end)} · ${rows.length} คน`, sortK:x.date+x.start+x.code+'|'+rm.no });
-    });
-  } else if (rep === 4) {
+  } else if (rep === 3 || rep === 4) {
     D.days.forEach(day => D.periods[day].forEach(p => {
       const byRoom = {};
       D.as.forEach(a => { if (p.ids.indexOf(a.ex) >= 0) (byRoom[a.room] = byRoom[a.room] || []).push(a); });
@@ -418,6 +420,7 @@ function passes(it){
   if (lv.length && !it.levels.some(l => lv.indexOf(l) >= 0)) return false;
   if (F.day && it.days.indexOf(F.day) < 0) return false;
   if (F.room && (it.rooms ? it.rooms.indexOf(F.room) < 0 : it.room !== F.room)) return false;
+  if (F.per && (!it.period || String(it.period.no) !== F.per)) return false;
   return true;
 }
 
@@ -434,7 +437,10 @@ function setReport(r){
   $('fLevel').innerHTML = `<button data-lv="">ทุกระดับ</button>` + D.levels.map(l => `<button data-lv="${esc(l)}">${esc(l)}</button>`).join('');
   $('fDay').innerHTML = `<option value="">ทุกวัน (${D.days.length} วัน)</option>` + D.days.map(d => `<option value="${d}">${dShort(d)}</option>`).join('');
   $('fRoom').innerHTML = `<option value="">ทุกห้องสอบ (${D.rooms.length} ห้อง)</option>` + D.rooms.map(m => `<option value="${esc(m.no)}">${esc(m.no)} · ${esc(m.name)}</option>`).join('');
-  $('fDay').value = S.F.day; $('fRoom').value = S.F.room;
+  const maxP = Math.max(0, ...D.days.map(d => D.periods[d].length));
+  $('fPerW').hidden = !(r === 3 || r === 4);
+  $('fPer').innerHTML = `<option value="">ทุกคาบ</option>` + Array.from({length:maxP}, (_, i) => `<option value="${i+1}">คาบสอบที่ ${i+1}</option>`).join('');
+  $('fDay').value = S.F.day; $('fRoom').value = S.F.room; $('fPer').value = S.F.per || '';
   $('hint').textContent = REPORTS[r].hint + (S.idx.staff ? ` · ข้อมูลจากไฟล์รอบสอบ (สถานะ: ${D.round.statusTh||D.round.status||'-'}) ณ ${D.raw.generated}` : ' · ข้อมูลที่เผยแพร่แล้ว');
   $('warns').hidden = !D.warnings.length; $('warns').textContent = D.warnings.length ? '⚠ ' + D.warnings.join(' · ') : '';
   refresh();
@@ -612,35 +618,44 @@ function r2(it){
   </div>`;
 }
 
-/* ======================= ③ ใบปะหน้าซอง ======================= */
+/* ======================= ③ ใบปะหน้าซอง (1 ซอง/ห้องสอบ/คาบสอบ) ======================= */
 function r3(it){
-  const D = S.D, x = D.exam[it.ex], rm = D.room[it.room] || { no:it.room, name:'', zone:'' }, rows = it.rows, n = rows.length;
-  const byC = {}; rows.forEach(a => (byC[a.cls] = byC[a.cls] || []).push(a));
-  const trs = Object.keys(byC).sort(nat).map(c => { const l = byC[c], sp = c.split('/');
-    return `<tr><td class="cls">${esc(sp[0])}</td><td class="cls">${esc(sp[1]||'')}</td><td>${runs(l.map(a=>a.num))}</td><td class="n">${l.length}</td><td>${l.some(a=>a.pos)?runs(l.map(a=>a.pos), p2):'–'}</td></tr>`; }).join('');
-  const envId = `${S.D.round.roundId}-${x.code}-${rm.no}`;
-  return `<div class="page L r3"><div class="frame">
-    <div class="hd">${LOGO}<div class="t"><div class="s">${SCHOOL}</div><h1>ใบปะหน้าซองบรรจุข้อสอบ</h1><div class="e">${roundTitle()}</div></div>
+  const D = S.D, p = it.period, rows = it.rows, rm = D.room[it.room] || { no:it.room, name:'', zone:'' };
+  const byEx = {}; rows.forEach(a => (byEx[a.ex] = byEx[a.ex] || []).push(a));
+  const exs = Object.keys(byEx).map(id => D.exam[id]).sort((a,b) => nat(a.level,b.level) || toMin(a.start)-toMin(b.start) || nat(a.code,b.code));
+  const sameTime = exs.every(x => x.start === exs[0].start && x.end === exs[0].end);
+  const mins = [...new Set(exs.map(x => x.min).filter(Boolean))];
+  const cards = exs.map((x, i) => {
+    const l = byEx[x.id], byC = {}; l.forEach(a => (byC[a.cls] = byC[a.cls] || []).push(a));
+    const cs = Object.keys(byC).sort(nat);
+    let trs = cs.map(c => `<tr><td class="c">${esc(c)}</td><td>${runs(byC[c].map(a=>a.num))}</td><td class="n">${byC[c].length}</td><td class="s">${byC[c].some(a=>a.pos)?runs(byC[c].map(a=>a.pos), p2):'–'}</td></tr>`).join('');
+    if (cs.length > 1) trs += `<tr><td colspan="2" class="sm">รวม</td><td class="n">${l.length}</td><td></td></tr>`;
+    return `<div class="card c${UK[Math.min(i,2)]}">
+      <div class="top"><span class="num">${i+1}</span><div style="min-width:0"><div class="cd">${esc(x.code)}</div><div class="nm">${esc(x.name)}</div>
+        <div class="lv">ระดับชั้น ${esc(x.level || [...new Set(l.map(a=>a.lv))].join(', '))}${sameTime?'':' · เวลา '+tRange(x.start, x.end)}</div></div>
+        <div class="qty"><b>${l.length}</b><span>ชุด</span></div></div>
+      <table><thead><tr><th>ห้องเรียน</th><th>เลขที่</th><th style="text-align:center">คน</th><th>ลำดับที่นั่ง</th></tr></thead><tbody>${trs}</tbody></table>
+      <div class="sp"></div>
+      <div class="ans"><span class="lb">กระดาษคำตอบ</span><span class="cb"><i></i>รวมในข้อสอบ</span><span class="cb"><i></i>OMR <span class="u"></span> แผ่น</span></div>
+      <div class="rc"><span>เข้าสอบ <span class="u"></span> คน</span><span>ขาดสอบ <span class="u"></span> คน</span></div>
+    </div>`;
+  }).join('');
+  const envId = `${S.D.round.roundId}-${p.date.slice(5).replace('-','')}-${p.no}-${rm.no}`;
+  return `<div class="page L r3">
+    <div class="hd">${LOGO}<div class="t"><div class="s">${SCHOOL}</div><h1>ใบปะหน้าซองบรรจุข้อสอบ</h1><div class="e">${roundTitle()} · คาบสอบที่ ${p.no}</div></div>
       <div><div class="wrn">ห้ามเปิดซองก่อนเวลาสอบ<br>เปิดต่อหน้าผู้เข้าสอบเท่านั้น</div><div class="code">รหัสซอง ${esc(envId)}</div></div></div>
-    <div class="hero">
-      <div class="when"><span class="lbl">วันที่สอบ</span><span class="day">${dDay(x.date)}</span><span class="date">${dMid(x.date)}</span><span class="time">${tRange(x.start, x.end)}</span><span class="dur">${x.min?'เวลาสอบ '+esc(x.min)+' นาที':''}</span></div>
-      <div class="subj"><span class="lbl">รหัสวิชา / ชื่อวิชา</span><span class="cd">${esc(x.code)}</span><span class="nm">${esc(x.name)}</span><span class="lv">ระดับชั้น ${esc(x.level || [...new Set(rows.map(a=>a.lv))].join(', '))}</span></div>
-      <div class="cnt"><span class="lbl">จำนวนข้อสอบในซอง</span><span class="big">${n}</span><span class="u">ชุด</span></div>
+    <div class="info">
+      <div class="box rmb"><div><div class="lbl">ห้องสอบที่</div><b>${esc(rm.no)}</b></div><div><div class="n">ห้อง ${esc(rm.name)}</div><div class="z">${esc(rm.zone)}</div></div></div>
+      <div class="box when"><span class="lbl">วันและเวลาสอบ</span><span class="d">${dLong(p.date)}</span><span class="t">${tRange(p.start, p.end)}${mins.length===1?`<small>${esc(mins[0])} นาที</small>`:''}</span></div>
+      <div class="box tot"><span class="lbl">ในซองนี้</span><span class="big">${rows.length}</span><span class="tu">ชุด · ${exs.length} วิชา</span></div>
     </div>
-    <div class="mid">
-      <div class="room"><span class="lbl">ห้องสอบ</span><b>${esc(rm.no)}</b><span class="rn">ห้อง ${esc(rm.name)}</span><span class="loc">${esc(rm.zone)}</span></div>
-      <div class="who"><span class="lbl">ผู้เข้าสอบ</span><table><thead><tr><th>ชั้น</th><th>ห้อง</th><th>เลขที่</th><th>จำนวน (คน)</th><th>ลำดับที่นั่ง</th></tr></thead>
-        <tbody>${trs}<tr class="sum"><td colspan="3">รวมผู้เข้าสอบวิชานี้ในห้องสอบ</td><td>${n}</td><td></td></tr></tbody></table></div>
-      <div class="pk"><span class="lbl">สิ่งที่บรรจุในซอง</span><div class="ln"><span>จำนวนชุดข้อสอบ</span><b>${n} ชุด</b></div>
-        <span class="lbl" style="display:block;margin-top:2.5mm">กระดาษคำตอบ</span>
-        <label class="cb"><i></i>รวมอยู่ในข้อสอบ</label><label class="cb"><i></i>ใช้กระดาษ OMR &nbsp;<span class="u"></span> แผ่น</label></div>
-    </div>
+    <div class="subs" style="grid-template-columns:repeat(${exs.length},minmax(0,1fr))">${cards}</div>
     <div class="rec">
-      <div><span class="lbl">บันทึกของกรรมการคุมสอบ</span><div class="line">เข้าสอบ <span class="u s"></span> คน &nbsp; ขาดสอบ <span class="u s"></span> คน</div><div class="line">เลขที่ผู้ขาดสอบ <span class="u"></span></div><div class="line">เหตุการณ์ผิดปกติ <span class="u"></span></div></div>
-      <div class="sig"><span class="lbl">กรรมการคุมสอบคนที่ 1</span><div class="u"></div>(.....................................................)<div class="r">รับซอง เวลา ........ น.</div></div>
-      <div class="sig"><span class="lbl">กรรมการคุมสอบคนที่ 2</span><div class="u"></div>(.....................................................)<div class="r">ส่งคืนงานวัดผล เวลา ........ น.</div></div>
+      <div><span class="lbl">บันทึกของกรรมการคุมสอบ</span><div class="line">เลขที่/ชื่อผู้ขาดสอบ <span class="u"></span></div><div class="line">เหตุการณ์ผิดปกติ <span class="u"></span></div></div>
+      <div class="sig"><span class="lbl">กรรมการคุมสอบคนที่ 1</span><span class="u"></span>(.....................................................)<div class="r">รับซอง เวลา ........ น.</div></div>
+      <div class="sig"><span class="lbl">กรรมการคุมสอบคนที่ 2</span><span class="u"></span>(.....................................................)<div class="r">ส่งคืนงานวัดผล เวลา ........ น.</div></div>
     </div>
-  </div></div>`;
+  </div>`;
 }
 
 /* ======================= ④ ใบลงชื่อเข้าสอบ ======================= */
@@ -713,6 +728,7 @@ $('roundSel').onchange = e => { S.rid = e.target.value; loadRound(); };
 $('fLevel').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (!b.dataset.lv) S.F.levels = {}; else S.F.levels[b.dataset.lv] = !S.F.levels[b.dataset.lv]; S.off = {}; refresh(); };
 $('fDay').onchange = e => { S.F.day = e.target.value; S.off = {}; refresh(); };
 $('fRoom').onchange = e => { S.F.room = e.target.value; S.off = {}; refresh(); };
+$('fPer').onchange = e => { S.F.per = e.target.value; S.off = {}; refresh(); };
 $('items').onchange = e => { const c = e.target.closest('input[data-k]'); if (!c) return; S.off[c.dataset.k] = !c.checked; render(); };
 $('aAll').onclick = () => { S.items.filter(passes).forEach(it => { delete S.off[it.key]; }); refresh(); };
 $('aNone').onclick = () => { S.items.filter(passes).forEach(it => { S.off[it.key] = true; }); refresh(); };
