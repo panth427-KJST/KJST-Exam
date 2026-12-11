@@ -30,7 +30,7 @@ const DEFAULT_IDS = {
   GOOGLE_CLIENT_ID: '387152732131-gfk59erhm4uivcmi026n6qdnnr48uufd.apps.googleusercontent.com',
   SCHOOL_DOMAIN: 'kjst.ac.th',
   WEB_APP_URL: 'https://panth427-kjst.github.io/KJST-Exam/web/',
-  TEST_ROUNDS: '2569-T2-MID',
+  TEST_ROUNDS: '',   // โหมดจริง (11 ธ.ค. 2569) — ใส่ roundId เพื่อกลับเป็นรอบทดสอบ
   // คำขอคุมสอบแทน (8 ธ.ค. 2569)
   MEASURE_HEAD_EMAIL: 's.kashane@kjst.ac.th',
   REQ_MIN_DAYS: '1',
