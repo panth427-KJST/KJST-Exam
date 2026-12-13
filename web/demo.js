@@ -56,6 +56,13 @@
   const reqAct = (p, fn, ret) => { const q = REQS.find(x => x.id === p.id); fn(q);
     if (q.status === 'open') q.statusLabel = q.items.some(i => i.ack === 'declined') ? 'ต้องจัดใหม่' : q.items.every(i => i.ack === 'ack') ? 'รอเห็นชอบ' : 'รอรับทราบ';
     return ret || { ok: true }; };
+
+  /* ขาดสอบตัวอย่าง */
+  const ABS_EX = [[plus(0), '08:30', '09:30', 'อ31102', 'ภาษาอังกฤษ2', 'E1'], [plus(0), '11:40', '12:40', 'ส31102', 'สังคมศึกษา2', 'S1'], [plus(5), '08:30', '09:30', 'ค31102', 'คณิตศาสตร์2', 'M1']];
+  const ABS_ST = [1, 2, 3].map(i => ({ id: '0715' + i, name: ['เด็กชายตัวอย่าง ขยันดี', 'เด็กหญิงตัวอย่าง ใจงาม', 'นายตัวอย่าง มาสาย'][i - 1], cls: 'ม.4/' + i, no: i * 3, level: 'ม.4' }));
+  const ABS = [{ studentId: '07153', examId: 'E1', reason: 'ป่วย', note: 'ผู้ปกครองแจ้งทางโทรศัพท์', by: 'ครูตัวอย่าง ใจดี', byEmail: 'demo@kjst.ac.th', at: plus(0) + ' 08:45' }];
+  const absEx = (s, i) => ABS_EX.map(([d, st, en, c, n, e]) => { const a = ABS.find(x => x.studentId === s.id && x.examId === e);
+    return { examId: e, date: d, start: st, end: en, code: c, subject: n, roomNo: '0' + i, roomName: 'ม.4/' + i, seat: '0' + i + '-ม.4/' + i + '-0' + (i * 3), absent: a ? { reason: a.reason, note: a.note, by: a.by, at: a.at } : null }; });
   const API = {
     notice: () => ({ today: plus(0), deadlines: [
       { days: [plus(15), plus(16)], submit: plus(6), pack: plus(9) }, { days: [plus(19)], submit: plus(9), pack: plus(12) },
@@ -190,6 +197,17 @@
       rows: UNAV.map(u => Object.assign({ name: (DT.find(t => t.id === u.teacherId) || { name: 'ครูตัวอย่าง ใจดี' }).name }, u)) }),
     unavAdd: p => { let n = 0; (p.dates.length ? p.dates : ['']).forEach(d => p.teacherIds.forEach(id => { if (!UNAV.some(u => u.teacherId === id && u.date === d)) { UNAV.push({ teacherId: id, date: d, reason: p.reason, conflict: [] }); n++; } })); return { added: n }; },
     unavDelete: p => { const k = p.items[0]; const i = UNAV.findIndex(u => u.teacherId === k.teacherId && u.date === k.date); if (i >= 0) UNAV.splice(i, 1); return { deleted: i >= 0 ? 1 : 0 }; },
+    absLookup: p => { const q = String(p.q).replace(/\s+/g, ''); const list = ABS_ST.map((s, k) => Object.assign({}, s, { exams: absEx(s, k + 1) })).filter(s => s.id.includes(q) || s.name.replace(/\s+/g, '').includes(q) || q.length <= 2);
+      return { q: p.q, total: list.length, students: list, reasons: ['ป่วย', 'ลากิจ', 'ไปราชการ / กิจกรรมของโรงเรียน', 'ไม่ทราบสาเหตุ', 'อื่น ๆ'] }; },
+    absSave: p => { let a = 0; p.examIds.forEach(e => { const o = ABS.find(x => x.studentId === p.studentId && x.examId === e); const v = { studentId: p.studentId, examId: e, reason: p.reason, note: p.note, by: users[role].name, at: plus(0) + ' 09:10' }; if (o) Object.assign(o, v); else { ABS.push(v); a++; } }); return { added: a, updated: p.examIds.length - a }; },
+    absDelete: p => { const i = ABS.findIndex(x => x.studentId === p.studentId && x.examId === p.examId); if (i >= 0) ABS.splice(i, 1); return { ok: true }; },
+    absReport: p => { const days = [plus(0), plus(5)]; const date = days.includes(p.date) ? p.date : days[0];
+      const ex = ABS_EX.filter(x => x[0] === date).map(([d, st, en, c, n, e]) => { const ab = ABS.filter(a => a.examId === e).length; const total = 412;
+        return { examId: e, code: c, subject: n, start: st, end: en, total, absent: ab, present: total - ab, levels: ['ม.4'], rooms: [1, 2, 3].map(i => ({ roomNo: '0' + i, roomName: 'ม.4/' + i, total: 30, absent: ABS.filter(a => a.examId === e && a.studentId === '0715' + i).length })) }; });
+      const list = ABS.filter(a => ABS_EX.find(x => x[5] === a.examId)[0] === date).map(a => { const x = ABS_EX.find(y => y[5] === a.examId), k = Number(a.studentId.slice(-1)), s = ABS_ST[k - 1];
+        return Object.assign({}, a, { name: s.name, cls: s.cls, no: s.no, level: 'ม.4', code: x[3], subject: x[4], start: x[1], end: x[2], roomNo: '0' + k, roomName: s.cls, seat: '0' + k + '-' + s.cls + '-0' + s.no }); });
+      const sum = ex.reduce((o, g) => { o.total += g.total; o.absent += g.absent; return o; }, { total: 0, absent: 0 }); sum.present = sum.total - sum.absent; sum.students = 412; sum.absentStudents = new Set(list.map(a => a.studentId)).size;
+      return { roundId: round.roundId, date, days, exams: ex, list, sum, staff: role !== 'TEACHER' }; },
     unlock: p => ({ message: 'ปลดล็อกรอบ ' + p.roundId + ' แล้ว (ตัวอย่าง)' }),
     adminTask: p => ({ message: 'งาน ' + p.task + ' เสร็จแล้ว (ตัวอย่าง)' }),
     proctorPool: () => table(['teacherId', 'ชื่อ-สกุล', 'กลุ่มสาระ', 'email', 'ประเภท', 'คุมสอบได้', 'เหตุยกเว้น', 'น้ำหนักภาระ (%)'],

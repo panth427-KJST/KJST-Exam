@@ -125,6 +125,14 @@ const SHEET_MASTER = {
     protect: 'WARN',
     widths: { 'งาน': 160, 'ขอโดย': 210, 'ขอเมื่อ': 150, 'เสร็จเมื่อ': 150, 'ผลลัพธ์': 360 },
   },
+  Absences: {
+    // บันทึกขาดสอบ — หนึ่งแถวต่อนักเรียนต่อวิชา (WebAbsences.js) · ห้ามส่งออกไฟล์ Published
+    headers: ['roundId', 'date', 'examId', 'code', 'subject', 'start', 'end', 'studentId', 'name', 'level', 'cls', 'no',
+      'roomNo', 'roomName', 'seat', 'reason', 'note', 'recorded_by', 'recorded_email', 'recorded_at'],
+    text: ['roundId', 'date', 'examId', 'code', 'start', 'end', 'studentId', 'cls', 'roomNo', 'seat'],
+    protect: 'WARN',
+    widths: { name: 200, subject: 200, note: 240 },
+  },
   ProctorRequests: {
     // คำขอคุมสอบแทน / สลับคุมสอบ — หนึ่งแถวต่อคำขอ (ProctorRequests.js) · reason ห้ามส่งออกไฟล์ Published
     headers: ['id', 'roundId', 'roundName', 'type', 'type_label', 'teacherId', 'teacher', 'dept', 'arranged_by', 'arranged_by_email',

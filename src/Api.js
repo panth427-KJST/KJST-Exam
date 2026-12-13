@@ -100,6 +100,11 @@ const WEB_ACTIONS = {
   seatRoom:    { fn: (u, p) => webSeatRoom_(String(p.roundId || ''), String(p.layout || ''), String(p.roomNo || ''), String(p.date || '')) },
   seatClass:   { fn: (u, p) => webSeatClass_(String(p.roundId || ''), String(p.cls || '')) },
   seatSearch:  { fn: (u, p) => webSearchSeats_(String(p.roundId || ''), String(p.q || '')) },
+  // บันทึกขาดสอบ (WebAbsences.js) — ครูทุกคน · ลบได้เฉพาะผู้บันทึก/งานวัดผล
+  absLookup:   { fn: (u, p) => webAbsLookup_(String(p.roundId || ''), String(p.q || '')) },
+  absSave:     { fn: (u, p) => webAbsSave_(u, p) },
+  absDelete:   { fn: (u, p) => webAbsDelete_(u, p) },
+  absReport:   { fn: (u, p) => webAbsReport_(String(p.roundId || ''), String(p.date || '')) },
   board:       { fn: (u, p) => webProctorBoard_(String(p.roundId || '')) },
   printIndex:  { fn: () => webPrintIndex_() },
   printSummary:{ fn: (u, p) => webPrintSummary_(String(p.roundId || '')) },

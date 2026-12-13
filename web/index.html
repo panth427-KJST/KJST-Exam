@@ -63,6 +63,7 @@ input.in:focus,select.in:focus{outline:2px solid var(--blue-soft);border-color:v
 .card{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface)}
 .empty{padding:28px 12px;text-align:center;color:var(--muted)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.abx{display:flex;gap:8px;align-items:center;padding:7px 9px;border:1px solid var(--line);border-radius:10px;margin-top:6px;cursor:pointer}.abx.on{border-color:var(--red,#DC2626);background:var(--red-soft)}.abx.done{background:var(--surface-2);cursor:default}.abx input{width:18px;height:18px;accent-color:var(--red,#DC2626)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.kpi .l{font-size:.82rem;color:var(--muted)}.kpi .v{font-family:var(--f-display);font-size:1.5rem;color:var(--navy);font-weight:600;line-height:1.3}.kpi .s{font-size:.76rem;color:var(--muted)}
 .scroll{overflow-x:auto}
@@ -255,7 +256,7 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:.92rem;color:var(--
 <script>
 const CFG = window.KJST_EXAM;
 const DEMO = /[?&]demo=1\b/.test(location.search);
-const PAGE_VERSION = '0.6.1';
+const PAGE_VERSION = '0.7.0';
 const S = { session:null, init:null, page:'', rid:'', round:null };
 const STATUS_TH = { DRAFT:'ร่าง', READY:'พร้อมเผยแพร่', PUBLISHED:'เผยแพร่แล้ว', EDITING:'กำลังแก้ไข', CLOSED:'ปิดรอบ' };
 const PART_TH = { SCHEDULE:'ตารางสอบ', SEATS:'ที่นั่งสอบ', PROCTORS:'ตารางคุมสอบ' };
@@ -393,6 +394,7 @@ const PAGES = [
   { id:'class',    grp:'t', label:'🏫 ที่นั่งตามห้องเรียน',   show:()=>true, render:pClass },
   { id:'search',   grp:'t', label:'🔎 ค้นหาที่นั่ง',          show:()=>true, render:pSearch },
   { id:'requests', grp:'t', label:'📝 คำขอคุมสอบแทน',       show:()=>true, render:pRequests },
+  { id:'absent',   grp:'t', label:'🚫 ขาดสอบ',               show:()=>true, render:pAbsent },
   { id:'board',    grp:'t', label:'📊 คุมสอบทั้งโรงเรียน',    show:()=>true, render:pBoard },
   { id:'print',    grp:'t', label:'🖨 พิมพ์เอกสาร',          show:()=>true, render:pPrint },
   { id:'rounds',   grp:'s', label:'⚙ จัดสอบ',              show:isStaff, render:pRounds },
@@ -417,7 +419,7 @@ async function pHome(){
   const t = todayIso(), first = r.days[0], last = r.days[r.days.length-1];
   const left = first ? Math.round((pd(first)-pd(t))/864e5) : null;
   const when = !first ? '' : left > 0 ? `อีก ${left} วัน` : (t<=last ? 'อยู่ในช่วงสอบ' : 'สอบเสร็จแล้ว');
-  const menu = [['duties','🗓 คุมสอบของฉัน','ครู'],['schedule','📋 ตารางสอบ','ทุกคน'],['search','🔎 ค้นหาที่นั่ง','ครู'],['roster','🧾 รายชื่อในห้องสอบ','ครู'],['class','🏫 ห้องที่ปรึกษา','ครูที่ปรึกษา'],['board','📊 คุมสอบทั้งหมด','ทุกคน'],['requests','📝 คำขอคุมสอบแทน','ครู']].concat(isStaff()?[['rounds','⚙ จัดสอบ','งานวัดผล'],['unav','📅 วันไม่ว่างกรรมการ','งานวัดผล']]:[]);
+  const menu = [['duties','🗓 คุมสอบของฉัน','ครู'],['schedule','📋 ตารางสอบ','ทุกคน'],['search','🔎 ค้นหาที่นั่ง','ครู'],['roster','🧾 รายชื่อในห้องสอบ','ครู'],['class','🏫 ห้องที่ปรึกษา','ครูที่ปรึกษา'],['board','📊 คุมสอบทั้งหมด','ทุกคน'],['requests','📝 คำขอคุมสอบแทน','ครู'],['absent','🚫 บันทึกขาดสอบ','ครู']].concat(isStaff()?[['rounds','⚙ จัดสอบ','งานวัดผล'],['unav','📅 วันไม่ว่างกรรมการ','งานวัดผล']]:[]);
   const sched = r.parts.SCHEDULE ? `<div class="card" id="homeSch"><div class="empty">กำลังโหลดตารางสอบ…</div></div>` : `<div class="card">${notPub('SCHEDULE')}</div>`;
   $('page').innerHTML = frame('การสอบ', { body:`<div id="dlBan"></div><div id="rqBan"></div><div class="exhome">
     <div class="card">
@@ -830,6 +832,129 @@ async function doSearch(){
       <div class="row" style="justify-content:space-between"><b style="font-family:var(--f-display)">${esc(s.name||s.id)}</b>${lvTag(s.level)}</div>
       <div class="small muted">${esc(s.cls)} เลขที่ ${esc(s.no)} · ${esc(s.id)}</div>
       <table style="margin-top:6px"><tbody>${s.exams.map(e=>`<tr><td class="num small">${dD(e.date)} ${esc(e.start)}</td><td class="small"><b>${esc(e.code)}</b> ${esc(e.subject)}</td><td class="num small"><b>${esc(e.seat)}</b>${e.zone?'<div class="xs muted">'+esc(e.zone)+'</div>':''}</td></tr>`).join('')}</tbody></table></div>`).join('')}</div>` : '<div class="empty">ไม่พบ</div>');
+}
+
+/* ---------- บันทึกขาดสอบ + รายงานประจำวัน ---------- */
+const AB = { tab:'rec', day:'', rep:null, q:'', found:null, cur:null, pick:{}, reason:'', note:'' };
+async function pAbsent(tab){
+  const r = R(); if(!r){ $('page').innerHTML = noRound('บันทึกขาดสอบ'); return; }
+  if(!r.parts.SEATS){ $('page').innerHTML = frame('บันทึกขาดสอบ', { part:'SEATS', body:notPub('SEATS') }); return; }
+  if(tab) AB.tab = tab;
+  if(!AB.rep || AB.rep.roundId!==S.rid || AB.rep.date!==AB.day){ const d = await run(api('absReport', { roundId:S.rid, date:AB.day })); if(!d) return; AB.rep = d; AB.day = d.date; }
+  const d = AB.rep;
+  const tabs = [['rec','✏️ บันทึกขาดสอบ'],['rep','📊 รายงานประจำวัน']];
+  $('page').innerHTML = frame('บันทึกขาดสอบ · รายงานผู้เข้าสอบ', { part:'SEATS', right: AB.tab==='rep'?'<button class="btn ghost sm" onclick="print()">พิมพ์</button><button class="btn ghost sm" onclick="absCopy()">คัดลอกรายชื่อ</button>':'', body:`
+    <div class="row noprint" style="gap:6px">${tabs.map(t=>`<button class="sel${AB.tab===t[0]?' on':''}" onclick="pAbsent('${t[0]}')">${t[1]}</button>`).join('')}
+      <span class="sep" style="width:1px;height:22px;background:var(--line);margin:0 4px"></span>
+      ${d.days.map(x=>`<button class="sel${x===AB.day?' on':''}" onclick="AB.day='${x}';pAbsent()">${dD(x)}</button>`).join('')}</div>
+    <div id="abBox" style="margin-top:12px"></div>` });
+  AB.tab==='rep' ? absRepDraw() : absRecDraw();
+}
+
+/* ---- แท็บบันทึก ---- */
+function absRecDraw(){
+  const d = AB.rep;
+  $('abBox').innerHTML = `
+    <div class="card">
+      <div class="row" style="gap:8px"><input class="in" id="abQ" value="${esc(AB.q)}" placeholder="พิมพ์เลขประจำตัวนักเรียน หรือชื่อ-นามสกุล แล้วกด Enter" style="flex:1;min-width:220px" onkeydown="if(event.key==='Enter')absFind()"><button class="btn" onclick="absFind()">ค้นหา</button></div>
+      <div id="abFound" style="margin-top:10px">${AB.found?absFoundHtml():'<div class="small muted">ระบบดึงข้อมูลนักเรียน ห้องสอบ และรายวิชาที่สอบทุกวันให้อัตโนมัติ</div>'}</div>
+    </div>
+    <div id="abForm">${AB.cur?absFormHtml():''}</div>
+    <div class="cap">ขาดสอบวันที่ ${dS(AB.day)} · ${d.list.length} รายการ (${d.sum.absentStudents} คน)</div>
+    ${absListHtml(d.list, true)}`;
+  if(!AB.cur) $('abQ').focus();
+  absBind();
+}
+async function absFind(){
+  const q = $('abQ').value.trim(); AB.q = q;
+  if(q.length<2){ toast('พิมพ์อย่างน้อย 2 ตัวอักษร', true); return; }
+  const d = await run(api('absLookup', { roundId:S.rid, q })); if(!d) return;
+  AB.found = d; AB.reasons = d.reasons; AB.cur = d.students.length===1 ? d.students[0] : null; AB.pick = {};
+  if(AB.cur) absPreselect();
+  absRecDraw();
+}
+function absFoundHtml(){
+  const d = AB.found;
+  if(!d.students.length) return '<div class="empty">ไม่พบนักเรียน</div>';
+  if(d.students.length===1) return '';
+  return `<div class="small muted">พบ ${d.total} คน${d.total>d.students.length?' (แสดง '+d.students.length+')':''} — เลือกนักเรียน</div>
+    <div class="row" style="gap:6px;margin-top:6px">${d.students.map((s,i)=>`<button class="sel${AB.cur&&AB.cur.id===s.id?' on':''}" onclick="absPickStudent(${i})">${esc(s.name||s.id)} · ${esc(s.cls)} เลขที่ ${esc(s.no)}</button>`).join('')}</div>`;
+}
+function absPickStudent(i){ AB.cur = AB.found.students[i]; AB.pick = {}; absPreselect(); absRecDraw(); }
+function absPreselect(){ AB.reason=''; AB.note=''; }
+function absFormHtml(){
+  const s = AB.cur, today = s.exams.filter(e=>e.date===AB.day), other = s.exams.filter(e=>e.date!==AB.day);
+  const row = e => { const on = !!AB.pick[e.examId];
+    return `<label class="abx${e.absent?' done':''}${on?' on':''}">
+      ${e.absent?'<span class="pill p-red">ขาดสอบ</span>':`<input type="checkbox" data-ex="${esc(e.examId)}" ${on?'checked':''}>`}
+      <span class="num small" style="min-width:92px">${dD(e.date)} ${esc(e.start)}–${esc(e.end)}</span>
+      <span style="flex:1"><b>${esc(e.code)}</b> ${esc(e.subject)}<div class="xs muted">ห้องสอบ ${esc(e.roomNo)} ${esc(e.roomName)} · ที่นั่ง ${esc(e.seat)}</div>
+        ${e.absent?`<div class="xs" style="color:var(--red)">${esc(e.absent.reason)}${e.absent.note?' · '+esc(e.absent.note):''} — ${esc(e.absent.by)} ${atS(e.absent.at)}</div>`:''}</span>
+      ${e.absent?`<button type="button" class="btn ghost sm" onclick="event.preventDefault();absDel('${esc(s.id)}','${esc(e.examId)}')">ยกเลิก</button>`:''}</label>`; };
+  return `<div class="card" style="margin-top:10px">
+    <div class="row" style="justify-content:space-between"><div><b style="font-family:var(--f-display);font-size:1.1rem">${esc(s.name||s.id)}</b> ${lvTag(s.level)}
+      <div class="small muted">${esc(s.cls)} เลขที่ ${esc(s.no)} · เลขประจำตัว ${esc(s.id)}</div></div>
+      <button class="btn ghost sm" onclick="AB.cur=null;AB.found=null;AB.q='';absRecDraw()">✕ ปิด</button></div>
+    <div class="cap">วิชาที่สอบวันที่ ${dS(AB.day)} (${today.length})</div>
+    ${today.length?`<div class="row xs" style="gap:6px;margin-bottom:4px"><button class="sel" type="button" onclick="absAll()">เลือกทุกวิชาวันนี้</button></div>`+today.map(row).join(''):'<div class="small muted">ไม่มีวิชาสอบในวันนี้</div>'}
+    ${other.length?`<details style="margin-top:8px"${today.length?'':' open'}><summary class="small" style="cursor:pointer">วันอื่น (${other.length} วิชา)</summary>${other.map(row).join('')}</details>`:''}
+    <div class="row" style="gap:8px;align-items:flex-end;margin-top:12px;flex-wrap:wrap">
+      <label class="f" style="flex:1 1 200px">สาเหตุ<select class="in" id="abR"><option value="">— เลือกสาเหตุ —</option>${AB.reasons.map(x=>`<option ${x===AB.reason?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
+      <label class="f" style="flex:2 1 260px">หมายเหตุ<input class="in" id="abN" value="${esc(AB.note)}" placeholder="เช่น ผู้ปกครองแจ้งทางโทรศัพท์ / มีใบรับรองแพทย์"></label>
+      <button class="btn gold" onclick="absSave()">บันทึกขาดสอบ (<span id="abCnt">${Object.keys(AB.pick).filter(k=>AB.pick[k]).length}</span>)</button></div>
+  </div>`;
+}
+function absBind(){
+  document.querySelectorAll('#abForm input[type=checkbox]').forEach(el=>el.onchange=()=>{ AB.pick[el.dataset.ex]=el.checked; el.closest('label').classList.toggle('on', el.checked); const c=$('abCnt'); if(c) c.textContent=Object.keys(AB.pick).filter(k=>AB.pick[k]).length; });
+}
+function absAll(){ AB.cur.exams.filter(e=>e.date===AB.day && !e.absent).forEach(e=>AB.pick[e.examId]=true); AB.reason=$('abR').value; AB.note=$('abN').value; absRecDraw(); }
+async function absRefresh(){
+  AB.rep = await run(api('absReport', { roundId:S.rid, date:AB.day })) || AB.rep;
+  if(AB.cur){ const d = await run(api('absLookup', { roundId:S.rid, q:AB.cur.id })); const s = d && d.students.find(x=>x.id===AB.cur.id); if(s) AB.cur = s; }
+  AB.pick = {}; absRecDraw();
+}
+async function absSave(){
+  const examIds = Object.keys(AB.pick).filter(k=>AB.pick[k]);
+  const reason = $('abR').value, note = $('abN').value.trim();
+  if(!examIds.length){ toast('กรุณาเลือกรายวิชาที่ขาดสอบ', true); return; }
+  if(!reason){ toast('กรุณาเลือกสาเหตุ', true); return; }
+  const r = await run(api('absSave', { roundId:S.rid, studentId:AB.cur.id, examIds, reason, note })); if(!r) return;
+  toast('บันทึกขาดสอบแล้ว '+(r.added+r.updated)+' วิชา'); absRefresh();
+}
+function absDel(sid, ex){
+  modal(`<h2>ยกเลิกการบันทึกขาดสอบ</h2><p class="small">ใช้เมื่อบันทึกผิด เช่น นักเรียนมาสอบแล้ว</p>
+    <div class="mfoot"><button class="btn ghost" onclick="closeModal()">ไม่ใช่</button><button class="btn red" id="abGo">ยกเลิกรายการ</button></div>`, true);
+  $('abGo').onclick = async () => { closeModal(); if(await run(api('absDelete', { roundId:S.rid, studentId:sid, examId:ex }))){ toast('ยกเลิกแล้ว'); if(AB.tab==='rep'){ AB.rep=null; pAbsent(); } else absRefresh(); } };
+}
+function absListHtml(list, compact){
+  if(!list.length) return '<div class="empty">ยังไม่มีการบันทึกขาดสอบในวันนี้</div>';
+  return `<div class="tbl"><table><thead><tr><th>เวลา</th><th>วิชา</th><th>ห้องสอบ</th><th>ที่นั่ง</th><th>เลขประจำตัว</th><th>ชื่อ-สกุล</th><th>ชั้น/เลขที่</th><th>สาเหตุ</th>${compact?'':'<th>ผู้บันทึก</th>'}<th class="noprint"></th></tr></thead><tbody>
+    ${list.map(a=>`<tr><td class="num small">${esc(a.start)}</td><td class="small"><b>${esc(a.code)}</b> ${esc(a.subject)}</td><td class="small">${esc(a.roomNo)} ${esc(a.roomName)}</td><td class="num small">${esc(a.seat)}</td>
+      <td class="num small">${esc(a.studentId)}</td><td>${esc(a.name)}</td><td class="num small">${esc(a.cls)} · ${esc(a.no)}</td><td class="small">${esc(a.reason)}${a.note?'<div class="xs muted">'+esc(a.note)+'</div>':''}</td>
+      ${compact?'':`<td class="xs muted">${esc(a.by)}<br>${atS(a.at)}</td>`}<td class="noprint"><button class="btn ghost sm" onclick="absDel('${esc(a.studentId)}','${esc(a.examId)}')">ยกเลิก</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ---- แท็บรายงาน ---- */
+function absRepDraw(){
+  const d = AB.rep, s = d.sum;
+  const pct = (a,b) => b ? (a/b*100).toFixed(1)+'%' : '–';
+  const kpi = (l, v, sub, c) => `<div class="kpi"><div class="l">${l}</div><div class="v"${c?` style="color:${c}"`:''}>${fmtN(v)}</div><div class="s">${sub||''}</div></div>`;
+  $('abBox').innerHTML = `
+    <h3 style="margin:0 0 8px">รายงานผู้เข้าสอบ-ขาดสอบ ประจำวันที่ ${dL(AB.day)}</h3>
+    <div class="kpis">${kpi('ผู้มีสิทธิ์สอบ (คน-วิชา)', s.total, s.students+' คน · '+d.exams.length+' วิชา')}${kpi('เข้าสอบ', s.present, pct(s.present, s.total), 'var(--ok,#059669)')}${kpi('ขาดสอบ', s.absent, pct(s.absent, s.total)+' · '+s.absentStudents+' คน', 'var(--red,#DC2626)')}</div>
+    <div class="cap">สรุปรายวิชา</div>
+    <div class="tbl"><table><thead><tr><th>เวลา</th><th>วิชา</th><th>ระดับ</th><th class="num">มีสิทธิ์สอบ</th><th class="num">เข้าสอบ</th><th class="num">ขาดสอบ</th><th class="num">ร้อยละขาด</th><th>ห้องที่มีผู้ขาดสอบ</th></tr></thead><tbody>
+      ${d.exams.map(g=>`<tr><td class="num small">${esc(g.start)}–${esc(g.end)}</td><td class="small"><b>${esc(g.code)}</b> ${esc(g.subject)}</td><td class="small">${g.levels.map(esc).join(', ')}</td>
+        <td class="num">${fmtN(g.total)}</td><td class="num">${fmtN(g.present)}</td><td class="num"${g.absent?' style="color:var(--red,#DC2626);font-weight:600"':''}>${fmtN(g.absent)}</td><td class="num">${pct(g.absent,g.total)}</td>
+        <td class="xs">${g.rooms.filter(r=>r.absent).map(r=>`ห้อง ${esc(r.roomNo)} (${r.absent}/${r.total})`).join(' · ')||'<span class="muted">–</span>'}</td></tr>`).join('')}
+      <tr style="font-weight:600;background:var(--surface-2)"><td colspan="3">รวม</td><td class="num">${fmtN(s.total)}</td><td class="num">${fmtN(s.present)}</td><td class="num">${fmtN(s.absent)}</td><td class="num">${pct(s.absent,s.total)}</td><td></td></tr>
+    </tbody></table></div>
+    <div class="cap">รายชื่อผู้ขาดสอบ (${d.list.length} รายการ · ${s.absentStudents} คน)</div>
+    ${absListHtml(d.list, false)}`;
+}
+function absCopy(){
+  const d = AB.rep;
+  copyText(['เวลา\tรหัสวิชา\tวิชา\tห้องสอบ\tที่นั่ง\tเลขประจำตัว\tชื่อ-สกุล\tชั้น\tเลขที่\tสาเหตุ\tหมายเหตุ'].concat(d.list.map(a=>[a.start,a.code,a.subject,a.roomNo+' '+a.roomName,a.seat,a.studentId,a.name,a.cls,a.no,a.reason,a.note].join('\t'))).join('\n'));
 }
 
 /* ---------- คุมสอบทั้งโรงเรียน ---------- */

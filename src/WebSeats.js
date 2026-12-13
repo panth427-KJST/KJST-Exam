@@ -28,7 +28,7 @@ function webPubSeats_(roundId) {
     .filter(r => String(r['roundId']) === roundId)
     .map(r => ({
       id: String(r['รหัสนักเรียน']), level: String(r['ระดับชั้น'] || ''), cls: String(r['ห้องเรียน'] || ''), no: Number(r['เลขที่']) || 0,
-      code: String(r['รหัสวิชา'] || ''), subject: String(r['ชื่อวิชา'] || ''), date: webPlain_(r['วันที่']),
+      exam: String(r['examId'] || ''), code: String(r['รหัสวิชา'] || ''), subject: String(r['ชื่อวิชา'] || ''), date: webPlain_(r['วันที่']),
       start: webPlain_(r['เริ่ม']), end: webPlain_(r['สิ้นสุด']), roomNo: String(r['ห้องสอบที่'] || ''), roomName: String(r['ชื่อห้องสอบ'] || ''),
       zone: String(r['โซน'] || ''), row: Number(r['แถว']) || 0, pos: Number(r['ลำดับในแถว']) || 0, seat: String(r['เลขที่นั่ง'] || ''),
       layout: String(r['ผัง'] || ''), version: r['ฉบับที่'],
