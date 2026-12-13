@@ -18,13 +18,15 @@ body{background:#E5E9F2}
 .ui b span{color:#FBBF24}.ui .sp{flex:1}
 .ui button{font:500 .9rem 'Prompt';border:0;border-radius:8px;background:#F59E0B;color:#3B2A05;padding:7px 16px;cursor:pointer}
 #msg{max-width:600px;margin:40px auto;background:#fff;border-radius:12px;padding:20px;text-align:center;font-family:'Prompt'}
-.page{position:relative;width:210mm;min-height:297mm;margin:16px auto;background:#fff;box-shadow:0 8px 28px rgba(15,30,70,.18);padding:16mm 20mm 14mm 25mm;font-size:15.5px;line-height:1.5}
+.page{position:relative;width:210mm;height:297mm;overflow:hidden;margin:16px auto;background:#fff;box-shadow:0 8px 28px rgba(15,30,70,.18);padding:16mm 20mm 14mm 25mm;font-size:15.5px;line-height:1.5}
 .no{position:absolute;right:20mm;top:12mm;font-size:14px}
 .logo{display:block;margin:0 auto;height:22mm}
 h1{font-size:19px;text-align:center;margin:6px 0 2px;font-weight:700}
 .c{text-align:center}
 .date{margin-top:10px;padding-left:50%}
-.para{text-indent:2.5em;margin-top:8px;text-align:justify}
+.para{text-indent:2.5em;margin-top:8px;text-align:left;line-break:strict}
+.nw{white-space:nowrap}   /* ไม่ตัดคำกลางชื่อ ประเภท วันที่ เวลา */
+.dots{display:flex;align-items:flex-end;gap:2mm;margin-top:3mm}.dots span{flex:1;border-bottom:1px dotted #444;height:5mm}
 table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
 th,td{border:1px solid #777;padding:4px 6px;vertical-align:top}
 th{background:#EEF1F7;font-weight:600}
@@ -33,8 +35,8 @@ th{background:#EEF1F7;font-weight:600}
 .sg{text-align:center;margin-top:14px;line-height:1.35}.sg .l{border-bottom:1px dotted #444;height:22px;width:70mm;margin:0 auto 3px}
 .foot{position:absolute;left:25mm;right:20mm;bottom:8mm;font-size:11px;color:#666;display:flex;justify-content:space-between}
 .wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font:700 64px 'Prompt';color:rgba(220,38,38,.10);transform:rotate(-30deg)}
-@media print{body{background:#fff}.ui,#msg{display:none!important}.page{margin:0;box-shadow:none}}
-@media(max-width:840px){.page{transform-origin:top left;transform:scale(calc((100vw - 8px) / 794px));margin:8px 4px calc((100vw - 802px) * 1.41)}}
+@media print{html,body{background:#fff;height:auto}.ui,#msg{display:none!important}.page{margin:0;box-shadow:none;height:296mm;page-break-after:avoid;break-after:avoid}}
+@media screen and (max-width:840px){.page{transform-origin:top left;transform:scale(calc((100vw - 8px) / 794px));margin:8px 4px calc((100vw - 802px) * 1.41)}}
 </style>
 </head>
 <body>
@@ -55,7 +57,8 @@ const pd = s => { const m = String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/); ret
 const dS = s => { const d = pd(s); return d ? `${d.getDate()} ${TH_M[d.getMonth()]} ${String(d.getFullYear()+543).slice(2)}` : esc(s); };
 const dF = s => { const d = pd(s); return d ? `${d.getDate()} ${TH_MF[d.getMonth()]} ${d.getFullYear()+543}` : esc(s); };
 const at = s => { const m = String(s||'').match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/); return m ? dS(m[1]) + ' ' + m[2] + ' น.' : esc(s); };
-const slot = (role, no, name, n) => role === 'สำรอง' ? 'กรรมการสำรอง' : `ห้องสอบ ${esc(no)} (${esc(name)})<br>กรรมการคนที่ ${esc(n)}`;
+const nw = s => `<span class="nw">${s}</span>`;
+const slot = (role, no, name, n) => role === 'สำรอง' ? nw('กรรมการสำรอง') : `${nw('ห้องสอบ ' + esc(no) + ' (' + esc(name) + ')')}<br>${nw('กรรมการคนที่ ' + esc(n))}`;
 
 async function api(action, body){
   if (DEMO) return window.DEMO_API(action, body || {});
@@ -67,16 +70,22 @@ async function api(action, body){
   return j.data;
 }
 
+/* สาเหตุ: "ลากิจ ทำธุระส่วนตัว" — ไม่พิมพ์ประเภทซ้ำถ้าสาเหตุขึ้นต้นด้วยประเภทอยู่แล้ว */
+function reasonText(x){
+  const t = String(x.typeLabel || ''), r = String(x.reason || '').trim();
+  const rest = t && r.indexOf(t) === 0 ? r.slice(t.length).trim() : r;
+  return ' ' + (t ? `<b class="nw">${esc(t)}</b>` : '') + (rest ? ' ' + esc(rest) : '');
+}
 function render(x){
   const approved = x.status === 'approved';
   const created = x.createdAt, swap = x.items.some(i => i.method === 'swap');
   const docDate = (x.approvedAt || x.createdAt || '').slice(0, 10);
   const rows = x.items.map(i => `<tr>
-      <td>${dS(i.date)}${x.times && x.times[i.date] ? '<br>' + esc(x.times[i.date]) + ' น.' : ''}</td>
+      <td>${nw(dS(i.date))}${x.times && x.times[i.date] ? '<br>' + nw(esc(x.times[i.date]) + ' น.') : ''}</td>
       <td>${slot(i.role, i.roomNo, i.roomName, i.n)}</td>
       <td>${i.method === 'swap' ? 'สลับวัน' : 'คุมแทน'}</td>
-      <td>${esc(i.toName)}${i.method === 'swap' ? `<div class="es" style="color:#111">ผู้ขอรับแทน ${dS(i.swapDate)}<br>${slot(i.swapRole, i.swapRoomNo, i.swapRoomName, i.swapN)}</div>` : ''}</td>
-      <td class="es">ผู้ขอ: ยื่นคำขอ ${at(created)}${x.arrangedBy ? '<br>(จัดโดย ' + esc(x.arrangedBy) + ')' : ''}<br>ผู้ปฏิบัติแทน: ${i.ack === 'ack' ? 'รับทราบ ' + at(i.ackAt) : 'ยังไม่รับทราบ'}</td></tr>`).join('');
+      <td>${nw(esc(i.toName))}${i.method === 'swap' ? `<div class="es" style="color:#111">${nw('ผู้ขอรับแทน ' + dS(i.swapDate))}<br>${slot(i.swapRole, i.swapRoomNo, i.swapRoomName, i.swapN)}</div>` : ''}</td>
+      <td class="es">ผู้ขอ: ยื่นคำขอ ${nw(at(created))}${x.arrangedBy ? '<br>(จัดโดย ' + esc(x.arrangedBy) + ')' : ''}<br>ผู้ปฏิบัติแทน: ${i.ack === 'ack' ? 'รับทราบ ' + nw(at(i.ackAt)) : 'ยังไม่รับทราบ'}</td></tr>`).join('');
   const S = x.signers;
   const term = x.term && x.year && !String(x.roundName).includes(x.year) ? ` ภาคเรียนที่ ${esc(x.term)} ปีการศึกษา ${esc(x.year)}` : '';
   $('doc').innerHTML = `<div class="page">
@@ -88,12 +97,13 @@ function render(x){
     <div class="date">วันที่ ${dF(docDate)}</div>
     <div style="margin-top:8px"><b>เรื่อง</b>&nbsp; ขอจัดกรรมการกำกับห้องสอบแทน${swap ? ' / ขอสลับการกำกับห้องสอบ' : ''}</div>
     <div><b>เรียน</b>&nbsp; ผู้อำนวยการ${esc(x.school)}</div>
-    <div class="para">ด้วยข้าพเจ้า ${esc(x.teacher)}${x.dept ? ' กลุ่มสาระการเรียนรู้' + esc(x.dept.replace(/^กลุ่มสาระการเรียนรู้/, '')) : ''} ได้รับแต่งตั้งเป็นกรรมการกำกับห้องสอบ ${esc(x.roundName)}${term} มีความจำเป็นเนื่องจาก <b>${esc(x.typeLabel)}</b> ${esc(x.reason)} จึงขอจัดกรรมการกำกับห้องสอบแทน ดังนี้</div>
-    <table><thead><tr><th style="width:15%">วันที่ / เวลา</th><th style="width:22%">ห้องสอบ · หน้าที่</th><th style="width:10%">วิธี</th><th>ผู้ปฏิบัติแทน</th><th style="width:28%">ลงนามอิเล็กทรอนิกส์</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="para">ด้วยข้าพเจ้า ${nw(esc(x.teacher))}${x.dept ? ' กลุ่มสาระการเรียนรู้' + esc(x.dept.replace(/^กลุ่มสาระการเรียนรู้/, '')) : ''} ได้รับแต่งตั้งเป็นกรรมการกำกับห้องสอบ ${esc(x.roundName)}${term} มีความจำเป็นเนื่องจาก${reasonText(x)} จึงขอจัดกรรมการกำกับห้องสอบแทน ดังนี้</div>
+    <table><thead><tr><th style="width:17%">วันที่ / เวลา</th><th style="width:21%">ห้องสอบ · หน้าที่</th><th style="width:9%">วิธี</th><th>ผู้ปฏิบัติแทน</th><th style="width:27%">ลงนามอิเล็กทรอนิกส์</th></tr></thead><tbody>${rows}</tbody></table>
     <div class="para">จึงเรียนมาเพื่อโปรดพิจารณา</div>
     <div class="box"><b>ความเห็นหัวหน้างานวัดผลและประเมินผล</b> &nbsp;${approved ? '☑ เห็นชอบ <span class="es">(ในระบบ ' + at(x.approvedAt) + (x.approvedBy ? ' · ' + esc(x.approvedBy) : '') + ')</span>' : '☐ เห็นชอบ'}
       <div class="sg"><div class="l"></div>(${esc(S.head.name)})<br>${esc(S.head.title)}</div></div>
-    <div class="box"><b>ความเห็นรองผู้อำนวยการกลุ่มบริหารงานวิชาการ</b> &nbsp;☐ เห็นควรอนุญาต &nbsp;☐ อื่น ๆ ……………………………………
+    <div class="box"><b>ความเห็นรองผู้อำนวยการกลุ่มบริหารงานวิชาการ</b> &nbsp;☐ เห็นควรอนุญาต &nbsp;☐ อื่น ๆ
+      <div class="dots"><span></span></div><div class="dots"><span></span></div>
       <div class="sg"><div class="l"></div>(${esc(S.deputy.name)})<br>${esc(S.deputy.title)}</div></div>
     <div class="box"><b>คำสั่งผู้อำนวยการ</b> &nbsp;☐ อนุญาต &nbsp;☐ ไม่อนุญาต
       <div class="sg"><div class="l"></div>(${esc(S.director.name)})<br>${esc(S.director.title)}</div></div>
