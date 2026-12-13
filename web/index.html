@@ -256,7 +256,7 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:.92rem;color:var(--
 <script>
 const CFG = window.KJST_EXAM;
 const DEMO = /[?&]demo=1\b/.test(location.search);
-const PAGE_VERSION = '0.7.1';
+const PAGE_VERSION = '0.7.2';
 const S = { session:null, init:null, page:'', rid:'', round:null };
 const STATUS_TH = { DRAFT:'ร่าง', READY:'พร้อมเผยแพร่', PUBLISHED:'เผยแพร่แล้ว', EDITING:'กำลังแก้ไข', CLOSED:'ปิดรอบ' };
 const PART_TH = { SCHEDULE:'ตารางสอบ', SEATS:'ที่นั่งสอบ', PROCTORS:'ตารางคุมสอบ' };
@@ -987,7 +987,7 @@ const PRINT_DOCS = [
   [2,'บัญชีรายชื่อและที่นั่งสอบ','A4 แนวตั้ง · 1 แผ่นต่อห้องสอบ · ติดหน้าห้องสอบ',true],
   [3,'ใบปะหน้าซองบรรจุข้อสอบ','A4 แนวนอน · 1 แผ่นต่อวัน/วิชา/ห้องสอบ',true],
   [4,'ใบลงชื่อเข้าสอบ','A4 แนวตั้ง · 1 แผ่นต่อคาบสอบต่อห้องสอบ',true],
-  [5,'ใบสรุปจำนวนผู้เข้าสอบรายวิชา','A4 แนวตั้ง · 1 แผ่นต่อวิชา · แยกห้องสอบและห้องเรียน',false],
+  [5,'ใบสรุปจำนวนผู้เข้าสอบ','A4 แนวตั้ง · 1 ใบต่อวันต่อระดับชั้น · รวมวิชาที่จัดผู้เข้าสอบเหมือนกัน',false],
   [6,'ใบรับ-ส่งข้อสอบ','A4 แนวตั้ง · 1 แผ่นต่อวัน/คาบสอบ/โซน · กรรมการลงชื่อรับ-ส่งซอง',true],
 ];
 const printUrl = (r, rid) => `print.html?round=${encodeURIComponent(rid||S.rid||'')}&r=${r}${DEMO?'&demo=1':''}`;

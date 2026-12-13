@@ -267,15 +267,27 @@ body{background:#E5E9F2}
 .r5 .wrap{display:grid;grid-template-columns:1fr 52mm;gap:3mm;align-items:start}
 .r5 .cap{font:600 9.5pt 'Prompt';color:var(--navy);margin-bottom:1mm}
 .r5 table{width:100%;border-collapse:collapse;font-size:9.6pt}
-.r5 th{font:600 8.3pt 'Prompt';background:#334155;color:#fff;padding:1mm 1.2mm;text-align:center}
+.r5 th{font:600 8.3pt 'Prompt';background:#EEF2FF;color:var(--navy);border:.25mm solid #C7D2FE;padding:1mm 1.2mm;text-align:center}
 .r5 td{border:.25mm solid #D1D5DB;padding:0 1.4mm;height:5.3mm;line-height:1.1;text-align:center;white-space:nowrap}
 .r5 td.rn{font:700 12pt/1 'Prompt';color:var(--navy);background:var(--navy-l)}
 .r5 td.loc{text-align:left;font-size:8.6pt;color:#374151}
 .r5 td.cl{font:600 9.6pt 'Prompt'}
 .r5 td.tot{font:700 11pt 'Prompt'}
 .r5 td.cp{font:700 11pt 'Prompt';color:#92400E;background:var(--gold-l)}
-.r5 tr.sum td{background:var(--navy);color:#fff;font:600 9.8pt 'Prompt';border-color:var(--navy)}
-.r5 tr.sum td.cp{background:var(--gold);color:#78350F}
+.r5 tr.sum td{background:#F5F7FF;color:var(--navy);font:600 9.8pt 'Prompt'}
+.r5 tr.sum td.cp{background:#FDE68A;color:#78350F}
+.r5 .lvbox{border:.4mm solid #C7D2FE;background:#F5F7FF;border-radius:2.5mm;padding:1.5mm 4mm;text-align:right;flex:none}
+.r5 .lvbox small{font:600 8pt 'Prompt';color:var(--mute)}.r5 .lvbox b{display:block;font:700 22pt/1.2 'Prompt';color:var(--navy)}.r5 .lvbox span{font:600 10.5pt 'Prompt'}
+.r5 .sec{border:.35mm solid var(--line);border-radius:2.5mm;padding:2mm 3mm 2.5mm;margin-top:2.5mm;break-inside:avoid}
+.r5 .sec.big{break-inside:auto}
+.r5 .sh{display:flex;align-items:flex-start;gap:2.5mm;margin-bottom:1.8mm}
+.r5 .bdg{font:600 8.5pt/1.3 'Prompt';border-radius:99px;padding:.6mm 3mm;white-space:nowrap;flex:none}
+.r5 .bdg.same{background:#EEF2FF;color:var(--navy);border:.3mm solid #C7D2FE}
+.r5 .bdg.diff{background:#FFFBEB;color:#92400E;border:.3mm solid #FCD34D}
+.r5 .subs{display:flex;flex-wrap:wrap;gap:1.2mm 2mm;font-size:9.5pt;line-height:1.35}
+.r5 .subs span{border:.25mm solid var(--line);border-radius:1.5mm;padding:.3mm 2mm;background:#fff}
+.r5 .subs b{font-family:'Prompt';color:var(--navy)}
+.r5 .subs i{font-style:normal;color:var(--mute);font-size:8.5pt}
 .page.flow{height:auto;min-height:297mm;overflow:visible}
 .page.flow .ft{position:static;margin-top:3mm}
 </style>
@@ -337,7 +349,7 @@ const REPORTS = {
   2: { label:'② บัญชีรายชื่อ', orient:'P', hint:'1 แผ่นต่อห้องสอบต่อผังที่นั่ง · ติดหน้าห้องสอบ · เรียงตามห้องเรียนและเลขที่' },
   3: { label:'③ ใบปะหน้าซอง', orient:'L', hint:'1 ซองต่อห้องสอบต่อคาบสอบ รวมทุกวิชาที่สอบพร้อมกันในห้อง · ช่องกระดาษคำตอบให้ครูผู้สอนกาเอง · จำนวนชุด = จำนวนผู้เข้าสอบ (ไม่เผื่อสำรอง)' },
   4: { label:'④ ใบลงชื่อเข้าสอบ', orient:'P', hint:'1 แผ่นต่อคาบสอบต่อห้องสอบ รวมทุกวิชาในคาบ · คาบ = วิชาที่เวลาสอบคาบเกี่ยวกันในวันเดียวกัน' },
-  5: { label:'⑤ ใบสรุปจำนวน', orient:'P', hint:'1 แผ่นต่อวิชา · แยกห้องสอบและห้องเรียน' },
+  5: { label:'⑤ ใบสรุปจำนวน', orient:'P', hint:'1 ใบต่อวันต่อระดับชั้น · รวมวิชาที่จัดผู้เข้าสอบเหมือนกันไว้ตารางเดียว แยกเฉพาะวิชาที่จัดต่างออกไป' },
   6: { label:'⑥ ใบรับ-ส่งข้อสอบ', orient:'P', hint:'1 แผ่นต่อวัน/คาบสอบ/โซนห้องสอบ · 1 แถวต่อห้องสอบ (1 ซอง) · ชื่อกรรมการจากตารางคุมสอบที่เผยแพร่แล้ว' },
 };
 
@@ -464,11 +476,11 @@ function buildItems(rep){
     }));
   } else if (rep === 5) {
     const g = {};
-    D.as.forEach(a => (g[a.ex] = g[a.ex] || []).push(a));
-    Object.keys(g).forEach(id => {
-      const rows = g[id], x = D.exam[id];
-      out.push({ key:'S|'+id, ex:id, rows, rooms:[...new Set(rows.map(a=>a.room))], levels:roomLevels(rows), days:[x.date],
-        label:`${x.code} ${x.name}`, sub:`${dShort(x.date)} ${tRange(x.start,x.end)} · ${rows.length} คน`, sortK:x.date+x.start+x.code });
+    D.as.forEach(a => { const x = D.exam[a.ex]; const lv = x.level || a.lv; const k = x.date + '|' + lv; (g[k] = g[k] || { date:x.date, lv, rows:[] }).rows.push(a); });
+    Object.keys(g).forEach(k => {
+      const G = g[k], exIds = [...new Set(G.rows.map(a => a.ex))];
+      out.push({ key:'S|'+k, day:G.date, lv:G.lv, rows:G.rows, exIds, rooms:[...new Set(G.rows.map(a=>a.room))], levels:[G.lv], days:[G.date],
+        label:`${G.lv} · ${dShort(G.date)}`, sub:`${exIds.length} วิชา · ${exIds.map(id => D.exam[id].code).join(', ')}`, sortK:G.date+'|'+G.lv });
     });
   }
   return out.sort((a,b) => nat(a.sortK, b.sortK));
@@ -792,36 +804,54 @@ function r6(it){
   </div>`;
 }
 
-/* ======================= ⑤ ใบสรุปจำนวน ======================= */
+/* ======================= ⑤ ใบสรุปจำนวน (1 ใบ/วัน/ระดับชั้น) =======================
+ * วิชาที่ "จัดผู้เข้าสอบเหมือนกัน" = ห้องสอบ+ห้องเรียน+เลขที่ ของผู้เข้าสอบชุดเดียวกันทุกคน → รวมเป็นตารางเดียว
+ * วิชาที่จัดต่างจากวิชาอื่น → แยกตารางของตัวเอง */
 function r5(it){
-  const D = S.D, x = D.exam[it.ex], rows = it.rows;
-  const byR = {}; rows.forEach(a => (byR[a.room] = byR[a.room] || []).push(a));
-  const rooms = Object.keys(byR).sort(nat);
-  let body = '';
-  rooms.forEach(no => {
-    const rm = D.room[no] || { no, name:'', zone:'' }, l = byR[no], byC = {};
-    l.forEach(a => (byC[a.cls] = byC[a.cls] || []).push(a.num));
-    const cs = Object.keys(byC).sort(nat);
-    cs.forEach((c, i) => {
-      body += '<tr>' + (i ? '' : `<td class="rn" rowspan="${cs.length}">${esc(no)}</td><td class="loc" rowspan="${cs.length}">ห้อง ${esc(rm.name)}${rm.zone?' · '+esc(rm.zone):''}</td>`) +
-        `<td class="cl">${esc(c)}</td><td>${runs(byC[c])}</td><td>${byC[c].length}</td>` + (i ? '' : `<td class="tot" rowspan="${cs.length}">${l.length}</td><td class="cp" rowspan="${cs.length}">${l.length}</td>`) + '</tr>';
+  const D = S.D;
+  const byEx = {}; it.rows.forEach(a => (byEx[a.ex] = byEx[a.ex] || []).push(a));
+  const sig = l => l.map(a => a.room + '|' + a.cls + '|' + a.num).sort().join(',');
+  const grp = {};
+  Object.keys(byEx).forEach(id => { const k = sig(byEx[id]); (grp[k] = grp[k] || []).push(id); });
+  const exT = x => toMin(x.start);
+  const secs = Object.keys(grp).map(k => ({ ids: grp[k].sort((a,b) => exT(D.exam[a])-exT(D.exam[b]) || nat(D.exam[a].code, D.exam[b].code)), rows: byEx[grp[k][0]] }))
+    .sort((a,b) => b.ids.length - a.ids.length || exT(D.exam[a.ids[0]]) - exT(D.exam[b.ids[0]]));
+  const people = new Set(it.rows.map(a => a.cls + '|' + a.num)).size;
+  const roomsAll = new Set(it.rows.map(a => a.room)).size;
+  const table = rows => {
+    const byR = {}; rows.forEach(a => (byR[a.room] = byR[a.room] || []).push(a));
+    const rooms = Object.keys(byR).sort(nat);
+    let body = '';
+    rooms.forEach(no => {
+      const rm = D.room[no] || { no, name:'', zone:'' }, l = byR[no], byC = {};
+      l.forEach(a => (byC[a.cls] = byC[a.cls] || []).push(a.num));
+      const cs = Object.keys(byC).sort(nat);
+      cs.forEach((c, i) => {
+        body += '<tr>' + (i ? '' : `<td class="rn" rowspan="${cs.length}">${esc(no)}</td><td class="loc" rowspan="${cs.length}">ห้อง ${esc(rm.name)}${rm.zone?' · '+esc(rm.zone):''}</td>`) +
+          `<td class="cl">${esc(c)}</td><td>${runs(byC[c])}</td><td>${byC[c].length}</td>` + (i ? '' : `<td class="cp" rowspan="${cs.length}">${l.length}</td>`) + '</tr>';
+      });
     });
-  });
-  body += `<tr class="sum"><td colspan="4">รวมทั้งสิ้น ${rooms.length} ห้องสอบ</td><td>${rows.length}</td><td>${rows.length}</td><td class="cp">${rows.length}</td></tr>`;
-  const byCls = {}; rows.forEach(a => { const c = byCls[a.cls] = byCls[a.cls] || { n:0, rooms:{} }; c.n++; c.rooms[a.room] = 1; });
-  const clsKeys = Object.keys(byCls).sort(nat);
-  const side = clsKeys.map(c => `<tr><td class="cl">${esc(c)}</td><td>${byCls[c].n}</td><td>${Object.keys(byCls[c].rooms).sort(nat).join(', ')}</td></tr>`).join('') + `<tr class="sum"><td>รวม</td><td>${rows.length}</td><td></td></tr>`;
-  const flow = rooms.reduce((s, no) => s + new Set(byR[no].map(a=>a.cls)).size, 0) > 40;
-  return `<div class="page P r5${flow ? ' flow' : ''}">
-    ${hdr('ใบสรุปจำนวนผู้เข้าสอบรายวิชา', roundTitle(), '')}
-    <div class="sub"><div class="sbox"><span class="cd">${esc(x.code)}</span><div><div class="nm">${esc(x.name)}</div><div class="x">ระดับชั้น ${esc(x.level || [...new Set(rows.map(a=>a.lv))].join(', '))}</div></div></div>
-      <div class="when"><small>วันเวลาสอบ</small><b>${dDay(x.date)} ${dMid(x.date)}</b><span class="tm">${tRange(x.start, x.end)}</span></div></div>
-    <div class="cards"><div class="card"><b>${rows.length}</b><span>ผู้เข้าสอบทั้งหมด (คน)</span></div><div class="card"><b>${rooms.length}</b><span>ห้องสอบ</span></div>
-      <div class="card"><b>${clsKeys.length}</b><span>ห้องเรียน</span></div><div class="card g"><b>${rows.length}</b><span>ข้อสอบที่ต้องเตรียม (ชุด)</span></div></div>
-    <div class="wrap"><div><div class="cap">จำนวนผู้เข้าสอบแยกตามห้องสอบ และห้องเรียนในแต่ละห้องสอบ</div>
-      <table><thead><tr><th>ห้องสอบ</th><th>สถานที่</th><th>ห้องเรียน</th><th>เลขที่</th><th>จำนวน</th><th>รวมห้องสอบ</th><th>ข้อสอบ (ชุด)</th></tr></thead><tbody>${body}</tbody></table></div>
-      <div><div class="cap">สรุปตามห้องเรียน</div><table><thead><tr><th>ห้อง</th><th>คน</th><th>อยู่ห้องสอบ</th></tr></thead><tbody>${side}</tbody></table></div></div>
-    ${foot('จำนวนข้อสอบ = จำนวนผู้เข้าสอบในห้องสอบ · ใช้ประกอบการบรรจุซองข้อสอบ')}
+    body += `<tr class="sum"><td colspan="4">รวม ${rooms.length} ห้องสอบ</td><td>${rows.length}</td><td class="cp">${rows.length}</td></tr>`;
+    const byCls = {}; rows.forEach(a => { const c = byCls[a.cls] = byCls[a.cls] || { n:0, rooms:{} }; c.n++; c.rooms[a.room] = 1; });
+    const side = Object.keys(byCls).sort(nat).map(c => `<tr><td class="cl">${esc(c)}</td><td>${byCls[c].n}</td><td>${Object.keys(byCls[c].rooms).sort(nat).join(', ')}</td></tr>`).join('') + `<tr class="sum"><td>รวม</td><td>${rows.length}</td><td></td></tr>`;
+    return { n: rooms.reduce((s, no) => s + new Set(byR[no].map(a=>a.cls)).size, 0),
+      html: `<div class="wrap"><div><table><thead><tr><th>ห้องสอบ</th><th>สถานที่</th><th>ห้องเรียน</th><th>เลขที่</th><th>จำนวน</th><th>ข้อสอบ/วิชา<br>(ชุด)</th></tr></thead><tbody>${body}</tbody></table></div>
+        <div><table><thead><tr><th>ห้องเรียน</th><th>คน</th><th>อยู่ห้องสอบ</th></tr></thead><tbody>${side}</tbody></table></div></div>` };
+  };
+  let lines = 0;
+  const secHtml = secs.map(sc => {
+    const t = table(sc.rows); lines += t.n + 4;
+    const same = sc.ids.length > 1;
+    return `<div class="sec${t.n > 30 ? ' big' : ''}"><div class="sh"><span class="bdg ${same?'same':'diff'}">${same ? `จัดผู้เข้าสอบเหมือนกัน ${sc.ids.length} วิชา` : (secs.length > 1 ? 'จัดผู้เข้าสอบเฉพาะวิชา' : 'จัดผู้เข้าสอบ')}</span>
+      <div class="subs">${sc.ids.map(id => { const x = D.exam[id]; return `<span><b>${esc(x.code)}</b> ${esc(x.name)} <i>${tRange(x.start, x.end)}</i></span>`; }).join('')}</div></div>${t.html}</div>`;
+  }).join('');
+  const totalSets = secs.reduce((s, sc) => s + sc.rows.length * sc.ids.length, 0);
+  return `<div class="page P r5${lines > 44 ? ' flow' : ''}">
+    ${hdr('ใบสรุปจำนวนผู้เข้าสอบ', roundTitle() + ' · สรุปรายวันตามระดับชั้น', `<div class="lvbox"><small>ระดับชั้น / วันสอบ</small><b>${esc(it.lv)}</b><span>${dDay(it.day)} ${dMid(it.day)}</span></div>`)}
+    <div class="cards" style="margin-top:2.5mm"><div class="card"><b>${Object.keys(byEx).length}</b><span>วิชาที่สอบ</span></div><div class="card"><b>${people}</b><span>ผู้เข้าสอบ (คน)</span></div>
+      <div class="card"><b>${roomsAll}</b><span>ห้องสอบ</span></div><div class="card g"><b>${totalSets}</b><span>ข้อสอบรวมทุกวิชา (ชุด)</span></div></div>
+    ${secHtml}
+    ${foot('ข้อสอบ/วิชา = จำนวนชุดของแต่ละวิชาในห้องสอบนั้น · วิชาที่จัดผู้เข้าสอบเหมือนกันใช้ตารางเดียวกัน · ใช้ประกอบการบรรจุซองข้อสอบ')}
   </div>`;
 }
 
