@@ -3,7 +3,7 @@
  *  WebAbsences.js — บันทึกการขาดสอบ + รายงานผู้เข้าสอบ/ขาดสอบประจำวัน
  * ============================================================
  *  ข้อมูลผู้สอบ/รายวิชา/ห้องสอบ อ่านจาก Pub_Seats (ฉบับที่เผยแพร่) · ชื่อจาก Examinees ของไฟล์รอบ
- *  บันทึกลง Master!Absences (หนึ่งแถวต่อนักเรียนต่อวิชา) — ครูทุกคนบันทึกได้ · ลบได้เฉพาะผู้บันทึกหรืองานวัดผล
+ *  บันทึกลง Master!Absences (หนึ่งแถวต่อนักเรียนต่อวิชา) — บันทึก/ยกเลิกได้เฉพาะงานวัดผล/แอดมิน (Api.js) · ครูทุกคนดูรายงานได้
  * ============================================================
  */
 
@@ -102,10 +102,7 @@ function webAbsDelete_(u, p) {
   try {
     const r = absMap_(roundId)[sid + '|' + e];
     if (!r) throw webErr_('NOTFOUND', 'ไม่พบรายการขาดสอบนี้');
-    const staff = ['ADMIN', 'MEASURE'].indexOf(webRole_()) >= 0;
-    if (!staff && String(r['recorded_email'] || '').toLowerCase() !== String(u.email || '').toLowerCase()) {
-      throw webErr_('PERM', 'ยกเลิกได้เฉพาะผู้บันทึก (' + r['recorded_by'] + ') หรืองานวัดผล');
-    }
+    if (['ADMIN', 'MEASURE'].indexOf(webRole_()) < 0) throw webErr_('PERM', 'ยกเลิกได้เฉพาะงานวัดผล');
     absSheet_().deleteRow(r._row);
     logAction_(roundId, 'ABSENT_DELETE', sid + ' · ' + r['code'] + ' ' + r['subject']);
     return { ok: true };
