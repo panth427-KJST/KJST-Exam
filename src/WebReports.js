@@ -21,7 +21,7 @@
  * ============================================================
  */
 
-const PRINT_REPORTS_STAFF = [1, 2, 3, 4, 5, 6, 7];
+const PRINT_REPORTS_STAFF = [1, 2, 3, 4, 5, 6, 7, 8];
 const PRINT_REPORTS_TEACHER = [5];
 
 const webRoomNo_ = v => ('0' + String(v == null ? '' : v).trim()).slice(-2);
@@ -63,8 +63,8 @@ function webPrintData_(roundId) {
     String(s['ผัง']), String(s['รหัสผู้สอบ']), webRoomNo_(s['ห้องสอบที่']), Number(s['แถว']) || 0, Number(s['ลำดับในแถว']) || 0,
     Number(s['ลำดับที่นั่ง']) || 0, String(s['เลขที่นั่ง'] || ''), String(s['หน่วยจัด'] || ''), String(s['กลุ่ม'] || ''),
   ]);
-  const seatPos = {};
-  seats.forEach(s => { seatPos[s[0] + '|' + s[1]] = s[5]; });
+  const seatPos = {}, seatGrp = {};
+  seats.forEach(s => { seatPos[s[0] + '|' + s[1]] = s[5]; seatGrp[s[0] + '|' + s[1]] = s[8]; });
 
   const students = {};
   readTable_(ss.getSheetByName('Examinees')).forEach(r => {
@@ -78,14 +78,18 @@ function webPrintData_(roundId) {
   }));
 
   const assign = prep.rows.map(r => [String(r.examId), String(r['ระดับชั้น'] || ''), String(r['ห้องเรียน'] || ''), Number(r['เลขที่']) || 0,
-    webRoomNo_(r['ห้องสอบที่']), seatPos[r['ผัง'] + '|' + r['รหัสนักเรียน']] || 0, String(r['รหัสนักเรียน']), String(r['ผัง'])]);
+    webRoomNo_(r['ห้องสอบที่']), seatPos[r['ผัง'] + '|' + r['รหัสนักเรียน']] || 0, String(r['รหัสนักเรียน']), String(r['ผัง']),
+    seatGrp[r['ผัง'] + '|' + r['รหัสนักเรียน']] || '']);
+  // ขาดสอบที่บันทึกแล้ว (Master!Absences): [รหัสนักเรียน, examId, สาเหตุ, หมายเหตุ]
+  const absA = absMap_(roundId);
+  const absences = Object.keys(absA).map(k => [String(absA[k]['studentId']), String(absA[k]['examId']), String(absA[k]['reason'] || ''), String(absA[k]['note'] || '')]);
 
   const sched = readTable_(ss.getSheetByName('Schedule'));
   const breaks = sched.filter(r => r['ประเภท'] === 'พัก').map(r => ({
     date: webPlain_(r['วันที่']), start: webPlain_(r['เริ่ม']), end: webPlain_(r['สิ้นสุด']), name: String(r['ชื่อวิชา'] || 'พัก'),
   }));
   return webPrintPack_(round, settings, webPrintExams_(sched.filter(r => r['ประเภท'] === 'สอบ')),
-    webPrintRooms_(getExamRooms_(ss)), assign, { layouts: layouts, seats: seats, students: students, breaks: breaks, warnings: prep.errors || [] });
+    webPrintRooms_(getExamRooms_(ss)), assign, { layouts: layouts, seats: seats, students: students, breaks: breaks, absences: absences, warnings: prep.errors || [] });
 }
 
 /** ใบสรุปจำนวนผู้เข้าสอบรายวิชา — ครูทุกคน จากข้อมูลที่เผยแพร่แล้ว (ไม่มีข้อมูลรายบุคคล) */
@@ -99,7 +103,13 @@ function webPrintSummary_(roundId) {
     rooms[r.roomNo] = rooms[r.roomNo] || { no: r.roomNo, name: r.roomName, zone: r.zone, cap: 0, cols: [] };
   });
   // examId ไม่ได้อยู่ใน webPubSeats_ → ใช้ รหัสวิชา|วันที่|เริ่ม เป็นรหัสวิชาสอบ
-  const assign = rows.map(r => [r.code + '|' + r.date + '|' + r.start, r.level, r.cls, r.no, r.roomNo, 0]);
+  // กลุ่มเรียน (วิชาเลือก) จาก Seats ของไฟล์รอบ — เฉพาะชื่อกลุ่ม ไม่ส่งข้อมูลรายบุคคล
+  const grp = {};
+  try {
+    const sh = openRoundFile_(roundId).getSheetByName('Seats');
+    if (sh) readTable_(sh).forEach(s => { grp[String(s['ผัง']) + '|' + String(s['รหัสผู้สอบ'])] = String(s['กลุ่ม'] || ''); });
+  } catch (e) { console.warn('อ่านกลุ่มเรียนไม่ได้: ' + e.message); }
+  const assign = rows.map(r => [r.code + '|' + r.date + '|' + r.start, r.level, r.cls, r.no, r.roomNo, 0, '', r.layout, grp[r.layout + '|' + r.id] || '']);
   const names = webRoundNames_();
   const round = { roundId: roundId, 'ชื่อรอบ': (names[roundId] || {}).name || roundId, 'สถานะ': 'PUBLISHED' };
   return webPrintPack_(round, {}, Object.keys(exams).map(k => exams[k]),

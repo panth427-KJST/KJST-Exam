@@ -206,6 +206,49 @@ body{background:#E5E9F2}
 .r3 .sig .r{color:var(--mute);font-size:8.5pt}
 
 /* ---------- 6 ใบรับ-ส่งข้อสอบ (1 แผ่น/วัน/คาบ/โซน · พื้นอ่อน) ---------- */
+/* ⑧ ซองกระดาษคำตอบ */
+.r8{padding:8mm 11mm 6mm;display:flex;flex-direction:column;gap:3.5mm}
+.r8 .hd{align-items:center;border-bottom-width:.7mm}
+.r8 .hd .logo{height:17mm}.r8 .hd .t h1{font-size:20pt}
+.r8 .env{border:.5mm solid #047857;background:#ECFDF5;border-radius:2.5mm;padding:1.2mm 5mm;text-align:center;flex:none}
+.r8 .env small{display:block;font:600 9pt 'Prompt';color:#047857}
+.r8 .env b{font:700 15pt/1.3 'Prompt';color:#047857;white-space:nowrap}
+.r8 .top{display:flex;gap:3mm;align-items:stretch}
+.r8 .sj{flex:3;flex-direction:row;justify-content:flex-start;border:.6mm solid var(--navy);background:#F5F7FF;border-radius:2.5mm;padding:2mm 5mm;display:flex;align-items:center;gap:5mm;min-width:0}
+.r8 .sj .cd{font:700 28pt/1 'Prompt';color:var(--navy)}
+.r8 .sj .nm{font:700 16pt/1.2 'Prompt';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r8 .sj .nm span{font-size:11pt;color:var(--mute)}
+.r8 .sj .x{font-size:10.5pt;color:#374151;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r8 .sj>div{min-width:0;flex:1}.r8 .sj>.cd{flex:none}
+.r8 .k{flex:.9}
+.r8 .k{flex:1;border:.35mm solid var(--line);border-radius:2.5mm;padding:1.5mm 4mm;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.r8 .k span{font:600 10pt 'Prompt';color:var(--mute)}
+.r8 .k b{font:700 30pt/1.1 'Prompt';color:var(--navy)}
+.r8 .k.ok{border-color:#A7F3D0;background:#F0FDF4}.r8 .k.ok b,.r8 .k.ok span{color:#047857}
+.r8 .k.no{border-color:#FECACA;background:#FEF2F2}.r8 .k.no b,.r8 .k.no span{color:#B91C1C}
+.r8 .main{flex:1;min-height:0;display:flex;gap:5mm}
+.r8 h3{font:600 11pt 'Prompt';color:var(--navy);margin:0 0 1.2mm}
+.r8 h3 small{font:500 9pt 'Sarabun';color:var(--mute)}
+.r8 table{border-collapse:collapse;width:100%;table-layout:fixed}
+.r8 th{font:600 9.5pt 'Prompt';color:var(--navy);background:#EEF2FF;border:.25mm solid #C7D2FE;padding:1mm;text-align:center}
+.r8 td{border:.25mm solid #CBD5E1;padding:.6mm 2mm;font-size:10.5pt;text-align:center;line-height:1.3}
+.r8 td.l{text-align:left}
+.r8 td.c{font:700 10.5pt 'Prompt'}
+.r8 td.g{font:700 11pt 'Prompt';color:var(--navy);background:#F5F7FF;vertical-align:middle}
+.r8 tr.gs td{background:#FAFBFD;font-weight:700;color:#374151}
+.r8 td.ab{color:#B91C1C;font-weight:700}
+.r8 tr.sum td{font:700 11pt 'Prompt';background:#EEF2FF;color:var(--navy)}
+.r8 tr.sum td.ab{color:#B91C1C}
+.r8 .cls{width:105mm;flex:none}
+.r8 .absl{flex:1;min-width:0}
+.r8 .none{border:.35mm dashed var(--line);border-radius:2mm;padding:6mm;text-align:center;font:600 12pt 'Prompt';color:#9CA3AF}
+.r8 .f8{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;font-size:9pt}
+.r8 .f8 .sg{text-align:center;width:72mm}
+.r8 .f8 .sg .u{border-bottom:.3mm dotted #6B7280;height:8mm;margin-bottom:.8mm}
+.r8 .f8 .m{color:var(--mute);font-size:8.5pt;flex:1;max-width:110mm}
+.r5 td.gp{font:700 9.4pt 'Prompt';color:#6D28D9;background:#F5F3FF;white-space:normal;line-height:1.2}
+.r5 .wrap.g{grid-template-columns:1fr 60mm}
+.r5 .wrap.g td.loc{white-space:normal;line-height:1.2;padding:.5mm 1.2mm}
 /* ⑦ ตารางสอบประจำห้อง */
 .r7{padding:6mm 9mm 5mm;display:flex;flex-direction:column;gap:1.8mm}
 .r7 .hd{align-items:center;gap:3.5mm;border-bottom-width:.6mm;padding-bottom:2mm}
@@ -387,6 +430,7 @@ const REPORTS = {
   4: { label:'④ ใบลงชื่อเข้าสอบ', orient:'P', hint:'1 แผ่นต่อคาบสอบต่อห้องสอบ รวมทุกวิชาในคาบ · คาบ = วิชาที่เวลาสอบคาบเกี่ยวกันในวันเดียวกัน' },
   5: { label:'⑤ ใบสรุปจำนวน', orient:'P', hint:'1 ใบต่อวันต่อระดับชั้น · รวมวิชาที่จัดผู้เข้าสอบเหมือนกันไว้ตารางเดียว แยกเฉพาะวิชาที่จัดต่างออกไป' },
   7: { label:'⑦ ตารางสอบประจำห้อง', orient:'L', hint:'1 แผ่นต่อห้องสอบ · ติดหน้าห้องสอบ · แถวละ 1 วันสอบ คอลัมน์ละ 1 คาบ · แถบสีทอง = เวลาพักจากตารางสอบ' },
+  8: { label:'⑧ ซองกระดาษคำตอบ', orient:'L', hint:'1 แผ่นต่อวิชา · ส่งคืนครูผู้สอน · สรุปทั้งหมด/เข้าสอบ/ขาดสอบ แยกห้องเรียน (วิชาเลือกแยกกลุ่มเรียน) · รายชื่อขาดสอบตามที่บันทึกล่าสุด' },
   6: { label:'⑥ ใบรับ-ส่งข้อสอบ', orient:'P', hint:'1 แผ่นต่อวัน/คาบสอบ/โซนห้องสอบ · 1 แถวต่อห้องสอบ (1 ซอง) · ชื่อกรรมการจากตารางคุมสอบที่เผยแพร่แล้ว' },
 };
 
@@ -413,7 +457,7 @@ async function boot(){
     const want = QS.get('round');
     S.rid = (S.idx.rounds.find(r => r.roundId === want) || S.idx.rounds[0]).roundId;
     $('roundSel').innerHTML = S.idx.rounds.map(r => `<option value="${esc(r.roundId)}" ${r.roundId===S.rid?'selected':''}>${esc(r.name)}${r.statusTh?' · '+esc(r.statusTh):''}</option>`).join('');
-    if (S.idx.staff) [6, 7].forEach(k => { if (S.idx.reports.indexOf(k) < 0) S.idx.reports.push(k); });
+    if (S.idx.staff) [6, 7, 8].forEach(k => { if (S.idx.reports.indexOf(k) < 0) S.idx.reports.push(k); });
     const r = Number(QS.get('r'));
     S.rep = S.idx.reports.indexOf(r) >= 0 ? r : S.idx.reports[0];
     $('tabs').innerHTML = S.idx.reports.map(k => `<button data-r="${k}">${REPORTS[k].label}</button>`).join('');
@@ -436,7 +480,7 @@ function prepare(d){
   d.exams.forEach(x => { D.exam[x.id] = x; });
   D.rooms.forEach(r => { D.room[r.no] = r; });
   // assign: [examId, level, cls, num, roomNo, pos, sid, layout]
-  D.as = d.assign.map(a => ({ ex:a[0], lv:a[1], cls:a[2], num:a[3], room:a[4], pos:a[5], sid:a[6], L:a[7] }));
+  D.as = d.assign.map(a => ({ ex:a[0], lv:a[1], cls:a[2], num:a[3], room:a[4], pos:a[5], sid:a[6], L:a[7], grp:(a[8] && a[8] !== a[2]) ? a[8] : '' }));
   const lv = {}, dy = {};
   D.as.forEach(a => { lv[a.lv] = 1; const x = D.exam[a.ex]; if (x) dy[x.date] = 1; });
   D.levels = Object.keys(lv).sort(nat);
@@ -511,6 +555,15 @@ function buildItems(rep){
           label:`คาบ ${p.no} · โซน ${g.z}`, sub:`${dShort(day)} ${tRange(p.start,p.end)} · ${g.rooms.length} ห้อง · ห้อง ${g.rooms[0]}–${g.rooms[g.rooms.length-1]}`, sortK:day+p2(p.no)+p2(i) });
       });
     }));
+  } else if (rep === 8) {
+    const byEx = {};
+    D.as.forEach(a => (byEx[a.ex] = byEx[a.ex] || []).push(a));
+    const absN = {}; (D.raw.absences || []).forEach(x => { absN[x[1]] = (absN[x[1]] || 0) + 1; });
+    Object.keys(byEx).forEach(id => {
+      const x = D.exam[id], rows = byEx[id];
+      out.push({ key:'A|'+id, ex:id, rows, levels:roomLevels(rows), days:[x.date], rooms:[...new Set(rows.map(a => a.room))],
+        label:`${x.code} ${x.name}`, sub:`${dShort(x.date)} ${tRange(x.start, x.end)} · ${rows.length} คน · ขาด ${absN[id] || 0}`, sortK:x.date + x.start + '|' + nat0(x.level) + x.code });
+    });
   } else if (rep === 7) {
     const byRoom = {};
     D.as.forEach(a => (byRoom[a.room] = byRoom[a.room] || []).push(a));
@@ -531,6 +584,7 @@ function buildItems(rep){
   }
   return out.sort((a,b) => nat(a.sortK, b.sortK));
 }
+const nat0 = s => String(s||'').replace(/\d+/g, m => m.padStart(3, '0'));
 function passes(it){
   const F = S.F, lv = Object.keys(F.levels).filter(k => F.levels[k]);
   if (lv.length && !it.levels.some(l => lv.indexOf(l) >= 0)) return false;
@@ -588,7 +642,7 @@ function render(force){
     return false;
   }
   $('msg').hidden = true;
-  const fn = { 1:r1, 2:r2, 3:r3, 4:r4, 5:r5, 6:r6, 7:r7 }[S.rep];
+  const fn = { 1:r1, 2:r2, 3:r3, 4:r4, 5:r5, 6:r6, 7:r7, 8:r8 }[S.rep];
   $('pages').innerHTML = list.map(it => { try { return fn(it); } catch (e) { console.error(e); return `<div class="page ${REPORTS[S.rep].orient}" style="padding:20mm">สร้างเอกสารไม่ได้: ${esc(it.label)} — ${esc(e.message)}</div>`; } }).join('');
   if (S.rep === 1) fitR1(list);
   return true;
@@ -906,13 +960,63 @@ function r7(it){
   </div>`;
 }
 
+/* ======================= ⑧ ซองกระดาษคำตอบ (1 แผ่น/วิชา · ส่งคืนครูผู้สอน) =======================
+ * ทั้งหมด/เข้าสอบ/ขาดสอบ แยกห้องเรียน · วิชาเลือกแยกกลุ่มเรียน (Seats.กลุ่ม) → ห้องเรียนในกลุ่ม · ขาดสอบจาก Master!Absences */
+function r8(it){
+  const D = S.D, x = D.exam[it.ex];
+  const ab = {}; (D.raw.absences || []).forEach(r => { if (r[1] === it.ex) ab[r[0]] = r; });
+  const G = it.rows.some(a => a.grp);
+  const tot = it.rows.length, na = it.rows.filter(a => ab[a.sid]).length;
+  const tdA = n => `<td class="${n ? 'ab' : ''}">${n || '–'}</td>`;
+  const byK = {};
+  it.rows.forEach(a => { const g = a.grp || ''; const k = g + '\u0001' + a.cls; const e = byK[k] = byK[k] || { g, c:a.cls, n:0, a:0 }; e.n++; if (ab[a.sid]) e.a++; });
+  const ks = Object.keys(byK).sort((p, q) => { const A = byK[p], B = byK[q]; return (!!A.g - !!B.g) || nat(A.g, B.g) || nat(A.c, B.c); });
+  let body = '', units = 0;
+  if (G) {
+    const groups = [];
+    ks.forEach(k => { const e = byK[k], gname = e.g || ''; let g = groups.find(q => q.key === (gname || '\u0002' + e.c)); if (!g) groups.push(g = { key:gname || '\u0002' + e.c, name:gname, list:[] }); g.list.push(e); });
+    groups.forEach(g => {
+      const gt = g.list.reduce((s, e) => s + e.n, 0), ga = g.list.reduce((s, e) => s + e.a, 0), sub = g.name && g.list.length > 1;
+      g.list.forEach((e, i) => {
+        body += '<tr>' + (i ? '' : `<td class="g" rowspan="${g.list.length + (sub ? 1 : 0)}">${g.name ? esc(g.name) : '–'}</td>`) + `<td class="c">${esc(e.c)}</td><td>${e.n}</td><td>${e.n - e.a}</td>${tdA(e.a)}</tr>`;
+      });
+      if (sub) body += `<tr class="gs"><td>รวม${esc(g.name)}</td><td>${gt}</td><td>${gt - ga}</td>${tdA(ga)}</tr>`;
+    });
+    units = groups.length;
+    body += `<tr class="sum"><td colspan="2">รวม ${units} กลุ่มเรียน</td><td>${tot}</td><td>${tot - na}</td><td class="ab">${na}</td></tr>`;
+  } else {
+    ks.forEach(k => { const e = byK[k]; body += `<tr><td class="c">${esc(e.c)}</td><td>${e.n}</td><td>${e.n - e.a}</td>${tdA(e.a)}</tr>`; });
+    units = ks.length;
+    body += `<tr class="sum"><td>รวม ${units} ห้องเรียน</td><td>${tot}</td><td>${tot - na}</td><td class="ab">${na}</td></tr>`;
+  }
+  const cls = G
+    ? `<h3>แยกตามกลุ่มเรียน และห้องเรียนในกลุ่ม</h3><table><colgroup><col style="width:22mm"><col><col style="width:18mm"><col style="width:18mm"><col style="width:18mm"></colgroup><thead><tr><th>กลุ่มเรียน</th><th>ห้องเรียน</th><th>ทั้งหมด</th><th>เข้าสอบ</th><th>ขาดสอบ</th></tr></thead><tbody>${body}</tbody></table>`
+    : `<h3>แยกตามห้องเรียน</h3><table><colgroup><col><col style="width:20mm"><col style="width:20mm"><col style="width:20mm"></colgroup><thead><tr><th>ห้องเรียน</th><th>ทั้งหมด</th><th>เข้าสอบ</th><th>ขาดสอบ</th></tr></thead><tbody>${body}</tbody></table>`;
+  const al = it.rows.filter(a => ab[a.sid]).sort((p, q) => nat(p.grp, q.grp) || nat(p.cls, q.cls) || p.num - q.num);
+  const absT = !al.length ? '<div class="none">ไม่มีผู้ขาดสอบ</div>' :
+    `<table><colgroup><col style="width:9mm"><col>${G ? '<col style="width:18mm">' : ''}<col style="width:16mm"><col style="width:12mm"><col style="width:62mm"></colgroup>
+      <thead><tr><th>ที่</th><th>ชื่อ-สกุล</th>${G ? '<th>กลุ่ม</th>' : ''}<th>ห้อง</th><th>เลขที่</th><th>สาเหตุ</th></tr></thead><tbody>` +
+    al.map((a, i) => { const r = ab[a.sid]; return `<tr><td>${i + 1}</td><td class="l">${esc(stuFull(a.sid))}</td>${G ? `<td>${a.grp ? esc(a.grp) : '–'}</td>` : ''}<td>${esc(a.cls)}</td><td>${a.num}</td><td class="l">${esc(r[2])}${r[3] ? ' (' + esc(r[3]) + ')' : ''}</td></tr>`; }).join('') + '</tbody></table>';
+  return `<div class="page L r8">
+    <div class="hd">${LOGO}<div class="t"><div class="s">${SCHOOL}</div><h1>ซองกระดาษคำตอบ · ส่งคืนครูผู้สอน</h1><div class="e">${roundTitle()}</div></div>
+      <div class="env"><small>ซองที่</small><b>........ / ........</b></div></div>
+    <div class="top">
+      <div class="sj"><div class="cd">${esc(x.code)}</div><div><div class="nm">${esc(x.name)} <span>(${esc(x.level || it.levels.join(', '))}${G ? ' · วิชาเลือก' : ''})</span></div><div class="x">${dDay(x.date)} ${dMid(x.date)} · ${tRange(x.start, x.end)}</div></div></div>
+      <div class="k"><span>นักเรียนทั้งหมด</span><b>${tot}</b></div><div class="k ok"><span>เข้าสอบ</span><b>${tot - na}</b></div><div class="k no"><span>ขาดสอบ</span><b>${na}</b></div>
+    </div>
+    <div class="main"><div class="cls">${cls}</div><div class="absl"><h3>รายชื่อนักเรียนที่ขาดสอบ <small>· ตามที่บันทึกในระบบ</small></h3>${absT}</div></div>
+    <div class="f8"><span class="m">ข้อมูลการขาดสอบ ณ ${esc(D.raw.generated)} · พิมพ์จากระบบจัดสอบกลาง KJST Exam</span>
+      <div class="sg"><div class="u"></div>ผู้บรรจุซอง (กรรมการกลาง)</div><div class="sg"><div class="u"></div>ครูผู้สอน ผู้รับซอง · วันที่ ......../......../........</div></div>
+  </div>`;
+}
+
 /* ======================= ⑤ ใบสรุปจำนวน (1 ใบ/วัน/ระดับชั้น) =======================
  * วิชาที่ "จัดผู้เข้าสอบเหมือนกัน" = ห้องสอบ+ห้องเรียน+เลขที่ ของผู้เข้าสอบชุดเดียวกันทุกคน → รวมเป็นตารางเดียว
  * วิชาที่จัดต่างจากวิชาอื่น → แยกตารางของตัวเอง */
 function r5(it){
   const D = S.D;
   const byEx = {}; it.rows.forEach(a => (byEx[a.ex] = byEx[a.ex] || []).push(a));
-  const sig = l => l.map(a => a.room + '|' + a.cls + '|' + a.num).sort().join(',');
+  const sig = l => l.map(a => a.room + '|' + a.grp + '|' + a.cls + '|' + a.num).sort().join(',');
   const grp = {};
   Object.keys(byEx).forEach(id => { const k = sig(byEx[id]); (grp[k] = grp[k] || []).push(id); });
   const exT = x => toMin(x.start);
@@ -921,24 +1025,35 @@ function r5(it){
   const people = new Set(it.rows.map(a => a.cls + '|' + a.num)).size;
   const roomsAll = new Set(it.rows.map(a => a.room)).size;
   const table = rows => {
+    const G = rows.some(a => a.grp);   // วิชาเลือก: ห้องสอบ → กลุ่มเรียน → ห้องเรียน → เลขที่
+    const gk = a => a.grp || a.cls;
     const byR = {}; rows.forEach(a => (byR[a.room] = byR[a.room] || []).push(a));
     const rooms = Object.keys(byR).sort(nat);
-    let body = '';
+    let body = '', nLines = 0;
     rooms.forEach(no => {
-      const rm = D.room[no] || { no, name:'', zone:'' }, l = byR[no], byC = {};
-      l.forEach(a => (byC[a.cls] = byC[a.cls] || []).push(a.num));
-      const cs = Object.keys(byC).sort(nat);
-      cs.forEach((c, i) => {
-        body += '<tr>' + (i ? '' : `<td class="rn" rowspan="${cs.length}">${esc(no)}</td><td class="loc" rowspan="${cs.length}">ห้อง ${esc(rm.name)}${rm.zone?' · '+esc(rm.zone):''}</td>`) +
-          `<td class="cl">${esc(c)}</td><td class="nums">${runs(byC[c])}</td><td>${byC[c].length}</td>` + (i ? '' : `<td class="cp" rowspan="${cs.length}">${l.length}</td>`) + '</tr>';
+      const rm = D.room[no] || { no, name:'', zone:'' }, l = byR[no], byGC = {};
+      l.forEach(a => { const k = gk(a) + '\u0001' + a.cls; (byGC[k] = byGC[k] || { g:gk(a), isG:!!a.grp, c:a.cls, n:[] }).n.push(a.num); });
+      const ks = Object.keys(byGC).sort((x, y) => { const A = byGC[x], B = byGC[y]; return (A.isG - B.isG) || nat(A.g, B.g) || nat(A.c, B.c); });
+      nLines += ks.length;
+      ks.forEach((k, i) => {
+        const e = byGC[k];
+        const gSpan = ks.filter(q => byGC[q].g === e.g).length;
+        const gFirst = ks.findIndex(q => byGC[q].g === e.g) === i;
+        body += '<tr>' + (i ? '' : `<td class="rn" rowspan="${ks.length}">${esc(no)}</td><td class="loc" rowspan="${ks.length}">ห้อง ${esc(rm.name)}${rm.zone?' · '+esc(rm.zone):''}</td>`) +
+          (G ? (gFirst ? `<td class="gp" rowspan="${gSpan}">${e.isG ? esc(e.g) : '–'}</td>` : '') : '') +
+          `<td class="cl">${esc(e.c)}</td><td class="nums">${runs(e.n)}</td><td>${e.n.length}</td>` + (i ? '' : `<td class="cp" rowspan="${ks.length}">${l.length}</td>`) + '</tr>';
       });
     });
-    body += `<tr class="sum"><td colspan="4">รวม ${rooms.length} ห้องสอบ</td><td>${rows.length}</td><td class="cp">${rows.length}</td></tr>`;
-    const byCls = {}; rows.forEach(a => { const c = byCls[a.cls] = byCls[a.cls] || { n:0, rooms:{} }; c.n++; c.rooms[a.room] = 1; });
-    const side = Object.keys(byCls).sort(nat).map(c => `<tr><td class="cl">${esc(c)}</td><td>${byCls[c].n}</td><td>${Object.keys(byCls[c].rooms).sort(nat).join(', ')}</td></tr>`).join('') + `<tr class="sum"><td>รวม</td><td>${rows.length}</td><td></td></tr>`;
-    return { n: rooms.reduce((s, no) => s + new Set(byR[no].map(a=>a.cls)).size, 0),
-      html: `<div class="wrap"><div><table class="m"><colgroup><col style="width:12mm"><col style="width:33mm"><col style="width:15mm"><col><col style="width:12mm"><col style="width:15mm"></colgroup><thead><tr><th>ห้องสอบ</th><th>สถานที่</th><th>ห้องเรียน</th><th>เลขที่</th><th>จำนวน</th><th>ข้อสอบ/วิชา<br>(ชุด)</th></tr></thead><tbody>${body}</tbody></table></div>
-        <div><table><thead><tr><th>ห้องเรียน</th><th>คน</th><th>อยู่ห้องสอบ</th></tr></thead><tbody>${side}</tbody></table></div></div>` };
+    body += `<tr class="sum"><td colspan="${G ? 5 : 4}">รวม ${rooms.length} ห้องสอบ</td><td>${rows.length}</td><td class="cp">${rows.length}</td></tr>`;
+    const byCls = {}; rows.forEach(a => { const k = (a.grp ? a.grp : '') + '\u0001' + a.cls; const c = byCls[k] = byCls[k] || { g:a.grp, c:a.cls, n:0, rooms:{} }; c.n++; c.rooms[a.room] = 1; });
+    const sk = Object.keys(byCls).sort((x, y) => { const A = byCls[x], B = byCls[y]; return (!!A.g - !!B.g) || nat(A.g, B.g) || nat(A.c, B.c); });
+    const side = sk.map(k => { const c = byCls[k]; return `<tr>${G ? `<td class="gp">${c.g ? esc(c.g) : '–'}</td>` : ''}<td class="cl">${esc(c.c)}</td><td>${c.n}</td><td class="nums">${Object.keys(c.rooms).sort(nat).join(', ')}</td></tr>`; }).join('') +
+      `<tr class="sum"><td${G ? ' colspan="2"' : ''}>รวม</td><td>${rows.length}</td><td></td></tr>`;
+    const colM = G ? '<col style="width:11mm"><col style="width:26mm"><col style="width:15mm"><col style="width:14mm"><col><col style="width:11mm"><col style="width:14mm">'
+                   : '<col style="width:12mm"><col style="width:33mm"><col style="width:15mm"><col><col style="width:12mm"><col style="width:15mm">';
+    return { n: nLines,
+      html: `<div class="wrap${G ? ' g' : ''}"><div><table class="m"><colgroup>${colM}</colgroup><thead><tr><th>ห้องสอบ</th><th>สถานที่</th>${G ? '<th>กลุ่มเรียน</th>' : ''}<th>ห้องเรียน</th><th>เลขที่</th><th>จำนวน</th><th>ข้อสอบ/วิชา<br>(ชุด)</th></tr></thead><tbody>${body}</tbody></table></div>
+        <div><table class="m"><colgroup>${G ? '<col style="width:14mm">' : ''}<col style="width:14mm"><col style="width:9mm"><col></colgroup><thead><tr>${G ? '<th>กลุ่มเรียน</th>' : ''}<th>ห้องเรียน</th><th>คน</th><th>อยู่ห้องสอบ</th></tr></thead><tbody>${side}</tbody></table></div></div>` };
   };
   let lines = 0;
   const secHtml = secs.map(sc => {
@@ -1030,8 +1145,11 @@ function DEMO_API(action){
       assign.push([ex, lvOf(cls), cls, 12 + n3[u], r4.no, pos2, id, L2]);
     }
   });
+  const sg = {}; seats.forEach(s => { sg[s[0] + '|' + s[1]] = s[8]; }); assign.forEach(a => { a[8] = sg[a[7] + '|' + a[6]] || ''; });
+  const RS = ['ป่วย', 'ลากิจ', 'ไปราชการ / กิจกรรมของโรงเรียน', 'ไม่ทราบสาเหตุ'];
+  const absences = []; ['X1','X8','X2'].forEach((ex, k) => assign.filter(a => a[0] === ex).filter((a, i) => i % (7 + k) === 3).slice(0, 4).forEach((a, i) => absences.push([a[6], ex, RS[(i + k) % 4], i === 1 ? 'มีใบรับรองแพทย์' : ''])));
   return { round:{ roundId:'2569-T2-MID', name:'สอบกลางภาค 2/2569', status:'DRAFT', statusTh:'ร่าง' }, generated:'ข้อมูลตัวอย่าง', seatPath:'TB',
-    exams, rooms, assign, layouts:[{ key:L, type:'BASE', examIds:base }, { key:L2, type:'SLOT', examIds:['X6','X7','X8','X9','X10'] }], seats, students, breaks:[{ date:'2026-12-15', start:'10:00', end:'10:30', name:'พัก' }, { date:'2026-12-16', start:'10:00', end:'10:30', name:'พัก' }], warnings:[] };
+    exams, rooms, assign, layouts:[{ key:L, type:'BASE', examIds:base }, { key:L2, type:'SLOT', examIds:['X6','X7','X8','X9','X10'] }], seats, students, absences, breaks:[{ date:'2026-12-15', start:'10:00', end:'10:30', name:'พัก' }, { date:'2026-12-16', start:'10:00', end:'10:30', name:'พัก' }], warnings:[] };
 }
 
 boot();
