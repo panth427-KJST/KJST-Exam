@@ -256,7 +256,7 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:.92rem;color:var(--
 <script>
 const CFG = window.KJST_EXAM;
 const DEMO = /[?&]demo=1\b/.test(location.search);
-const PAGE_VERSION = '0.7.3';
+const PAGE_VERSION = '0.7.4';
 const S = { session:null, init:null, page:'', rid:'', round:null };
 const STATUS_TH = { DRAFT:'ร่าง', READY:'พร้อมเผยแพร่', PUBLISHED:'เผยแพร่แล้ว', EDITING:'กำลังแก้ไข', CLOSED:'ปิดรอบ' };
 const PART_TH = { SCHEDULE:'ตารางสอบ', SEATS:'ที่นั่งสอบ', PROCTORS:'ตารางคุมสอบ' };
@@ -989,6 +989,7 @@ const PRINT_DOCS = [
   [4,'ใบลงชื่อเข้าสอบ','A4 แนวตั้ง · 1 แผ่นต่อคาบสอบต่อห้องสอบ',true],
   [5,'ใบสรุปจำนวนผู้เข้าสอบ','A4 แนวตั้ง · 1 ใบต่อวันต่อระดับชั้น · รวมวิชาที่จัดผู้เข้าสอบเหมือนกัน',false],
   [6,'ใบรับ-ส่งข้อสอบ','A4 แนวตั้ง · 1 แผ่นต่อวัน/คาบสอบ/โซน · กรรมการลงชื่อรับ-ส่งซอง',true],
+  [7,'ตารางสอบประจำห้องสอบ','A4 แนวนอน · 1 แผ่นต่อห้องสอบ · ติดหน้าห้องสอบ · ทุกวันทุกคาบพร้อมเวลาพัก',true],
 ];
 const printUrl = (r, rid) => `print.html?round=${encodeURIComponent(rid||S.rid||'')}&r=${r}${DEMO?'&demo=1':''}`;
 function pPrint(){
@@ -996,7 +997,7 @@ function pPrint(){
   $('page').innerHTML = frame('พิมพ์เอกสาร', { round:false, body:`
     <div class="small muted" style="margin-bottom:10px">เปิดหน้าพิมพ์แล้วเลือกได้ทั้งหมด หรือกรองตามระดับชั้น วัน ห้องสอบ หรือติ๊กเลือกทีละรายการ → กด "พิมพ์ / บันทึก PDF" (ในหน้าต่างพิมพ์เลือกปลายทาง "บันทึกเป็น PDF")${isStaff()?' · งานวัดผล/แอดมินพิมพ์จากไฟล์รอบสอบได้ก่อนเผยแพร่':' · ครูผู้สอนพิมพ์ใบสรุปจำนวนผู้เข้าสอบของรอบที่เผยแพร่ที่นั่งแล้ว'}</div>
     <div class="grid2">${docs.map(d=>`<a class="card" style="text-decoration:none;color:inherit;display:block" target="_blank" rel="noopener" href="${printUrl(d[0])}">
-      <div class="row" style="justify-content:space-between"><h3 style="font-size:1.02rem">${'①②③④⑤⑥'[d[0]-1]} ${d[1]}</h3><span class="pill ${d[3]?'p-gold':'p-ok'}">${d[3]?'งานวัดผล':'ครูทุกคน'}</span></div>
+      <div class="row" style="justify-content:space-between"><h3 style="font-size:1.02rem">${'①②③④⑤⑥⑦'[d[0]-1]} ${d[1]}</h3><span class="pill ${d[3]?'p-gold':'p-ok'}">${d[3]?'งานวัดผล':'ครูทุกคน'}</span></div>
       <div class="xs muted" style="margin-top:4px">${d[2]}</div></a>`).join('')}</div>` });
 }
 

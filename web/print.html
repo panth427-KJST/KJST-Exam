@@ -206,6 +206,37 @@ body{background:#E5E9F2}
 .r3 .sig .r{color:var(--mute);font-size:8.5pt}
 
 /* ---------- 6 ใบรับ-ส่งข้อสอบ (1 แผ่น/วัน/คาบ/โซน · พื้นอ่อน) ---------- */
+/* ⑦ ตารางสอบประจำห้อง */
+.r7{padding:6mm 9mm 5mm;display:flex;flex-direction:column;gap:1.8mm}
+.r7 .hd{align-items:center;gap:3.5mm;border-bottom-width:.6mm;padding-bottom:2mm}
+.r7 .hd .logo{height:15mm}.r7 .hd .t h1{font-size:20pt}.r7 .hd .t .s{font-size:9pt}.r7 .hd .t .e{font-size:11.5pt}
+.r7 .rb{display:flex;align-items:center;gap:4mm;border:.6mm solid var(--navy);border-radius:3mm;padding:1mm 5mm 1mm 4mm;background:#F5F7FF;flex:none}
+.r7 .rb .n small{display:block;font:600 9pt 'Prompt';color:var(--mute)}
+.r7 .rb .n b{font:700 40pt/1 'Prompt';color:var(--navy)}
+.r7 .rb .d b{display:block;font:700 18pt/1.25 'Prompt';color:var(--navy)}
+.r7 .rb .d span{font-size:11pt;color:#374151}
+.r7 .lg{display:flex;gap:2mm;align-items:center;font-size:9.5pt;color:var(--mute)}
+.r7 .lg .c{font:700 9.5pt 'Prompt';border-radius:1.4mm;padding:.2mm 2.5mm}
+.r7 .lg .c.bk{background:#FEF3C7;color:#92400E;box-shadow:inset 0 0 0 .3mm #FCD34D}
+.r7 .lg .sp{flex:1}
+.r7 table{width:calc(100% + 1.8mm);flex:1;border-collapse:separate;border-spacing:.9mm 1.1mm;table-layout:fixed;margin:-1.1mm -.9mm}
+.r7 th{font:600 10pt 'Prompt';color:var(--navy);background:#EEF2FF;border-radius:1.6mm;padding:1mm}
+.r7 td{vertical-align:top;border:.3mm solid var(--line);border-radius:2mm;padding:1mm 1.3mm;background:#fff}
+.r7 td.day{vertical-align:middle;text-align:center;background:#F5F7FF;border-color:#C7D2FE}
+.r7 td.day b{display:block;font:700 13pt/1.25 'Prompt';color:var(--navy)}
+.r7 td.day span{font:600 10.5pt 'Prompt';color:#374151}
+.r7 td.none,.r7 td.off{background:repeating-linear-gradient(135deg,#fff 0 1.6mm,#F3F4F6 1.6mm 3.2mm);border-style:dashed}
+.r7 td.off{vertical-align:middle;text-align:center;font:600 12pt 'Prompt';color:#9CA3AF}
+.r7 .tm{font:700 10.5pt/1.2 'Prompt';color:var(--ink);margin-bottom:.4mm}
+.r7 .sb{border-left:1.3mm solid;border-radius:1.2mm;padding:.35mm 1.2mm .45mm 1.4mm;margin-top:.7mm;line-height:1.17}
+.r7 .sb .l1{font-size:8.6pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r7 .sb .l1 b{font:700 9.6pt 'Prompt'}
+.r7 .sb .lv{font:700 8pt 'Prompt';border-radius:1mm;padding:0 1.2mm;margin-right:1mm;color:#fff}
+.r7 .sb .l2{font-size:7.6pt;color:#374151;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r7 .gp{border:none!important;background:none!important;padding:0!important}
+.r7 td.brk{border:none;padding:0;background:#FEF3C7;border-radius:1.6mm;vertical-align:middle;text-align:center;box-shadow:inset 0 0 0 .3mm #FCD34D}
+.r7 td.brk span{writing-mode:vertical-rl;transform:rotate(180deg);font:600 7.2pt/1 'Prompt';color:#92400E;white-space:nowrap;letter-spacing:.2mm}
+.r7 .f7{display:flex;justify-content:space-between;font-size:8.5pt;color:var(--mute);border-top:.3mm solid var(--line);padding-top:1.2mm}
 .r6{padding:7mm 8mm 6mm;display:flex;flex-direction:column;gap:2mm}
 .r6 .hd{align-items:center;border-bottom-width:.6mm;padding-bottom:2mm}
 .r6 .hd .logo{height:15mm}.r6 .hd .t h1{font-size:16pt}.r6 .hd .t .e{font-size:10pt}
@@ -355,6 +386,7 @@ const REPORTS = {
   3: { label:'③ ใบปะหน้าซอง', orient:'L', hint:'1 ซองต่อห้องสอบต่อคาบสอบ รวมทุกวิชาที่สอบพร้อมกันในห้อง · ช่องกระดาษคำตอบให้ครูผู้สอนกาเอง · จำนวนชุด = จำนวนผู้เข้าสอบ (ไม่เผื่อสำรอง)' },
   4: { label:'④ ใบลงชื่อเข้าสอบ', orient:'P', hint:'1 แผ่นต่อคาบสอบต่อห้องสอบ รวมทุกวิชาในคาบ · คาบ = วิชาที่เวลาสอบคาบเกี่ยวกันในวันเดียวกัน' },
   5: { label:'⑤ ใบสรุปจำนวน', orient:'P', hint:'1 ใบต่อวันต่อระดับชั้น · รวมวิชาที่จัดผู้เข้าสอบเหมือนกันไว้ตารางเดียว แยกเฉพาะวิชาที่จัดต่างออกไป' },
+  7: { label:'⑦ ตารางสอบประจำห้อง', orient:'L', hint:'1 แผ่นต่อห้องสอบ · ติดหน้าห้องสอบ · แถวละ 1 วันสอบ คอลัมน์ละ 1 คาบ · แถบสีทอง = เวลาพักจากตารางสอบ' },
   6: { label:'⑥ ใบรับ-ส่งข้อสอบ', orient:'P', hint:'1 แผ่นต่อวัน/คาบสอบ/โซนห้องสอบ · 1 แถวต่อห้องสอบ (1 ซอง) · ชื่อกรรมการจากตารางคุมสอบที่เผยแพร่แล้ว' },
 };
 
@@ -381,7 +413,7 @@ async function boot(){
     const want = QS.get('round');
     S.rid = (S.idx.rounds.find(r => r.roundId === want) || S.idx.rounds[0]).roundId;
     $('roundSel').innerHTML = S.idx.rounds.map(r => `<option value="${esc(r.roundId)}" ${r.roundId===S.rid?'selected':''}>${esc(r.name)}${r.statusTh?' · '+esc(r.statusTh):''}</option>`).join('');
-    if (S.idx.staff && S.idx.reports.indexOf(6) < 0) S.idx.reports.push(6);
+    if (S.idx.staff) [6, 7].forEach(k => { if (S.idx.reports.indexOf(k) < 0) S.idx.reports.push(k); });
     const r = Number(QS.get('r'));
     S.rep = S.idx.reports.indexOf(r) >= 0 ? r : S.idx.reports[0];
     $('tabs').innerHTML = S.idx.reports.map(k => `<button data-r="${k}">${REPORTS[k].label}</button>`).join('');
@@ -479,6 +511,15 @@ function buildItems(rep){
           label:`คาบ ${p.no} · โซน ${g.z}`, sub:`${dShort(day)} ${tRange(p.start,p.end)} · ${g.rooms.length} ห้อง · ห้อง ${g.rooms[0]}–${g.rooms[g.rooms.length-1]}`, sortK:day+p2(p.no)+p2(i) });
       });
     }));
+  } else if (rep === 7) {
+    const byRoom = {};
+    D.as.forEach(a => (byRoom[a.room] = byRoom[a.room] || []).push(a));
+    Object.keys(byRoom).sort(nat).forEach(no => {
+      const rows = byRoom[no], rm = D.room[no] || { no, name:'' };
+      const days = [...new Set(rows.map(a => D.exam[a.ex].date))].sort();
+      out.push({ key:'T|'+no, room:no, rows, levels:roomLevels(rows), days,
+        label:`ห้องสอบ ${no} · ${rm.name}`, sub:`สอบ ${days.length} วัน · ${[...new Set(rows.map(a => D.exam[a.ex].code))].length} วิชา`, sortK:no });
+    });
   } else if (rep === 5) {
     const g = {};
     D.as.forEach(a => { const x = D.exam[a.ex]; const lv = x.level || a.lv; const k = x.date + '|' + lv; (g[k] = g[k] || { date:x.date, lv, rows:[] }).rows.push(a); });
@@ -505,7 +546,7 @@ async function setReport(r){
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', +b.dataset.r === r));
   $('pageSize').textContent = `@page{size:A4 ${REPORTS[r].orient==='L'?'landscape':'portrait'};margin:${r === 5 ? '9mm 10mm' : '0'}}`;
   history.replaceState(null, '', `?round=${encodeURIComponent(S.rid)}&r=${r}${DEMO?'&demo=1':''}`);
-  if ((r <= 4 || r === 6) && !S.D.layouts) return fail('เอกสารนี้สำหรับงานวัดผล/แอดมิน');
+  if ((r <= 4 || r >= 6) && !S.D.layouts) return fail('เอกสารนี้สำหรับงานวัดผล/แอดมิน');
   if (r === 6 && S.D.board === undefined) {
     $('msg').hidden = false; $('msg').textContent = 'กำลังโหลดตารางคุมสอบ…'; $('pages').innerHTML = '';
     S.D.board = await api('board', { roundId:S.rid }).catch(e => ({ err:e.message, days:[] }));
@@ -547,7 +588,7 @@ function render(force){
     return false;
   }
   $('msg').hidden = true;
-  const fn = { 1:r1, 2:r2, 3:r3, 4:r4, 5:r5, 6:r6 }[S.rep];
+  const fn = { 1:r1, 2:r2, 3:r3, 4:r4, 5:r5, 6:r6, 7:r7 }[S.rep];
   $('pages').innerHTML = list.map(it => { try { return fn(it); } catch (e) { console.error(e); return `<div class="page ${REPORTS[S.rep].orient}" style="padding:20mm">สร้างเอกสารไม่ได้: ${esc(it.label)} — ${esc(e.message)}</div>`; } }).join('');
   if (S.rep === 1) fitR1(list);
   return true;
@@ -809,6 +850,62 @@ function r6(it){
   </div>`;
 }
 
+/* ======================= ⑦ ตารางสอบประจำห้อง (1 แผ่น/ห้องสอบ) =======================
+ * แถว = วันสอบของรอบ · คอลัมน์ = คาบสอบ (คาบนับทั้งโรงเรียน) · แถบพักวางในช่องระหว่างคาบตามเวลาพักในตารางสอบ */
+const LVC = { 'ม.1':['#DBEAFE','#1D4ED8'], 'ม.2':['#CCFBF1','#0F766E'], 'ม.3':['#EDE9FE','#6D28D9'], 'ม.4':['#E0E7FF','#1E3A8A'], 'ม.5':['#FEF3C7','#92400E'], 'ม.6':['#DCFCE7','#15803D'] };
+const lvc = l => LVC[l] || ['#F3F4F6','#374151'];
+const spanTH = days => { const a = pd(days[0]), b = pd(days[days.length-1]); if (!a || !b) return dateSpan(days);
+  if (days.length === 1) return 'วันที่ ' + dMid(days[0]);
+  return a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear() ? `วันที่ ${a.getDate()} – ${b.getDate()} ${TH_MF[a.getMonth()]} ${a.getFullYear()+543}` : `วันที่ ${dMid(days[0])} – ${dMid(days[days.length-1])}`; };
+function r7(it){
+  const D = S.D, no = it.room, rm = D.room[no] || { no, name:'', zone:'' };
+  const NP = Math.max(1, ...D.days.map(d => D.periods[d].length));
+  const brks = D.raw.breaks || [];
+  const tr = (a, b) => `${tm(a)} – ${tm(b)} น.`;
+  const cell = (rows) => {
+    if (!rows.length) return '<td class="none"></td>';
+    const byEx = {}; rows.forEach(a => (byEx[a.ex] = byEx[a.ex] || []).push(a));
+    const xs = Object.keys(byEx).map(id => D.exam[id]).sort((a,b) => nat(a.level,b.level) || toMin(a.start)-toMin(b.start) || nat(a.code,b.code));
+    const st = Math.min(...xs.map(x => toMin(x.start))), en = Math.max(...xs.map(x => toMin(x.end)));
+    const diff = xs.some(x => toMin(x.start) !== st || toMin(x.end) !== en);
+    const s0 = xs.find(x => toMin(x.start) === st).start, e0 = xs.find(x => toMin(x.end) === en).end;
+    return `<td><div class="tm">${tr(s0, e0)}</div>` + xs.map(x => {
+      const l = byEx[x.id], lv = x.level || l[0].lv, c = lvc(lv), byC = {};
+      l.forEach(a => { byC[a.cls] = (byC[a.cls] || 0) + 1; });
+      const cs = Object.keys(byC).sort(nat);
+      return `<div class="sb" style="border-color:${c[1]};background:${c[0]}"><div class="l1"><span class="lv" style="background:${c[1]}">${esc(lv)}</span><b style="color:${c[1]}">${esc(x.code)}</b> ${esc(x.name)}</div>
+        <div class="l2">${cs.map(k => `${esc(k)} (${byC[k]})`).join(' · ')}${cs.length > 1 ? ` · รวม ${l.length} คน` : ''}${diff ? ' · ' + tr(x.start, x.end) : ''}</div></div>`;
+    }).join('') + '</td>';
+  };
+  const used = it.days;
+  const body = D.days.map(day => {
+    const d = pd(day);
+    const head = `<td class="day"><b>${d ? TH_DL[d.getDay()] : ''}</b><span>${d ? d.getDate() + ' ' + TH_M[d.getMonth()] : esc(day)}</span></td>`;
+    if (used.indexOf(day) < 0) return `<tr>${head}<td class="off" colspan="${NP*2-1}">ไม่มีสอบในห้องนี้</td></tr>`;
+    const ps = D.periods[day];
+    const gap = {};
+    brks.filter(b => b.date === day).forEach(b => {
+      for (let i = 0; i < ps.length - 1; i++) if (toMin(ps[i].end) <= toMin(b.start) && toMin(ps[i+1].start) >= toMin(b.end)) gap[i] = b;
+    });
+    let cells = '';
+    for (let i = 0; i < NP; i++) {
+      cells += ps[i] ? cell(it.rows.filter(a => ps[i].ids.indexOf(a.ex) >= 0)) : '<td class="none"></td>';
+      if (i < NP - 1) cells += gap[i] ? `<td class="brk"><span>พัก ${tm(gap[i].start)}–${tm(gap[i].end)}</span></td>` : '<td class="gp"></td>';
+    }
+    return `<tr>${head}${cells}</tr>`;
+  }).join('');
+  const legend = it.levels.map(l => `<span class="c" style="background:${lvc(l)[0]};color:${lvc(l)[1]}">${esc(l)}</span>`).join('');
+  return `<div class="page L r7">
+    <div class="hd">${LOGO}<div class="t"><div class="s">${SCHOOL}</div><h1>ตารางสอบประจำห้องสอบ</h1><div class="e">${roundTitle()} · ${spanTH(D.days)} · สอบในห้องนี้ ${used.length} วัน</div></div>
+      <div class="rb"><div class="n"><small>ห้องสอบที่</small><b>${esc(no)}</b></div><div class="d"><b>ห้อง ${esc(rm.name)}</b><span>${esc(rm.zone)}</span></div></div></div>
+    <div class="lg">ระดับชั้นที่สอบในห้องนี้ ${legend}<span class="sp"></span>${brks.length ? '<span class="c bk">แถบสีทอง = เวลาพัก</span> · ' : ''}ในวงเล็บ = จำนวนผู้เข้าสอบในห้องนี้</div>
+    <table><colgroup><col style="width:24mm">${Array.from({length:NP}, () => '<col>').join('<col style="width:5.5mm">')}</colgroup>
+      <thead><tr><th>วันสอบ</th>${Array.from({length:NP}, (_, i) => `<th>คาบที่ ${i+1}</th>`).join('<th class="gp"></th>')}</tr></thead>
+      <tbody>${body}</tbody></table>
+    <div class="f7"><span>ตรวจสอบเลขที่นั่งได้จากผังที่นั่งสอบหน้าห้อง และ KJST One · เวลาสอบของแต่ละวิชาอาจต่างกันในคาบเดียวกัน (ดูในช่องวิชา)</span><span>พิมพ์จากระบบจัดสอบกลาง KJST Exam${S.D.round.status && S.D.round.status!=='PUBLISHED'?' · ฉบับก่อนเผยแพร่':''}</span></div>
+  </div>`;
+}
+
 /* ======================= ⑤ ใบสรุปจำนวน (1 ใบ/วัน/ระดับชั้น) =======================
  * วิชาที่ "จัดผู้เข้าสอบเหมือนกัน" = ห้องสอบ+ห้องเรียน+เลขที่ ของผู้เข้าสอบชุดเดียวกันทุกคน → รวมเป็นตารางเดียว
  * วิชาที่จัดต่างจากวิชาอื่น → แยกตารางของตัวเอง */
@@ -934,7 +1031,7 @@ function DEMO_API(action){
     }
   });
   return { round:{ roundId:'2569-T2-MID', name:'สอบกลางภาค 2/2569', status:'DRAFT', statusTh:'ร่าง' }, generated:'ข้อมูลตัวอย่าง', seatPath:'TB',
-    exams, rooms, assign, layouts:[{ key:L, type:'BASE', examIds:base }, { key:L2, type:'SLOT', examIds:['X6','X7','X8','X9','X10'] }], seats, students, warnings:[] };
+    exams, rooms, assign, layouts:[{ key:L, type:'BASE', examIds:base }, { key:L2, type:'SLOT', examIds:['X6','X7','X8','X9','X10'] }], seats, students, breaks:[{ date:'2026-12-15', start:'10:00', end:'10:30', name:'พัก' }, { date:'2026-12-16', start:'10:00', end:'10:30', name:'พัก' }], warnings:[] };
 }
 
 boot();

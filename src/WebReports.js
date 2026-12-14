@@ -21,7 +21,7 @@
  * ============================================================
  */
 
-const PRINT_REPORTS_STAFF = [1, 2, 3, 4, 5, 6];
+const PRINT_REPORTS_STAFF = [1, 2, 3, 4, 5, 6, 7];
 const PRINT_REPORTS_TEACHER = [5];
 
 const webRoomNo_ = v => ('0' + String(v == null ? '' : v).trim()).slice(-2);
@@ -80,8 +80,12 @@ function webPrintData_(roundId) {
   const assign = prep.rows.map(r => [String(r.examId), String(r['ระดับชั้น'] || ''), String(r['ห้องเรียน'] || ''), Number(r['เลขที่']) || 0,
     webRoomNo_(r['ห้องสอบที่']), seatPos[r['ผัง'] + '|' + r['รหัสนักเรียน']] || 0, String(r['รหัสนักเรียน']), String(r['ผัง'])]);
 
-  return webPrintPack_(round, settings, webPrintExams_(readTable_(ss.getSheetByName('Schedule')).filter(r => r['ประเภท'] === 'สอบ')),
-    webPrintRooms_(getExamRooms_(ss)), assign, { layouts: layouts, seats: seats, students: students, warnings: prep.errors || [] });
+  const sched = readTable_(ss.getSheetByName('Schedule'));
+  const breaks = sched.filter(r => r['ประเภท'] === 'พัก').map(r => ({
+    date: webPlain_(r['วันที่']), start: webPlain_(r['เริ่ม']), end: webPlain_(r['สิ้นสุด']), name: String(r['ชื่อวิชา'] || 'พัก'),
+  }));
+  return webPrintPack_(round, settings, webPrintExams_(sched.filter(r => r['ประเภท'] === 'สอบ')),
+    webPrintRooms_(getExamRooms_(ss)), assign, { layouts: layouts, seats: seats, students: students, breaks: breaks, warnings: prep.errors || [] });
 }
 
 /** ใบสรุปจำนวนผู้เข้าสอบรายวิชา — ครูทุกคน จากข้อมูลที่เผยแพร่แล้ว (ไม่มีข้อมูลรายบุคคล) */
