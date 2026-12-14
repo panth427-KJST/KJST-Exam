@@ -276,6 +276,11 @@ body{background:#E5E9F2}
 .r5 td.cp{font:700 11pt 'Prompt';color:#92400E;background:var(--gold-l)}
 .r5 tr.sum td{background:#F5F7FF;color:var(--navy);font:600 9.8pt 'Prompt'}
 .r5 tr.sum td.cp{background:#FDE68A;color:#78350F}
+.r5 .wrap>div{min-width:0}
+.r5 table.m{table-layout:fixed}
+.r5 td.nums{white-space:normal;text-align:center;line-height:1.3;padding:.6mm 1.4mm;height:auto;word-break:break-word}
+.r5 .ft span:last-child{white-space:nowrap}
+@media print{ .page.r5{width:190mm;min-height:0;height:auto;padding:0;overflow:visible} .page.r5 .ft{position:static;margin-top:3mm} }
 .r5 .lvbox{border:.4mm solid #C7D2FE;background:#F5F7FF;border-radius:2.5mm;padding:1.5mm 4mm;text-align:right;flex:none}
 .r5 .lvbox small{font:600 8pt 'Prompt';color:var(--mute)}.r5 .lvbox b{display:block;font:700 22pt/1.2 'Prompt';color:var(--navy)}.r5 .lvbox span{font:600 10.5pt 'Prompt'}
 .r5 .sec{border:.35mm solid var(--line);border-radius:2.5mm;padding:2mm 3mm 2.5mm;margin-top:2.5mm;break-inside:avoid}
@@ -498,7 +503,7 @@ function passes(it){
 async function setReport(r){
   S.rep = r; S.off = {};
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', +b.dataset.r === r));
-  $('pageSize').textContent = `@page{size:A4 ${REPORTS[r].orient==='L'?'landscape':'portrait'};margin:0}`;
+  $('pageSize').textContent = `@page{size:A4 ${REPORTS[r].orient==='L'?'landscape':'portrait'};margin:${r === 5 ? '9mm 10mm' : '0'}}`;
   history.replaceState(null, '', `?round=${encodeURIComponent(S.rid)}&r=${r}${DEMO?'&demo=1':''}`);
   if ((r <= 4 || r === 6) && !S.D.layouts) return fail('เอกสารนี้สำหรับงานวัดผล/แอดมิน');
   if (r === 6 && S.D.board === undefined) {
@@ -828,14 +833,14 @@ function r5(it){
       const cs = Object.keys(byC).sort(nat);
       cs.forEach((c, i) => {
         body += '<tr>' + (i ? '' : `<td class="rn" rowspan="${cs.length}">${esc(no)}</td><td class="loc" rowspan="${cs.length}">ห้อง ${esc(rm.name)}${rm.zone?' · '+esc(rm.zone):''}</td>`) +
-          `<td class="cl">${esc(c)}</td><td>${runs(byC[c])}</td><td>${byC[c].length}</td>` + (i ? '' : `<td class="cp" rowspan="${cs.length}">${l.length}</td>`) + '</tr>';
+          `<td class="cl">${esc(c)}</td><td class="nums">${runs(byC[c])}</td><td>${byC[c].length}</td>` + (i ? '' : `<td class="cp" rowspan="${cs.length}">${l.length}</td>`) + '</tr>';
       });
     });
     body += `<tr class="sum"><td colspan="4">รวม ${rooms.length} ห้องสอบ</td><td>${rows.length}</td><td class="cp">${rows.length}</td></tr>`;
     const byCls = {}; rows.forEach(a => { const c = byCls[a.cls] = byCls[a.cls] || { n:0, rooms:{} }; c.n++; c.rooms[a.room] = 1; });
     const side = Object.keys(byCls).sort(nat).map(c => `<tr><td class="cl">${esc(c)}</td><td>${byCls[c].n}</td><td>${Object.keys(byCls[c].rooms).sort(nat).join(', ')}</td></tr>`).join('') + `<tr class="sum"><td>รวม</td><td>${rows.length}</td><td></td></tr>`;
     return { n: rooms.reduce((s, no) => s + new Set(byR[no].map(a=>a.cls)).size, 0),
-      html: `<div class="wrap"><div><table><thead><tr><th>ห้องสอบ</th><th>สถานที่</th><th>ห้องเรียน</th><th>เลขที่</th><th>จำนวน</th><th>ข้อสอบ/วิชา<br>(ชุด)</th></tr></thead><tbody>${body}</tbody></table></div>
+      html: `<div class="wrap"><div><table class="m"><colgroup><col style="width:12mm"><col style="width:33mm"><col style="width:15mm"><col><col style="width:12mm"><col style="width:15mm"></colgroup><thead><tr><th>ห้องสอบ</th><th>สถานที่</th><th>ห้องเรียน</th><th>เลขที่</th><th>จำนวน</th><th>ข้อสอบ/วิชา<br>(ชุด)</th></tr></thead><tbody>${body}</tbody></table></div>
         <div><table><thead><tr><th>ห้องเรียน</th><th>คน</th><th>อยู่ห้องสอบ</th></tr></thead><tbody>${side}</tbody></table></div></div>` };
   };
   let lines = 0;
