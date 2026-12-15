@@ -43,6 +43,9 @@ function reqHist_(req, act, note) {
   return JSON.stringify(h);
 }
 
+/** เลขห้องสอบ 2 หลัก — ชีตอาจแปลง "04" เป็นตัวเลข 4 */
+function reqRoom_(v) { const t = String(v == null ? '' : v).trim(); return t === '' ? '' : (/^\d+$/.test(t) ? ('0' + t).slice(-2) : t); }
+
 function reqToday_() { return Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd'); }
 function reqAddDays_(iso, n) {
   const p = iso.split('-').map(Number), d = new Date(p[0], p[1] - 1, p[2] + n);
@@ -278,9 +281,9 @@ function reqView_(req, items, ids) {
     mine: !!isOwner,
     items: items.map(it => ({
       itemId: String(it['item_id']), method: String(it['method']), methodLabel: REQ_METHOD_TH[it['method']] || '',
-      date: webPlain_(it['date']), role: String(it['role']), roomNo: String(it['roomNo'] || ''), roomName: String(it['roomName'] || ''), n: it['n'],
+      date: webPlain_(it['date']), role: String(it['role']), roomNo: reqRoom_(it['roomNo']), roomName: String(it['roomName'] || ''), n: it['n'],
       fromId: String(it['from_id']), toId: String(it['to_id'] || ''), toName: String(it['to_name'] || ''),
-      swapDate: webPlain_(it['swap_date']), swapRole: String(it['swap_role'] || ''), swapRoomNo: String(it['swap_roomNo'] || ''),
+      swapDate: webPlain_(it['swap_date']), swapRole: String(it['swap_role'] || ''), swapRoomNo: reqRoom_(it['swap_roomNo']),
       swapRoomName: String(it['swap_roomName'] || ''), swapN: it['swap_n'],
       ack: String(it['ack'] || 'pending'), ackAt: webPlain_(it['ack_at']), declineNote: String(it['decline_note'] || ''),
       declinedBy: String(it['declined_by'] || ''), declinedAt: webPlain_(it['declined_at']),
@@ -578,7 +581,7 @@ function reqApplyAndPublish_(R, items, revert, reqId) {
       if (role !== slot.role) continue;
       if (role !== 'สำรอง') {
         const no = ('0' + String(v[col('ห้องสอบที่')]).trim()).slice(-2);
-        if (no !== slot.roomNo) continue;
+        if (no !== reqRoom_(slot.roomNo)) continue;
       }
       for (const n of [Number(slot.n) || 1, 1, 2]) {
         if (String(v[col('teacherId ' + n)] || '').trim() === who) return { i: i, n: n };
@@ -594,7 +597,7 @@ function reqApplyAndPublish_(R, items, revert, reqId) {
   };
   items.forEach(x => {
     const d = webPlain_(x['date']), from = String(x['from_id']), to = String(x['to_id']);
-    const slotA = { role: String(x['role']), roomNo: String(x['roomNo'] || ''), n: x['n'] };
+    const slotA = { role: String(x['role']), roomNo: reqRoom_(x['roomNo']), n: x['n'] };
     if (String(x['method']) === 'sub') {
       const pos = findSlot(d, slotA, revert ? to : from);
       if (!pos) throw webErr_('INPUT', 'ไม่พบหน้าที่วันที่ ' + d + ' ใน ProctorAssign (ตารางอาจถูกแก้ด้วยมือ)');
@@ -602,7 +605,7 @@ function reqApplyAndPublish_(R, items, revert, reqId) {
       put(pos, revert ? from : to);
     } else {
       const d2 = webPlain_(x['swap_date']);
-      const slotB = { role: String(x['swap_role']), roomNo: String(x['swap_roomNo'] || ''), n: x['swap_n'] };
+      const slotB = { role: String(x['swap_role']), roomNo: reqRoom_(x['swap_roomNo']), n: x['swap_n'] };
       const pa = findSlot(d, slotA, revert ? to : from), pb = findSlot(d2, slotB, revert ? from : to);
       if (!pa || !pb) throw webErr_('INPUT', 'ไม่พบหน้าที่ที่จะสลับใน ProctorAssign (ตารางอาจถูกแก้ด้วยมือ)');
       put(pa, revert ? from : to);
@@ -658,7 +661,7 @@ function reqThDate_(iso) {
   return Number(m[3]) + ' ' + M[Number(m[2]) - 1] + ' ' + String(Number(m[1]) + 543).slice(-2);
 }
 function reqSlotText_(role, roomNo, roomName, n) {
-  return role === 'สำรอง' ? 'กรรมการสำรอง' : 'ห้องสอบ ' + roomNo + ' (' + roomName + ')' + (n ? ' กรรมการคนที่ ' + n : '');
+  return role === 'สำรอง' ? 'กรรมการสำรอง' : 'ห้องสอบ ' + reqRoom_(roomNo) + ' (' + roomName + ')' + (n ? ' กรรมการคนที่ ' + n : '');
 }
 function reqItemText_(it) {
   const a = reqThDate_(webPlain_(it.date || it['date'])) + ' ' + reqSlotText_(it.role || it['role'], it.roomNo || it['roomNo'], it.roomName || it['roomName'], it.n || it['n']);
