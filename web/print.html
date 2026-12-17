@@ -249,6 +249,14 @@ body{background:#E5E9F2}
 .r5 td.gp{font:700 9.4pt 'Prompt';color:#6D28D9;background:#F5F3FF;white-space:normal;line-height:1.2}
 .r5 .wrap.g{grid-template-columns:1fr 60mm}
 .r5 .wrap.g td.loc{white-space:normal;line-height:1.2;padding:.5mm 1.2mm}
+.r5s .vt{margin-top:3mm}
+.r5s .vt td{font-size:10.5pt;padding:1mm 1.6mm;line-height:1.3}
+.r5s .vt td.l{text-align:left}
+.r5s .vt td.cd{font:700 10.5pt 'Prompt';color:var(--navy)}
+.r5s .vt td.nm{font:700 12pt 'Prompt';color:var(--navy)}
+.r5s .vt td.dy{font-size:9.5pt;background:#F5F7FF;vertical-align:middle}
+.r5s .vt td.dy b{display:block;font:700 10.5pt 'Prompt';color:var(--navy)}
+.r5s .vt .el{font:600 8pt 'Prompt';color:#6D28D9;background:#F5F3FF;border-radius:1mm;padding:0 1.5mm;margin-left:1mm}
 /* ⑦ ตารางสอบประจำห้อง */
 .r7{padding:6mm 9mm 5mm;display:flex;flex-direction:column;gap:1.8mm}
 .r7 .hd{align-items:center;gap:3.5mm;border-bottom-width:.6mm;padding-bottom:2mm}
@@ -382,9 +390,10 @@ body{background:#E5E9F2}
   <button class="go" id="bPrint">🖨 พิมพ์ / บันทึก PDF</button>
 </div></div>
 <aside class="side" id="side" hidden>
+  <div id="fModeW" hidden><h4>รูปแบบ</h4><select id="fMode"><option value="">รายวัน · ระดับชั้น (แยกห้องสอบ)</option><option value="subj">รายวิชา · ผู้มีสิทธิ์สอบ (ไม่แยกห้อง)</option></select></div>
   <h4>ระดับชั้น</h4><div class="chips" id="fLevel"></div>
   <h4>วันสอบ</h4><select id="fDay"></select>
-  <h4>ห้องสอบ</h4><select id="fRoom"></select>
+  <div id="fRoomW"><h4>ห้องสอบ</h4><select id="fRoom"></select></div>
   <div id="fPerW" hidden><h4>คาบสอบ</h4><select id="fPer"></select></div>
   <h4>รายการ</h4>
   <div class="cnt"><span id="selInfo"></span><span><a id="aAll">เลือกทั้งหมด</a><a id="aNone">ไม่เลือก</a></span></div>
@@ -434,7 +443,7 @@ const REPORTS = {
   6: { label:'⑥ ใบรับ-ส่งข้อสอบ', orient:'P', hint:'1 แผ่นต่อวัน/คาบสอบ/โซนห้องสอบ · 1 แถวต่อห้องสอบ (1 ซอง) · ชื่อกรรมการจากตารางคุมสอบที่เผยแพร่แล้ว' },
 };
 
-const S = { idx:null, rid:'', rep:0, data:{}, D:null, F:{ levels:{}, day:'', room:'' }, items:[], off:{} };
+const S = { idx:null, rid:'', rep:0, data:{}, D:null, F:{ levels:{}, day:'', room:'', m5:QS.get('m') === 'subj' ? 'subj' : '' }, items:[], off:{} };
 
 /* ======================= โหลดข้อมูล ======================= */
 async function api(action, body){
@@ -469,7 +478,7 @@ async function loadRound(){
   try {
     if (!S.data[S.rid]) S.data[S.rid] = prepare(await api(S.idx.staff ? 'printData' : 'printSummary', { roundId:S.rid }));
     S.D = S.data[S.rid];
-    S.F = { levels:{}, day:'', room:'', per:'' };
+    S.F = { levels:{}, day:'', room:'', per:'', m5:S.F.m5 || '' };
     setReport(S.rep);
   } catch (e) { fail(e.message); }
 }
@@ -573,6 +582,14 @@ function buildItems(rep){
       out.push({ key:'T|'+no, room:no, rows, levels:roomLevels(rows), days,
         label:`ห้องสอบ ${no} · ${rm.name}`, sub:`สอบ ${days.length} วัน · ${[...new Set(rows.map(a => D.exam[a.ex].code))].length} วิชา`, sortK:no });
     });
+  } else if (rep === 5 && S.F.m5 === 'subj') {
+    const g = {};
+    D.as.forEach(a => { const lv = D.exam[a.ex].level || a.lv; (g[lv] = g[lv] || []).push(a); });
+    Object.keys(g).sort(nat).forEach(lv => {
+      const rows = g[lv], exIds = [...new Set(rows.map(a => a.ex))];
+      out.push({ key:'V|'+lv, mode:'subj', lv, rows, levels:[lv], days:[...new Set(rows.map(a => D.exam[a.ex].date))].sort(), rooms:[...new Set(rows.map(a => a.room))],
+        label:`${lv} · สรุปรายวิชา`, sub:`${exIds.length} วิชา · ${rows.length} ชุด`, sortK:nat0(lv) });
+    });
   } else if (rep === 5) {
     const g = {};
     D.as.forEach(a => { const x = D.exam[a.ex]; const lv = x.level || a.lv; const k = x.date + '|' + lv; (g[k] = g[k] || { date:x.date, lv, rows:[] }).rows.push(a); });
@@ -599,7 +616,7 @@ async function setReport(r){
   S.rep = r; S.off = {};
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', +b.dataset.r === r));
   $('pageSize').textContent = `@page{size:A4 ${REPORTS[r].orient==='L'?'landscape':'portrait'};margin:${r === 5 ? '9mm 10mm' : '0'}}`;
-  history.replaceState(null, '', `?round=${encodeURIComponent(S.rid)}&r=${r}${DEMO?'&demo=1':''}`);
+  history.replaceState(null, '', `?round=${encodeURIComponent(S.rid)}&r=${r}${r === 5 && S.F.m5 ? '&m=' + S.F.m5 : ''}${DEMO?'&demo=1':''}`);
   if ((r <= 4 || r >= 6) && !S.D.layouts) return fail('เอกสารนี้สำหรับงานวัดผล/แอดมิน');
   if (r === 6 && S.D.board === undefined) {
     $('msg').hidden = false; $('msg').textContent = 'กำลังโหลดตารางคุมสอบ…'; $('pages').innerHTML = '';
@@ -614,9 +631,12 @@ async function setReport(r){
   $('fRoom').innerHTML = `<option value="">ทุกห้องสอบ (${D.rooms.length} ห้อง)</option>` + D.rooms.map(m => `<option value="${esc(m.no)}">${esc(m.no)} · ${esc(m.name)}</option>`).join('');
   const maxP = Math.max(0, ...D.days.map(d => D.periods[d].length));
   $('fPerW').hidden = !(r === 3 || r === 4 || r === 6);
+  $('fModeW').hidden = r !== 5; $('fMode').value = S.F.m5;
+  const sub5 = r === 5 && S.F.m5 === 'subj';
+  $('fRoomW').hidden = sub5; if (sub5) S.F.room = '';
   $('fPer').innerHTML = `<option value="">ทุกคาบ</option>` + Array.from({length:maxP}, (_, i) => `<option value="${i+1}">คาบสอบที่ ${i+1}</option>`).join('');
   $('fDay').value = S.F.day; $('fRoom').value = S.F.room; $('fPer').value = S.F.per || '';
-  $('hint').textContent = REPORTS[r].hint + (S.idx.staff ? ` · ข้อมูลจากไฟล์รอบสอบ (สถานะ: ${D.round.statusTh||D.round.status||'-'}) ณ ${D.raw.generated}` : ' · ข้อมูลที่เผยแพร่แล้ว');
+  $('hint').textContent = (sub5 ? '1 แผ่นต่อระดับชั้น · จำนวนผู้มีสิทธิ์สอบรายวิชา (รวมทุกห้องสอบ/กลุ่มเรียน) · เรียงตามวันและเวลาสอบ' : REPORTS[r].hint) + (S.idx.staff ? ` · ข้อมูลจากไฟล์รอบสอบ (สถานะ: ${D.round.statusTh||D.round.status||'-'}) ณ ${D.raw.generated}` : ' · ข้อมูลที่เผยแพร่แล้ว');
   const W = D.warnings.concat(r === 6 && D.board && D.board.err ? ['ยังไม่มีตารางคุมสอบที่เผยแพร่ — ช่องกรรมการจะว่าง ('+D.board.err+')'] : []);
   $('warns').hidden = !W.length; $('warns').textContent = W.length ? '⚠ ' + W.join(' · ') : '';
   refresh();
@@ -1014,6 +1034,7 @@ function r8(it){
  * วิชาที่ "จัดผู้เข้าสอบเหมือนกัน" = ห้องสอบ+ห้องเรียน+เลขที่ ของผู้เข้าสอบชุดเดียวกันทุกคน → รวมเป็นตารางเดียว
  * วิชาที่จัดต่างจากวิชาอื่น → แยกตารางของตัวเอง */
 function r5(it){
+  if (it.mode === 'subj') return r5s(it);
   const D = S.D;
   const byEx = {}; it.rows.forEach(a => (byEx[a.ex] = byEx[a.ex] || []).push(a));
   const sig = l => l.map(a => a.room + '|' + a.grp + '|' + a.cls + '|' + a.num).sort().join(',');
@@ -1072,11 +1093,37 @@ function r5(it){
   </div>`;
 }
 
+/* ======================= ⑤ (ตัวเลือก) สรุปจำนวนผู้มีสิทธิ์สอบรายวิชา · 1 แผ่น/ระดับชั้น =======================
+ * ไม่แยกห้องสอบ/กลุ่มเรียน · แถวละ 1 วิชา เรียงวัน-เวลาสอบ · กรองวันสอบได้ */
+function r5s(it){
+  const D = S.D, rows = S.F.day ? it.rows.filter(a => D.exam[a.ex].date === S.F.day) : it.rows;
+  const byEx = {}; rows.forEach(a => (byEx[a.ex] = byEx[a.ex] || []).push(a));
+  const ids = Object.keys(byEx).sort((p, q) => { const A = D.exam[p], B = D.exam[q]; return A.date < B.date ? -1 : A.date > B.date ? 1 : (toMin(A.start) - toMin(B.start)) || nat(A.code, B.code); });
+  const byDay = {}; ids.forEach(id => (byDay[D.exam[id].date] = byDay[D.exam[id].date] || []).push(id));
+  let n = 0, body = '';
+  Object.keys(byDay).sort().forEach(day => byDay[day].forEach((id, i) => {
+    const x = D.exam[id], l = byEx[id], el = l.some(a => a.grp);
+    body += `<tr>${i ? '' : `<td class="dy" rowspan="${byDay[day].length}"><b>${dDay(day).replace(/^วัน/, '')}</b>${dMid(day)}</td>`}<td>${++n}</td><td class="cd">${esc(x.code)}</td>
+      <td class="l">${esc(x.name)}${el ? ' <span class="el">วิชาเลือก</span>' : ''}</td><td>${tRange(x.start, x.end)}</td><td class="nm">${l.length}</td></tr>`;
+  }));
+  const people = new Set(rows.map(a => a.cls + '|' + a.num)).size;
+  return `<div class="page P r5 r5s">
+    ${hdr('สรุปจำนวนผู้มีสิทธิ์สอบรายวิชา', roundTitle() + (S.F.day ? ' · ' + dDay(S.F.day) + ' ' + dMid(S.F.day) : ' · ' + spanTH(it.days)), `<div class="lvbox"><small>ระดับชั้น</small><b>${esc(it.lv)}</b><span>${ids.length} วิชา</span></div>`)}
+    <div class="cards" style="margin-top:2.5mm"><div class="card"><b>${ids.length}</b><span>วิชาที่สอบ</span></div><div class="card"><b>${people}</b><span>นักเรียนที่มีสิทธิ์สอบ (คน)</span></div>
+      <div class="card"><b>${Object.keys(byDay).length}</b><span>วันสอบ</span></div><div class="card g"><b>${rows.length}</b><span>ข้อสอบรวมทุกวิชา (ชุด)</span></div></div>
+    <table class="m vt"><colgroup><col style="width:27mm"><col style="width:9mm"><col style="width:20mm"><col><col style="width:30mm"><col style="width:24mm"></colgroup>
+      <thead><tr><th>วันสอบ</th><th>ที่</th><th>รหัสวิชา</th><th>ชื่อวิชา</th><th>เวลาสอบ</th><th>ผู้มีสิทธิ์สอบ<br>(คน)</th></tr></thead>
+      <tbody>${body}<tr class="sum"><td colspan="5">รวม ${ids.length} วิชา</td><td class="nm">${rows.length}</td></tr></tbody></table>
+    ${foot('ผู้มีสิทธิ์สอบ = จำนวนนักเรียนที่จัดที่นั่งสอบในวิชานั้น รวมทุกห้องสอบและกลุ่มเรียน · ใช้ประกอบการเตรียมข้อสอบ')}
+  </div>`;
+}
+
 /* ======================= เหตุการณ์ ======================= */
 $('tabs').onclick = e => { const b = e.target.closest('button[data-r]'); if (b) setReport(+b.dataset.r); };
 $('roundSel').onchange = e => { S.rid = e.target.value; loadRound(); };
 $('fLevel').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (!b.dataset.lv) S.F.levels = {}; else S.F.levels[b.dataset.lv] = !S.F.levels[b.dataset.lv]; S.off = {}; refresh(); };
 $('fDay').onchange = e => { S.F.day = e.target.value; S.off = {}; refresh(); };
+$('fMode').onchange = e => { S.F.m5 = e.target.value; setReport(5); };
 $('fRoom').onchange = e => { S.F.room = e.target.value; S.off = {}; refresh(); };
 $('fPer').onchange = e => { S.F.per = e.target.value; S.off = {}; refresh(); };
 $('items').onchange = e => { const c = e.target.closest('input[data-k]'); if (!c) return; S.off[c.dataset.k] = !c.checked; render(); };
