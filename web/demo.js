@@ -109,9 +109,10 @@
     },
     seatClass: p => {
       const exams = [[plus(0), '08:30', 'อ31102'], [plus(0), '09:40', 'ว31202'], [plus(0), '11:40', 'ส31102'], [plus(5), '08:30', 'ค31102'], [plus(6), '08:30', 'ว31102']]
-        .map(([d, st, c]) => ({ key: d + '|' + st + '|' + c, date: d, start: st, end: '', code: c, name: '' }));
+        .map(([d, st, c]) => ({ key: d + '|' + st + '|' + c, date: d, start: st, end: '', code: c, name: '',
+          layout: c === 'ว31202' ? 'ช่วง ' + d + ' ' + st : 'ทั้งระดับ ม.4,ม.5,ม.6', base: c !== 'ว31202' }));
       const students = Array.from({ length: 14 }, (_, i) => { const seats = {};
-        exams.forEach((e, k) => { seats[e.key] = { seat: '0' + (1 + (i % 4)) + '-ม.4/' + (1 + (i % 4)) + '-' + String(i + 1 + k).padStart(2, '0'), roomNo: '0' + (1 + (i % 4)), roomName: 'ม.4/' + (1 + (i % 4)), zone: 'ชั้น 1 ซ้าย', changed: i === 2 && k === 1 }; });
+        exams.forEach((e, k) => { seats[e.key] = { seat: '0' + (1 + (i % 4)) + '-ม.4/' + (1 + (i % 4)) + '-' + String(i + 1 + (e.base ? 0 : k)).padStart(2, '0'), roomNo: '0' + (1 + (i % 4)), roomName: 'ม.4/' + (1 + (i % 4)), zone: 'ชั้น 1 ซ้าย', changed: i === 2 && k === 1 }; });
         return { id: '0' + (7100 + i), no: i + 1, name: 'นักเรียนตัวอย่าง คนที่ ' + (i + 1), seats }; });
       return { roundId: round.roundId, cls: p.cls, version: 2, exams, students,
         changes: [{ id: '07102', no: 3, name: 'นักเรียนตัวอย่าง คนที่ 3', code: 'ว31202', date: plus(0), start: '09:40', type: 'ย้ายที่นั่ง', from: '01-ม.4/1-03', to: '02-ม.4/2-11' }] };

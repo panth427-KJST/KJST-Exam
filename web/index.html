@@ -199,6 +199,8 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:.92rem;color:var(--
 .dl .ft{font-size:.78rem;color:var(--muted);margin-top:8px}
 @media (max-width:860px){#login{grid-template-columns:1fr}.lpanel{padding:26px 22px;gap:22px}.lpanel h1{font-size:1.8rem}.lfeat{display:none}#lver{display:none}.lcard{max-width:420px}.exhome,.cols{grid-template-columns:1fr}.menus{grid-template-columns:1fr 1fr}.upill{display:none}.body{padding:12px}}
 @media print{header.top,nav.tabs,.noprint,.demo{display:none!important}body{background:#fff}.frame{box-shadow:none;border:0}.wrap{padding:0}.tbl{max-height:none;overflow:visible}}
+.mtx th.basec,.mtx td.basec{background:#F5F7FF}
+.mtx th.basec{color:var(--navy);min-width:150px}
 </style>
 </head>
 <body>
@@ -256,7 +258,7 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:.92rem;color:var(--
 <script>
 const CFG = window.KJST_EXAM;
 const DEMO = /[?&]demo=1\b/.test(location.search);
-const PAGE_VERSION = '0.7.6';
+const PAGE_VERSION = '0.7.7';
 const S = { session:null, init:null, page:'', rid:'', round:null };
 const STATUS_TH = { DRAFT:'ร่าง', READY:'พร้อมเผยแพร่', PUBLISHED:'เผยแพร่แล้ว', EDITING:'กำลังแก้ไข', CLOSED:'ปิดรอบ' };
 const PART_TH = { SCHEDULE:'ตารางสอบ', SEATS:'ที่นั่งสอบ', PROCTORS:'ตารางคุมสอบ' };
@@ -798,20 +800,40 @@ async function pClass(){
   if(!CS.cls) return;
   const c = await run(api('seatClass', { roundId:S.rid, cls:CS.cls })); if(!$('clsBox')) return; if(!c){ $('clsBox').innerHTML=''; return; }
   CS.data = c;
+  const cols = classCols(c);
   $('clsBox').innerHTML = (c.changes.length ? `<div class="banner"><span>🔔</span><div><b>มีการเปลี่ยนแปลงที่นั่งสอบ ${new Set(c.changes.map(x=>x.id)).size} คน</b> ในฉบับที่ ${esc(c.version)}<br>${c.changes.slice(0,8).map(x=>`เลขที่ ${esc(x.no)} · ${esc(x.code)} ${dS(x.date)} ${esc(x.start)} — ${esc(x.type)} ${esc(x.from)} → ${esc(x.to)}`).join('<br>')}${c.changes.length>8?'<br>…':''}</div></div>`:'') +
-    `<div class="cap">ห้อง ${esc(c.cls)} · ${c.students.length} คน · ${c.exams.length} วิชา — แต่ละช่องคือห้องสอบและเลขที่นั่งของวิชานั้น</div>
-    <div class="tbl"><table class="mtx"><thead><tr><th>เลขที่</th><th>ชื่อ-สกุล</th>${c.exams.map(e=>`<th>${dD(e.date)}<br>${esc(e.code)} ${esc(e.start)}</th>`).join('')}</tr></thead><tbody>
-    ${c.students.map(s=>`<tr><td class="num">${esc(s.no)}</td><td>${esc(s.name)}<div class="xs muted">${esc(s.id)}</div></td>${c.exams.map(e=>{ const x=s.seats[e.key]; return x?`<td class="c${x.changed?' chg':''}"><b>ห้อง ${esc(x.roomNo)} ${esc(x.roomName)}</b>${esc(x.seat)}${x.changed?' <span class="pill p-gold">ใหม่</span>':''}</td>`:'<td class="c muted">–</td>'; }).join('')}</tr>`).join('')}
-    </tbody></table></div>`;
+    `<div class="cap">ห้อง ${esc(c.cls)} · ${c.students.length} คน · ${c.exams.length} วิชา — แต่ละช่องคือห้องสอบและเลขที่นั่ง${cols.some(k=>k.base)?' · วิชาที่สอบทั้งระดับใช้ที่นั่งเดียวกันทุกวิชา แสดงรวมในคอลัมน์เดียว':''}</div>
+    <div class="tbl"><table class="mtx"><thead><tr><th>เลขที่</th><th>ชื่อ-สกุล</th>${cols.map(k=>k.base
+      ? `<th class="basec" title="${esc(k.exams.map(e=>dD(e.date)+' '+e.code+' '+e.start).join(' · '))}">วิชาที่สอบทั้งระดับ<br><span class="xs">${k.exams.length} วิชา · ${esc(dSpan(k.exams))}</span></th>`
+      : `<th>${dD(k.exams[0].date)}<br>${esc(k.exams[0].code)} ${esc(k.exams[0].start)}</th>`).join('')}</tr></thead><tbody>
+    ${c.students.map(s=>`<tr><td class="num">${esc(s.no)}</td><td>${esc(s.name)}<div class="xs muted">${esc(s.id)}</div></td>${cols.map(k=>{
+      const xs = k.exams.map(e=>s.seats[e.key]).filter(Boolean), x = xs[0];
+      const chg = xs.some(y=>y.changed), part = k.base && xs.length < k.exams.length;
+      return x?`<td class="c${chg?' chg':''}${k.base?' basec':''}"><b>ห้อง ${esc(x.roomNo)} ${esc(x.roomName)}</b>${esc(x.seat)}${chg?' <span class="pill p-gold">ใหม่</span>':''}${part?`<div class="xs muted">สอบ ${xs.length}/${k.exams.length} วิชา</div>`:''}</td>`:'<td class="c muted">–</td>'; }).join('')}</tr>`).join('')}
+    </tbody></table></div>
+    ${cols.filter(k=>k.base).map(k=>`<div class="xs muted" style="margin-top:6px"><b>วิชาที่สอบทั้งระดับ</b> (${k.exams.length} วิชา): ${k.exams.map(e=>`${dD(e.date)} ${esc(e.start)} <b>${esc(e.code)}</b> ${esc(e.name||'')}`).join(' · ')}</div>`).join('')}`;
 }
+/* คอลัมน์ตาราง: วิชาที่สอบทั้งระดับ (ผัง BASE เดียวกัน) รวมเป็น 1 คอลัมน์ · วิชาอื่นแยกรายวิชา-วัน */
+function classCols(c){
+  const cols = [], baseBy = {};
+  c.exams.forEach(e=>{
+    if(e.base){ if(!baseBy[e.layout]){ baseBy[e.layout] = { base:true, layout:e.layout, exams:[] }; cols.push(baseBy[e.layout]); } baseBy[e.layout].exams.push(e); }
+    else cols.push({ base:false, exams:[e] });
+  });
+  return cols.sort((a,b)=> (b.base - a.base) || a.exams[0].key.localeCompare(b.exams[0].key));
+}
+function dSpan(ex){ const ds=[...new Set(ex.map(e=>e.date))].sort(); return ds.length>1 ? dD(ds[0])+' – '+dD(ds[ds.length-1]) : dD(ds[0]); }
 function classLine(){
   const c = CS.data, r = R(); if(!c) return;
   const pt = r.parts.SEATS || {};
   const lines = [`📌 ที่นั่งสอบ${r.name.replace(/^สอบ/,'')} · ${c.cls} (ฉบับที่ ${pt.version} · ${atS(pt.at)})`];
   if(r.test) lines.push('⚠ ข้อมูลทดสอบระบบ ยังไม่ใช่ประกาศอย่างเป็นทางการ');
+  const cols = classCols(c), bases = cols.filter(k=>k.base);
+  bases.forEach(k=>lines.push(`วิชาที่สอบทั้งระดับ (ที่นั่งเดียวกันทุกวิชา): ` + k.exams.map(e=>{ const d=pd(e.date); return `${d.getDate()}/${d.getMonth()+1} ${e.code}`; }).join(', ')));
   c.students.forEach(s=>{
-    const by = {}; c.exams.forEach(e=>{ const x=s.seats[e.key]; if(x) (by[e.date]=by[e.date]||[]).push(`${e.code} ห้อง${x.roomNo} ${x.seat}`); });
-    lines.push(`${s.no} ${s.name} — ` + Object.keys(by).sort().map(dt=>{ const d=pd(dt); return `${d.getDate()}/${d.getMonth()+1} `+by[dt].join(' · '); }).join(' | '));
+    const head = bases.map(k=>{ const x = k.exams.map(e=>s.seats[e.key]).filter(Boolean)[0]; return x ? `ทั้งระดับ ห้อง${x.roomNo} ${x.seat}` : ''; }).filter(Boolean);
+    const by = {}; cols.filter(k=>!k.base).forEach(k=>{ const e=k.exams[0], x=s.seats[e.key]; if(x) (by[e.date]=by[e.date]||[]).push(`${e.code} ห้อง${x.roomNo} ${x.seat}`); });
+    lines.push(`${s.no} ${s.name} — ` + head.concat(Object.keys(by).sort().map(dt=>{ const d=pd(dt); return `${d.getDate()}/${d.getMonth()+1} `+by[dt].join(' · '); })).join(' | '));
   });
   copyText(lines.join('\n'));
 }

@@ -158,7 +158,9 @@ function webSeatClass_(roundId, cls) {
   const ex = {}, stu = {};
   rows.forEach(r => {
     const k = r.date + '|' + r.start + '|' + r.code;
-    ex[k] = ex[k] || { key: k, date: r.date, start: r.start, end: r.end, code: r.code, name: r.subject };
+    // base = วิชาที่สอบทั้งระดับ (ผัง BASE "ทั้งระดับ …" ใช้เลขที่นั่งเดียวกันทุกวิชา)
+    ex[k] = ex[k] || { key: k, date: r.date, start: r.start, end: r.end, code: r.code, name: r.subject,
+      layout: r.layout, base: /^ทั้งระดับ/.test(r.layout) };
     const s = stu[r.id] = stu[r.id] || { id: r.id, no: r.no, name: names[r.id] || '', seats: {} };
     s.seats[k] = { seat: r.seat, roomNo: r.roomNo, roomName: r.roomName, zone: r.zone };
   });
