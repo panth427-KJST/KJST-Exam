@@ -64,7 +64,8 @@ input.in:focus,select.in:focus{outline:2px solid var(--blue-soft);border-color:v
 .empty{padding:28px 12px;text-align:center;color:var(--muted)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
 .abx{display:flex;gap:8px;align-items:center;padding:7px 9px;border:1px solid var(--line);border-radius:10px;margin-top:6px;cursor:pointer}.abx.on{border-color:var(--red,#DC2626);background:var(--red-soft)}.abx.done{background:var(--surface-2);cursor:default}.abx input{width:18px;height:18px;accent-color:var(--red,#DC2626)}
-.rmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:6px}.rmc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface,#fff);break-inside:avoid}.rmno{display:inline-block;min-width:34px;text-align:center;font-family:var(--f-display);font-weight:700;background:var(--navy);color:#fff;border-radius:8px;padding:1px 6px;margin-right:4px}
+.rmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:6px}.rmc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface,#fff);break-inside:avoid}.rmband{border-radius:8px;padding:5px 10px;font-weight:600;font-size:.88rem;line-height:1.35}.rmband .d{font-weight:400;font-size:.74rem;opacity:.9;overflow-wrap:anywhere}.rmband.ok{background:#D1FAE5;color:#065F46;border-left:5px solid #059669}.rmband.bad{background:#FEE2E2;color:#991B1B;border-left:5px solid #DC2626}.rmband.wait{background:#FEF3C7;color:#92400E;border-left:5px solid #F59E0B}
+.rmno{display:inline-block;min-width:34px;text-align:center;font-family:var(--f-display);font-weight:700;background:var(--navy);color:#fff;border-radius:8px;padding:1px 6px;margin-right:4px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.kpi .l{font-size:.82rem;color:var(--muted)}.kpi .v{font-family:var(--f-display);font-size:1.5rem;color:var(--navy);font-weight:600;line-height:1.3}.kpi .s{font-size:.76rem;color:var(--muted)}
 .scroll{overflow-x:auto}
@@ -259,7 +260,7 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:.92rem;color:var(--
 <script>
 const CFG = window.KJST_EXAM;
 const DEMO = /[?&]demo=1\b/.test(location.search);
-const PAGE_VERSION = '0.8.0';
+const PAGE_VERSION = '0.8.1';
 const S = { session:null, init:null, page:'', rid:'', round:null };
 const STATUS_TH = { DRAFT:'ร่าง', READY:'พร้อมเผยแพร่', PUBLISHED:'เผยแพร่แล้ว', EDITING:'กำลังแก้ไข', CLOSED:'ปิดรอบ' };
 const PART_TH = { SCHEDULE:'ตารางสอบ', SEATS:'ที่นั่งสอบ', PROCTORS:'ตารางคุมสอบ' };
@@ -982,26 +983,30 @@ function absCopy(){
   copyText(['เวลา\tรหัสวิชา\tวิชา\tห้องสอบ\tที่นั่ง\tเลขประจำตัว\tชื่อ-สกุล\tชั้น\tเลขที่\tสาเหตุ\tหมายเหตุ'].concat(d.list.map(a=>[a.start,a.code,a.subject,a.roomNo+' '+a.roomName,a.seat,a.studentId,a.name,a.cls,a.no,a.reason,a.note].join('\t'))).join('\n'));
 }
 
-/* ---------- ห้องสอบ (ทุกคน) + รายงานผลตรวจ (งานวัดผล) ---------- */
-const RM = { data:null, day:'', tab:'rooms', zone:'' };
+/* ---------- ห้องสอบ (ทุกคน) + รายงานผลตรวจ (งานวัดผล — ตรวจครั้งเดียวก่อนวันสอบ) ---------- */
+const RM = { data:null, day:'', tab:'rooms' };
 async function pRooms(tab){
   const r = R(); if(!r){ $('page').innerHTML = noRound('ห้องสอบ'); return; }
   if(tab) RM.tab = tab;
   if(!RM.data || RM.data.roundId!==S.rid){ RM.data = await run(api('rooms', { roundId:S.rid })); if(!RM.data) return; }
   const d = RM.data;
-  if(!isStaff() || !d.staff) RM.tab = 'rooms';
+  if(!d.staff) RM.tab = 'rooms';
   if(RM.day && !d.days.includes(RM.day)) RM.day = '';
-  if(RM.tab==='check' && !RM.day){ const t=todayIso(); RM.day = d.days.find(x=>x>=t) || d.days[0] || ''; }
   const tabs = d.staff ? [['rooms','🚪 ห้องสอบ'],['check','📋 สรุปผลตรวจ']] : [];
   $('page').innerHTML = frame('ห้องสอบ', { part:'SEATS', right:'<button class="btn ghost sm" onclick="print()">พิมพ์</button>', body:`
     <div class="row noprint" style="gap:6px">${tabs.map(t=>`<button class="sel${RM.tab===t[0]?' on':''}" onclick="pRooms('${t[0]}')">${t[1]}</button>`).join('')}
-      ${tabs.length?'<span style="width:1px;height:22px;background:var(--line);margin:0 4px"></span>':''}
-      ${RM.tab==='rooms'?`<button class="sel${!RM.day?' on':''}" onclick="RM.day='';pRooms()">ทุกวัน</button>`:''}
-      ${d.days.map(x=>`<button class="sel${x===RM.day?' on':''}" onclick="RM.day='${x}';pRooms()">${dD(x)}</button>`).join('')}</div>
+      ${RM.tab==='rooms'?`${tabs.length?'<span style="width:1px;height:22px;background:var(--line);margin:0 4px"></span>':''}
+      <button class="sel${!RM.day?' on':''}" onclick="RM.day='';pRooms()">ทุกวัน</button>
+      ${d.days.map(x=>`<button class="sel${x===RM.day?' on':''}" onclick="RM.day='${x}';pRooms()">${dD(x)}</button>`).join('')}`:''}</div>
     <div id="rmBox" style="margin-top:12px"></div>` });
   RM.tab==='check' ? rmCheckDraw() : rmRoomsDraw();
 }
-const rmCk = c => !c ? '<span class="pill p-wait">ยังไม่ตรวจ</span>' : c.ok ? '<span class="pill p-ok">✓ ตรวจแล้ว เรียบร้อย</span>' : '<span class="pill p-red">⚠ พบปัญหา</span>';
+/* แถบสถานะผลตรวจ: เขียว เรียบร้อยดี · แดง ยังไม่เรียบร้อย · เหลือง ยังไม่ได้ตรวจ */
+function rmBand(c){
+  if(!c) return '<div class="rmband wait">⏳ ยังไม่ได้ตรวจ</div>';
+  if(c.ok) return `<div class="rmband ok">✓ เรียบร้อยดี<div class="d">ตรวจโดย ${esc(c.by)} · ${atS(c.at)}</div></div>`;
+  return `<div class="rmband bad">⚠ ยังไม่เรียบร้อย<div class="d">${rmIssues(c)}</div></div>`;
+}
 function rmRoomsDraw(){
   const d = RM.data, day = RM.day;
   const shown = d.rooms.filter(r => !day || r.days.some(x=>x.date===day));
@@ -1009,41 +1014,39 @@ function rmRoomsDraw(){
   const card = r => { const u = used(r);
     const full = u && r.capacity && u.n > r.capacity;
     return `<div class="rmc">
-      <div class="row" style="justify-content:space-between;align-items:flex-start"><div><span class="rmno">${esc(r.no)}</span> <b style="font-size:1.05rem">${esc(r.name)}</b>
+      ${rmBand(r.check)}
+      <div class="row" style="justify-content:space-between;align-items:flex-start;margin-top:8px"><div><span class="rmno">${esc(r.no)}</span> <b style="font-size:1.05rem">${esc(r.name)}</b>
         <div class="xs muted">${r.floor?'ชั้น '+esc(r.floor)+' · ':''}${r.capacity?'โต๊ะ '+fmtN(r.capacity)+' ตัว':'ไม่ระบุจำนวนโต๊ะ'}${r.rows?' · '+r.rows+' แถว × '+r.perRow:''}</div></div>
-        ${u?rmCk(u.check):`<span class="xs muted">${r.days.length} วัน</span>`}</div>
+        ${u?'':`<span class="xs muted">${r.days.length} วัน</span>`}</div>
       ${u ? `<div class="small" style="margin-top:6px">⏰ ${esc(u.start)}–${esc(u.end)} · ${u.sessions} ช่วง · ผู้สอบสูงสุด <b${full?' style="color:var(--red,#DC2626)"':''}>${fmtN(u.n)}</b>${r.capacity?' / '+fmtN(r.capacity):''} คน</div>
           <div class="xs muted">${u.levels.join(', ')}${u.classes.length?' · '+u.classes.slice(0,6).map(esc).join(', ')+(u.classes.length>6?' …':''):''}</div>
-          ${u.proctors.length?`<div class="xs">👥 ${u.proctors.map(esc).join(' · ')}</div>`:''}
-          ${u.check && !u.check.ok ? `<div class="xs" style="color:var(--red,#DC2626);margin-top:4px">${rmIssues(u.check)}</div>`:''}`
-        : `<div class="xs" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">${r.days.map(x=>`<span class="pill ${x.check?(x.check.ok?'p-ok':'p-red'):'p-wait'}" title="ผู้สอบสูงสุด ${x.n} คน">${dD(x.date)} · ${x.n} คน</span>`).join('')||'<span class="muted">ไม่มีผู้สอบในรอบนี้</span>'}</div>`}
+          ${u.proctors.length?`<div class="xs">👥 ${u.proctors.map(esc).join(' · ')}</div>`:''}`
+        : `<div class="xs" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">${r.days.map(x=>`<span class="pill p-wait"${r.capacity&&x.n>r.capacity?' style="color:var(--red,#DC2626)"':''}>${dD(x.date)} · ${x.n} คน</span>`).join('')||'<span class="muted">ไม่มีผู้สอบในรอบนี้</span>'}</div>`}
       ${r.note?`<div class="xs muted" style="margin-top:4px">📝 ${esc(r.note)}</div>`:''}
-      ${d.staff && (u || d.days.length) ? `<div class="noprint" style="margin-top:8px"><button class="btn ${u&&u.check?'ghost':'gold'} sm" onclick="rmCheckForm('${esc(r.no)}','${u?u.date:''}')">📋 ${u&&u.check?'แก้ไขผลตรวจ':'รายงานผลตรวจ'}</button></div>`:''}
+      ${d.staff ? `<div class="noprint" style="margin-top:8px"><button class="btn ${r.check?'ghost':'gold'} sm" onclick="rmCheckForm('${esc(r.no)}')">📋 ${r.check?'แก้ไขผลตรวจ':'รายงานผลตรวจ'}</button></div>`:''}
     </div>`; };
   const zones = d.zones.filter(z => shown.some(r=>r.zone===z));
-  const tot = shown.reduce((o,r)=>{ o.cap += r.capacity; const u = used(r); if(u) o.n += u.n; return o; }, { cap:0, n:0 });
-  $('rmBox').innerHTML = `<div class="small muted">${day?dL(day)+' · ':''}ห้องสอบ ${shown.length} ห้อง · ${zones.length} โซน · โต๊ะรวม ${fmtN(tot.cap)} ตัว${day?' · ผู้สอบสูงสุดรวม '+fmtN(tot.n)+' คน':''}</div>` +
+  const tot = shown.reduce((o,r)=>{ o.cap += r.capacity; const u = used(r); if(u) o.n += u.n; if(!r.check) o.wait++; else if(r.check.ok) o.ok++; else o.bad++; return o; }, { cap:0, n:0, ok:0, bad:0, wait:0 });
+  $('rmBox').innerHTML = `<div class="small muted">${day?dL(day)+' · ':''}ห้องสอบ ${shown.length} ห้อง · ${zones.length} โซน · โต๊ะรวม ${fmtN(tot.cap)} ตัว${day?' · ผู้สอบสูงสุดรวม '+fmtN(tot.n)+' คน':''}
+      · <span style="color:#047857">เรียบร้อยดี ${tot.ok}</span> · <span style="color:var(--red,#DC2626)">ยังไม่เรียบร้อย ${tot.bad}</span> · <span style="color:#A16207">ยังไม่ได้ตรวจ ${tot.wait}</span></div>` +
     (zones.length ? zones.map(z => { const rs = shown.filter(r=>r.zone===z);
       return `<div class="cap" style="margin-top:14px">📍 ${esc(z||'ไม่ระบุโซน')} <span class="muted">(${rs.length} ห้อง)</span></div><div class="rmgrid">${rs.map(card).join('')}</div>`; }).join('')
       : '<div class="empty">ไม่มีห้องสอบในวันนี้</div>');
 }
 function rmIssues(c){
   const a = [];
-  if(c.desks!=='ครบ') a.push('โต๊ะ-เก้าอี้นั่งสอบ'+c.desks+(c.desksNote?' ('+esc(c.desksNote)+')':''));
-  if(c.proctor!=='ครบ') a.push('โต๊ะ-เก้าอี้ครูคุมสอบ'+c.proctor+(c.proctorNote?' ('+esc(c.proctorNote)+')':''));
+  if(c.desks!=='ครบ') a.push('โต๊ะ-เก้าอี้นั่งสอบ'+esc(c.desks)+(c.desksNote?' ('+esc(c.desksNote)+')':''));
+  if(c.proctor!=='ครบ') a.push('โต๊ะ-เก้าอี้ครูคุมสอบ'+esc(c.proctor)+(c.proctorNote?' ('+esc(c.proctorNote)+')':''));
   if(c.clean!==RM.data.opts.clean[0]) a.push(esc(c.clean)+(c.cleanNote?' ('+esc(c.cleanNote)+')':''));
   return a.join(' · ');
 }
-function rmCheckForm(no, date){
-  const d = RM.data, r = d.rooms.find(x=>x.no===no);
-  date = date || RM.day || (r.days[0]||{}).date || d.days[0];
-  const u = r.days.find(x=>x.date===date), c = (u && u.check) || {};
+function rmCheckForm(no){
+  const d = RM.data, r = d.rooms.find(x=>x.no===no), c = r.check || {};
   const grp = (key, label, opts, val, noteKey, note) => `<div class="cap">${label}</div>
     <div class="row" style="gap:6px">${opts.map(o=>`<label class="sel${val===o?' on':''}" style="cursor:pointer"><input type="radio" name="ck_${key}" value="${esc(o)}" ${val===o?'checked':''} style="display:none" onchange="document.querySelectorAll('[name=ck_${key}]').forEach(e=>e.parentNode.classList.toggle('on',e.checked))">${esc(o)}</label>`).join('')}</div>
     <input class="in" id="ck_${noteKey}" value="${esc(note||'')}" placeholder="หมายเหตุ เช่น ขาด 2 ตัว / เกิน 1 ตัว" style="margin-top:6px">`;
   modal(`<h2 style="margin:0">รายงานผลตรวจห้องสอบ ${esc(r.no)} · ${esc(r.name)}</h2>
-    <div class="small muted">${esc(r.zone)}${r.capacity?' · โต๊ะ '+r.capacity+' ตัว':''}${u?' · ผู้สอบสูงสุด '+u.n+' คน':''}</div>
-    <label class="f" style="margin-top:8px">วันที่ตรวจ (วันสอบ)<select class="in" id="ck_date" onchange="rmCheckForm('${esc(no)}',this.value)">${r.days.map(x=>`<option value="${x.date}" ${x.date===date?'selected':''}>${dL(x.date)} · ผู้สอบ ${x.n} คน${x.check?' · ตรวจแล้ว':''}</option>`).join('')}</select></label>
+    <div class="small muted">${esc(r.zone)}${r.capacity?' · โต๊ะ '+r.capacity+' ตัว':''}${r.maxN?' · ผู้สอบสูงสุด '+r.maxN+' คน':''} · ตรวจครั้งเดียวก่อนวันสอบ</div>
     ${grp('desks','① โต๊ะ-เก้าอี้นั่งสอบ', d.opts.desks, c.desks, 'desksNote', c.desksNote)}
     ${grp('proctor','② โต๊ะ-เก้าอี้ครูคุมสอบ', d.opts.proctor, c.proctor, 'proctorNote', c.proctorNote)}
     ${grp('clean','③ ความสะอาด', d.opts.clean, c.clean, 'cleanNote', c.cleanNote)}
@@ -1052,28 +1055,27 @@ function rmCheckForm(no, date){
     <div class="mfoot"><button class="btn ghost" onclick="closeModal()">ยกเลิก</button><button class="btn gold" id="ckGo">บันทึกผลตรวจ</button></div>`);
   $('ckGo').onclick = async () => {
     const v = k => { const e = document.querySelector(`[name=ck_${k}]:checked`); return e ? e.value : ''; };
-    const body = { roundId:S.rid, roomNo:no, date:$('ck_date').value, desks:v('desks'), desksNote:$('ck_desksNote').value, proctor:v('proctor'), proctorNote:$('ck_proctorNote').value,
+    const body = { roundId:S.rid, roomNo:no, desks:v('desks'), desksNote:$('ck_desksNote').value, proctor:v('proctor'), proctorNote:$('ck_proctorNote').value,
       clean:v('clean'), cleanNote:$('ck_cleanNote').value, note:$('ck_note').value };
     if(!body.desks || !body.proctor || !body.clean){ toast('กรุณาเลือกผลตรวจให้ครบ 3 ประเด็น', true); return; }
     if(await run(api('roomCheckSave', body))){ closeModal(); toast('บันทึกผลตรวจห้อง '+no+' แล้ว'); RM.data=null; pRooms(); }
   };
 }
 function rmCheckDraw(){
-  const d = RM.data, day = RM.day;
-  const rs = d.rooms.filter(r=>r.days.some(x=>x.date===day)).map(r=>({ r, u:r.days.find(x=>x.date===day) }));
-  const done = rs.filter(x=>x.u.check), bad = done.filter(x=>!x.u.check.ok);
+  const d = RM.data, rs = d.rooms;
+  const done = rs.filter(r=>r.check), bad = done.filter(r=>!r.check.ok);
   const kpi = (l, v, s, c) => `<div class="kpi"><div class="l">${l}</div><div class="v"${c?` style="color:${c}"`:''}>${fmtN(v)}</div><div class="s">${s||''}</div></div>`;
   const cell = (v, ok, note) => `<td class="small"${ok?'':' style="color:var(--red,#DC2626);font-weight:600"'}>${v?esc(v):'<span class="muted">–</span>'}${note?`<div class="xs muted" style="font-weight:400">${esc(note)}</div>`:''}</td>`;
-  $('rmBox').innerHTML = `<h3 style="margin:0 0 8px">สรุปผลตรวจห้องสอบ ${dL(day)}</h3>
-    <div class="kpis">${kpi('ห้องสอบวันนี้', rs.length, '')}${kpi('ตรวจแล้ว', done.length, rs.length?Math.round(done.length/rs.length*100)+'%':'', 'var(--ok,#059669)')}${kpi('พบปัญหา', bad.length, '', 'var(--red,#DC2626)')}${kpi('ยังไม่ตรวจ', rs.length-done.length, '')}</div>
-    <div class="tbl" style="margin-top:10px"><table><thead><tr><th>ห้อง</th><th>โซน</th><th class="num">ผู้สอบ/โต๊ะ</th><th>โต๊ะ-เก้าอี้นั่งสอบ</th><th>โต๊ะ-เก้าอี้ครูคุมสอบ</th><th>ความสะอาด</th><th>หมายเหตุ</th><th>ผู้ตรวจ</th><th class="noprint"></th></tr></thead><tbody>
-    ${rs.map(({r,u})=>{ const c=u.check||{}; return `<tr><td><b>${esc(r.no)}</b> ${esc(r.name)}</td><td class="small">${esc(r.zone)}</td><td class="num small">${u.n}/${r.capacity||'–'}</td>
+  $('rmBox').innerHTML = `<h3 style="margin:0 0 8px">สรุปผลตรวจห้องสอบ · ${esc(d.roundName)}</h3>
+    <div class="kpis">${kpi('ห้องสอบทั้งหมด', rs.length, '')}${kpi('เรียบร้อยดี', done.length-bad.length, '', '#047857')}${kpi('ยังไม่เรียบร้อย', bad.length, '', 'var(--red,#DC2626)')}${kpi('ยังไม่ได้ตรวจ', rs.length-done.length, rs.length?Math.round((rs.length-done.length)/rs.length*100)+'%':'', '#A16207')}</div>
+    <div class="tbl" style="margin-top:10px"><table><thead><tr><th>ห้อง</th><th>โซน</th><th class="num">โต๊ะ</th><th>สถานะ</th><th>โต๊ะ-เก้าอี้นั่งสอบ</th><th>โต๊ะ-เก้าอี้ครูคุมสอบ</th><th>ความสะอาด</th><th>หมายเหตุ</th><th>ผู้ตรวจ</th><th class="noprint"></th></tr></thead><tbody>
+    ${rs.map(r=>{ const c=r.check||{}; return `<tr><td><b>${esc(r.no)}</b> ${esc(r.name)}</td><td class="small">${esc(r.zone)}</td><td class="num small">${r.capacity||'–'}</td>
+      <td>${!r.check?'<span class="pill" style="background:#FEF3C7;color:#92400E">ยังไม่ได้ตรวจ</span>':c.ok?'<span class="pill p-ok">เรียบร้อยดี</span>':'<span class="pill p-red">ยังไม่เรียบร้อย</span>'}</td>
       ${cell(c.desks, !c.desks||c.desks==='ครบ', c.desksNote)}${cell(c.proctor, !c.proctor||c.proctor==='ครบ', c.proctorNote)}${cell(c.clean, !c.clean||c.clean===d.opts.clean[0], c.cleanNote)}
-      <td class="xs">${esc(c.note||'')}</td><td class="xs muted">${c.by?esc(c.by)+'<br>'+atS(c.at):'<span class="pill p-wait">ยังไม่ตรวจ</span>'}</td>
-      <td class="noprint"><button class="btn ghost sm" onclick="rmCheckForm('${esc(r.no)}','${day}')">${c.by?'แก้ไข':'ตรวจ'}</button></td></tr>`; }).join('')}
+      <td class="xs">${esc(c.note||'')}</td><td class="xs muted">${c.by?esc(c.by)+'<br>'+atS(c.at):''}</td>
+      <td class="noprint"><button class="btn ghost sm" onclick="rmCheckForm('${esc(r.no)}')">${c.by?'แก้ไข':'ตรวจ'}</button></td></tr>`; }).join('')}
     </tbody></table></div>`;
 }
-
 /* ---------- คุมสอบทั้งโรงเรียน ---------- */
 const BD = { data:null, day:'' };
 async function pBoard(){

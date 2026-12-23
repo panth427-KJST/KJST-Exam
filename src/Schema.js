@@ -126,7 +126,7 @@ const SHEET_MASTER = {
     widths: { 'งาน': 160, 'ขอโดย': 210, 'ขอเมื่อ': 150, 'เสร็จเมื่อ': 150, 'ผลลัพธ์': 360 },
   },
   RoomChecks: {
-    // ผลตรวจห้องสอบ — หนึ่งแถวต่อ รอบ × วันที่ × ห้องสอบ (WebRooms.js)
+    // ผลตรวจห้องสอบ — หนึ่งแถวต่อ รอบ × ห้องสอบ ตรวจครั้งเดียวก่อนวันสอบ · date = วันที่ตรวจ (WebRooms.js)
     headers: ['roundId', 'date', 'roomNo', 'roomName', 'zone', 'desks', 'desks_note', 'proctor', 'proctor_note', 'clean', 'clean_note',
       'note', 'recorded_by', 'recorded_email', 'recorded_at'],
     text: ['roundId', 'date', 'roomNo'],

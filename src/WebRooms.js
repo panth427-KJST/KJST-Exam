@@ -3,7 +3,7 @@
  *  WebRooms.js — เมนูห้องสอบ (ทุกคนดูได้) + รายงานผลตรวจห้องสอบ (งานวัดผล/แอดมิน)
  * ============================================================
  *  ห้องสอบของรอบ: ไฟล์รอบ!ExamRooms (ใช้ = Y) · การใช้ห้อง: Pub_Seats (จำนวนผู้สอบต่อช่วงเวลา) + Pub_Proctors
- *  ผลตรวจ: Master!RoomChecks หนึ่งแถวต่อ รอบ × วันที่ × ห้องสอบ (บันทึกซ้ำ = แก้ไขแถวเดิม)
+ *  ผลตรวจ: Master!RoomChecks หนึ่งแถวต่อ รอบ × ห้องสอบ — ตรวจครั้งเดียวก่อนวันสอบ (บันทึกซ้ำ = แก้ไขแถวเดิม · date = วันที่ตรวจ)
  * ============================================================
  */
 
@@ -27,12 +27,13 @@ function roomCheckSheet_() {
 
 function roomNo_(v) { const t = String(v == null ? '' : v).trim(); return /^\d+$/.test(t) ? ('0' + t).slice(-2) : t; }
 
-/** ผลตรวจของรอบ: key date|roomNo → แถว */
+/** ผลตรวจของรอบ: key roomNo → แถวล่าสุด */
 function roomChecks_(roundId) {
   const out = {};
   readTable_(roomCheckSheet_()).forEach(r => {
     if (String(r['roundId']) !== roundId) return;
-    out[webPlain_(r['date']).slice(0, 10) + '|' + roomNo_(r['roomNo'])] = r;
+    const k = roomNo_(r['roomNo']);
+    if (!out[k] || String(webPlain_(r['recorded_at'])) >= String(webPlain_(out[k]['recorded_at']))) out[k] = r;
   });
   return out;
 }
@@ -100,11 +101,10 @@ function webRooms_(roundId) {
       D.levels = Object.keys(D.levels).filter(Boolean).sort(webNatCmp_);
       D.classes = Object.keys(D.classes).filter(Boolean).sort(webNatCmp_);
       delete D.slots;
-      const c = checks[d + '|' + no];
-      D.check = c ? roomCheckView_(c) : null;
       return D;
     });
     R.days = dl;
+    R.check = checks[no] ? roomCheckView_(checks[no]) : null;
     R.maxN = dl.reduce((m, D) => Math.max(m, D.n), 0);
     return R;
   });
@@ -117,9 +117,9 @@ function webRooms_(roundId) {
 
 /** บันทึก/แก้ไขผลตรวจห้องสอบ (งานวัดผล/แอดมิน) */
 function webRoomCheckSave_(u, p) {
-  const roundId = String(p.roundId || ''), no = roomNo_(p.roomNo), date = String(p.date || '');
+  const roundId = String(p.roundId || ''), no = roomNo_(p.roomNo);
+  const date = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd');   // วันที่ตรวจ
   if (!no) throw webErr_('INPUT', 'ไม่ได้ระบุห้องสอบ');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw webErr_('INPUT', 'กรุณาเลือกวันที่ตรวจ');
   const o = {
     desks: String(p.desks || ''), desks_note: String(p.desksNote || '').trim(),
     proctor: String(p.proctor || ''), proctor_note: String(p.proctorNote || '').trim(),
@@ -140,13 +140,13 @@ function webRoomCheckSave_(u, p) {
     const sh = roomCheckSheet_();
     const row = Object.assign({ roundId: roundId, date: date, roomNo: no, roomName: info.name, zone: info.zone }, o,
       { recorded_by: u.name, recorded_email: u.email, recorded_at: nowText_() });
-    const old = roomChecks_(roundId)[date + '|' + no];
+    const old = roomChecks_(roundId)[no];
     if (old) reqUpdateRow_(sh, old._row, row);
     else {
       const H = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(h => String(h).trim());
       sh.getRange(sh.getLastRow() + 1, 1, 1, H.length).setNumberFormat('@').setValues([H.map(h => (h in row ? row[h] : ''))]);
     }
-    logAction_(roundId, 'ROOM_CHECK', date + ' ห้อง ' + no + ' · ' + o.desks + '/' + o.proctor + '/' + o.clean);
+    logAction_(roundId, 'ROOM_CHECK', 'ห้อง ' + no + ' · ' + o.desks + '/' + o.proctor + '/' + o.clean);
     return { ok: true, updated: !!old };
   } finally { lock.releaseLock(); }
 }
