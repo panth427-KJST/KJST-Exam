@@ -106,6 +106,8 @@ const WEB_ACTIONS = {
   absDelete:   { roles: WEB_STAFF, fn: (u, p) => webAbsDelete_(u, p) },
   absReport:   { fn: (u, p) => webAbsReport_(String(p.roundId || ''), String(p.date || '')) },
   board:       { fn: (u, p) => webProctorBoard_(String(p.roundId || '')) },
+  rooms:       { fn: (u, p) => webRooms_(String(p.roundId || '')) },
+  roomCheckSave: { roles: WEB_STAFF, fn: (u, p) => webRoomCheckSave_(u, p) },
   printIndex:  { fn: () => webPrintIndex_() },
   printSummary:{ fn: (u, p) => webPrintSummary_(String(p.roundId || '')) },
 

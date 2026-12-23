@@ -125,6 +125,14 @@ const SHEET_MASTER = {
     protect: 'WARN',
     widths: { 'งาน': 160, 'ขอโดย': 210, 'ขอเมื่อ': 150, 'เสร็จเมื่อ': 150, 'ผลลัพธ์': 360 },
   },
+  RoomChecks: {
+    // ผลตรวจห้องสอบ — หนึ่งแถวต่อ รอบ × วันที่ × ห้องสอบ (WebRooms.js)
+    headers: ['roundId', 'date', 'roomNo', 'roomName', 'zone', 'desks', 'desks_note', 'proctor', 'proctor_note', 'clean', 'clean_note',
+      'note', 'recorded_by', 'recorded_email', 'recorded_at'],
+    text: ['roundId', 'date', 'roomNo'],
+    protect: 'WARN',
+    widths: { desks_note: 200, proctor_note: 200, clean_note: 200, note: 240 },
+  },
   Absences: {
     // บันทึกขาดสอบ — หนึ่งแถวต่อนักเรียนต่อวิชา (WebAbsences.js) · ห้ามส่งออกไฟล์ Published
     headers: ['roundId', 'date', 'examId', 'code', 'subject', 'start', 'end', 'studentId', 'name', 'level', 'cls', 'no',

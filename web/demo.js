@@ -37,6 +37,7 @@
   /* คำขอตัวอย่าง */
   const DT = ['ครูตัวอย่าง มานี', 'ครูตัวอย่าง ปิติ', 'ครูตัวอย่าง ชูใจ', 'ครูตัวอย่าง วีระ', 'ครูตัวอย่าง สมศรี', 'ครูตัวอย่าง มานะ', 'ครูตัวอย่าง ดวงใจ', 'ครูตัวอย่าง สุดา']
     .map((name, k) => ({ id: 'T' + (110 + k), name, group: ['ภาษาไทย', 'คณิตศาสตร์', 'สังคมศึกษา ศาสนาและวัฒนธรรม', 'ศิลปะ', 'ภาษาต่างประเทศ', 'วิทยาศาสตร์และเทคโนโลยี', 'การงานอาชีพ', 'สุขศึกษาและพลศึกษา'][k], type: k === 3 ? 'พนักงานราชการ' : 'ข้าราชการครู' }));
+  const RMCK = { [plus(0) + '|01']: { desks: 'ครบ', proctor: 'ครบ', clean: 'สะอาดเรียบร้อยดี', by: 'ครูตัวอย่าง งานวัดผล', at: plus(0) + ' 07:10', ok: true }, [plus(0) + '|02']: { desks: 'ขาด', desksNote: 'ขาด 2 ตัว', proctor: 'ครบ', clean: 'ไม่สะอาด/ไม่เรียบร้อย', cleanNote: 'มีขยะใต้โต๊ะ', by: 'ครูตัวอย่าง งานวัดผล', at: plus(0) + ' 07:15', ok: false } };
   const UNAV = [{ teacherId: 'T113', date: '', reason: 'ลาคลอด', conflict: [] }, { teacherId: 'T111', date: plus(6), reason: 'ไปราชการ อบรมครูแกนนำ', conflict: [plus(6) + ' ห้อง 07'] }];
   const REQS = [
     { id: 'EX69-0001', roundId: round.roundId, roundName: round.name, type: 'official', typeLabel: 'ไปราชการ', teacherId: 'T114', teacher: 'ครูตัวอย่าง สมศรี', dept: 'ภาษาต่างประเทศ', arrangedBy: '',
@@ -209,6 +210,13 @@
         return Object.assign({}, a, { name: s.name, cls: s.cls, no: s.no, level: 'ม.4', code: x[3], subject: x[4], start: x[1], end: x[2], roomNo: '0' + k, roomName: s.cls, seat: '0' + k + '-' + s.cls + '-0' + s.no }); });
       const sum = ex.reduce((o, g) => { o.total += g.total; o.absent += g.absent; return o; }, { total: 0, absent: 0 }); sum.present = sum.total - sum.absent; sum.students = 412; sum.absentStudents = new Set(list.map(a => a.studentId)).size;
       return { roundId: round.roundId, date, days, exams: ex, list, sum, staff: role !== 'TEACHER' }; },
+    rooms: p => { const days = [plus(0), plus(5), plus(6)]; const zones = ['อาคาร 1 ชั้น 1', 'อาคาร 1 ชั้น 2', 'อาคาร 3'];
+      return { roundId: p.roundId, roundName: round.name, days, zones, opts: { desks: ['ครบ', 'ขาด', 'เกิน'], proctor: ['ครบ', 'ขาด', 'เกิน'], clean: ['สะอาดเรียบร้อยดี', 'ไม่สะอาด/ไม่เรียบร้อย'] }, staff: role !== 'TEACHER',
+        rooms: Array.from({ length: 10 }, (_, i) => ({ no: String(i + 1).padStart(2, '0'), roomId: 'R' + i, name: 'ม.' + (1 + i % 6) + '/' + (1 + Math.floor(i / 6)), zone: zones[Math.floor(i / 4)], floor: String(1 + Math.floor(i / 4)),
+          capacity: 30 + (i % 3) * 5, rows: 6, perRow: 5, note: i === 3 ? 'ห้องปรับอากาศ' : '', maxN: 30,
+          days: days.slice(0, i === 9 ? 1 : 3).map((d, k) => ({ date: d, start: '08:30', end: k ? '12:40' : '15:30', n: 28 + (i % 4) * 2, sessions: k ? 3 : 5, levels: ['ม.' + (1 + i % 6)], classes: ['ม.' + (1 + i % 6) + '/1', 'ม.' + (1 + i % 6) + '/2'],
+            proctors: ['ครูตัวอย่าง ก' + i, 'ครูตัวอย่าง ข' + i], check: RMCK[d + '|' + String(i + 1).padStart(2, '0')] || null })) })) }; },
+    roomCheckSave: p => { const ok = p.desks === 'ครบ' && p.proctor === 'ครบ' && p.clean === 'สะอาดเรียบร้อยดี'; RMCK[p.date + '|' + p.roomNo] = { desks: p.desks, desksNote: p.desksNote, proctor: p.proctor, proctorNote: p.proctorNote, clean: p.clean, cleanNote: p.cleanNote, note: p.note, by: users[role].name, at: plus(0) + ' 07:40', ok }; return { ok: true }; },
     unlock: p => ({ message: 'ปลดล็อกรอบ ' + p.roundId + ' แล้ว (ตัวอย่าง)' }),
     adminTask: p => ({ message: 'งาน ' + p.task + ' เสร็จแล้ว (ตัวอย่าง)' }),
     proctorPool: () => table(['teacherId', 'ชื่อ-สกุล', 'กลุ่มสาระ', 'email', 'ประเภท', 'คุมสอบได้', 'เหตุยกเว้น', 'น้ำหนักภาระ (%)'],
